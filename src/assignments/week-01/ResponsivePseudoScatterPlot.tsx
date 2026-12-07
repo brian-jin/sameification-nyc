@@ -37,7 +37,7 @@ export function ResponsivePseudoScatterPlot() {
       .selectAll('image')
       .data(data)
       .join('image')
-      .attr('href', '/data-visualization-student-starter/pochacco.png')
+      .attr('href', `${import.meta.env.BASE_URL}pochacco.png`)
       .attr('x', (d: DataPoint) => xScale(d.x) - RADIUS)
       .attr('y', (d: DataPoint) => yScale(d.y) - RADIUS)
       .attr('width', RADIUS * 2)

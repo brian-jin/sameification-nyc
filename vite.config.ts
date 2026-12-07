@@ -6,5 +6,5 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   // Base config needed for GitHub Pages deploy
-  base: '/data-visualization-student-starter/',
+  base: '/mapping-nyc/',
 });
