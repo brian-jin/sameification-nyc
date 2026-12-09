@@ -34,3 +34,8 @@ PRODUCT.md
 ~/
 # Handoff notes
 notes.md
+# Working files kept out of the repo
+public/ScreenRecording_*.mov
+docs/design-variations/
+docs/kpi-visual-options.html
+docs/landing-layout-options.html
