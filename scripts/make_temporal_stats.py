@@ -114,6 +114,9 @@ def main() -> None:
         br[c] = br[c].map(SHORT)
     keep = br[(br.locations_2022 >= 10) | (br.locations_2026 >= 10)].sort_values("change", ascending=False)
     keep.to_csv(out / "temporal_brand_change.csv", index=False)
+    # mini chains (3 to 9 locations in 2026) with their real change since 2022. The file above leaves them out, because it only lists
+    # brands with 10 or more locations in one of the years, so the mini chains in it are only those that shrank from mid-size.
+    br[br.tier_2026 == "mini"].sort_values(["change", "locations_2026"], ascending=False).to_csv(out / "temporal_brand_change_mini.csv", index=False)
 
     # tier migration of brands (rows: tier in 2022, columns: tier in 2026), chains only plus 'independent' and 'absent'
     mig = pd.crosstab(br["tier_2022"], br["tier_2026"])

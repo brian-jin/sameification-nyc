@@ -166,6 +166,83 @@ export function changeSummary(d: Data) {
 export const tierShare = (shares: Record<Tier, number>, mode: Mode) =>
   mode === 'mini' ? shares.mini_chain : mode === 'mid' ? shares.chain : mode === 'big' ? shares.big_chain : 1 - shares.independent;
 
+// A borough can stand in a comparison slot beside neighborhoods. It is a made-up Nbhd with id `b:<key>`, no shape of its own and no similarity score.
+export const isBoroId = (id: string | null | undefined): id is string => !!id && id.startsWith('b:');
+const boroSubjects = new WeakMap<BoroStat, Nbhd>();
+export function boroSubject(b: BoroStat): Nbhd {
+  let n = boroSubjects.get(b);
+  if (n) return n;
+  const counts = Object.fromEntries((Object.keys(b.shares) as Tier[]).map((t) => [t, Math.round(b.shares[t] * b.restaurants)])) as Record<Tier, number>;
+  n = {
+    id: `b:${b.key}`,
+    name: b.label,
+    boro: b.key,
+    n: b.restaurants,
+    counts,
+    shares: b.shares,
+    chainShare: b.chainShare,
+    eligible: false,
+    chainBrands: b.chainBrands,
+    chainCount: counts.mini_chain + counts.chain + counts.big_chain,
+    simOk: false,
+    simScore: null,
+    simScores: { mix: null, set: null },
+    rank: null,
+    idx: -1,
+    path: '',
+    bounds: b.bounds,
+    cx: b.label_xy[0],
+    cy: b.label_xy[1],
+  };
+  boroSubjects.set(b, n);
+  return n;
+}
+// The whole city can stand in a comparison slot too, as `b:city`. It is made the same way as a borough: no shape, no similarity score.
+export const CITY_ID = 'b:city';
+const citySubjects = new WeakMap<Data, Nbhd>();
+function citySubject(d: Data): Nbhd {
+  let n = citySubjects.get(d);
+  if (n) return n;
+  const c = d.city;
+  const counts = Object.fromEntries((Object.keys(c.shares) as Tier[]).map((t) => [t, Math.round(c.shares[t] * c.restaurants)])) as Record<Tier, number>;
+  const [[x0, y0], [x1, y1]] = d.bounds;
+  n = {
+    id: CITY_ID,
+    name: 'New York City',
+    boro: 'city',
+    n: c.restaurants,
+    counts,
+    shares: c.shares,
+    chainShare: c.chainShare,
+    eligible: false,
+    chainBrands: c.chainBrands,
+    chainCount: counts.mini_chain + counts.chain + counts.big_chain,
+    simOk: false,
+    simScore: null,
+    simScores: { mix: null, set: null },
+    rank: null,
+    idx: -1,
+    path: '',
+    bounds: d.bounds,
+    cx: (x0 + x1) / 2,
+    cy: (y0 + y1) / 2,
+  };
+  citySubjects.set(d, n);
+  return n;
+}
+// A neighborhood, a borough or the whole city by id
+export const subjectById = (d: Data, id: string | null | undefined): Nbhd | null => {
+  if (!id) return null;
+  if (id === CITY_ID) return citySubject(d);
+  if (isBoroId(id)) {
+    const b = d.boroByKey.get(id.slice(2));
+    return b ? boroSubject(b) : null;
+  }
+  return d.byId.get(id) ?? null;
+};
+// How many locations of a chain a neighborhood or borough has
+export const brandCountIn = (br: Brand, id: string) => (id === CITY_ID ? br.total : isBoroId(id) ? (br.boros[id.slice(2)] ?? 0) : (br.nbhds.get(id) ?? 0));
+
 // Similarity between two scored neighborhoods (0 to 1)
 export const simBetween = (d: Data, a: Nbhd, b: Nbhd) => (!a.simOk || !b.simOk ? null : d.sim[a.idx * d.ranked.length + b.idx]);
 
@@ -226,6 +303,11 @@ export const classOf = (v: number, breaks: number[]) => {
 // The map projection depends only on the boundary file, so every year shares it. It lives here rather than on the data
 // object, which keeps the data object plain (a projection is a function with dozens of methods).
 const projections = new WeakMap<object, GeoProjection>();
+// Longitude and latitude to the map's drawing space, for anything that needs to place its own marks on the shapes
+export function projectLonLat(d: Data, lon: number, lat: number): [number, number] | null {
+  const p = projections.get(d.raw.geo);
+  return p ? (p([lon, lat]) as [number, number] | null) : null;
+}
 
 function build(geo: FeatureCollection<Geometry, RawProps>, rows: Record<string, string>[], kpiRows: Record<string, string>[], changeRows: Record<string, string>[], fromRows = false, reuse?: Data): Data {
   // The latest snapshot uses the counts the pipeline wrote into the boundary file. Any other year is counted from its rows.
@@ -510,9 +592,11 @@ export interface PlotAxis {
   explained: number; // share of all variation this axis holds
   pos: string[]; // what pulls a neighborhood toward the positive end
   neg: string[];
+  high: string[]; // the three biggest ingredients at the positive end, for the plain-words key
+  low: string[];
 }
 export interface Embedding {
-  pts: { id: string; x: number; y: number; dist: number; top: [string, number][] }[];
+  pts: { id: string; x: number; y: number; dist: number; top: [string, number][]; nn: { id: string; rank: number }[] }[];
   axes: [PlotAxis, PlotAxis];
   cuisines: number;
   extent: { x: [number, number]; y: [number, number] }; // plot bounds, fixed by the latest snapshot unless another year goes beyond them
@@ -570,7 +654,15 @@ function fitMakeup(ref: Data): MakeupFit | null {
         .filter(([w], i) => i === 0 || w > 0.25)
         .slice(0, 2)
         .map(([, j]) => dims[j]);
-    const axes = eig.map(({ v, lambda }) => ({ explained: lambda / trace, pos: ends(v, 1), neg: ends(v, -1) })) as [PlotAxis, PlotAxis];
+    const three = (v: number[], sign: 1 | -1) =>
+      v
+        .map((w, j) => [w * sign, j] as const)
+        .filter(([w]) => w > 0)
+        .sort((a, b) => b[0] - a[0])
+        .filter(([w], _i, all) => w >= all[0][0] * 0.4) // drop ingredients far weaker than the strongest one
+        .slice(0, 3)
+        .map(([, j]) => dims[j]);
+    const axes = eig.map(({ v, lambda }) => ({ explained: lambda / trace, pos: ends(v, 1), neg: ends(v, -1), high: three(v, 1), low: three(v, -1) })) as [PlotAxis, PlotAxis];
     const dotp = (a: number[], b: number[]) => a.reduce((s, x, i) => s + x * b[i], 0);
     fit = { top, dims, mean, sd, v: [eig[0].v, eig[1].v], axes, ref: eligible.map((p, i) => ({ id: p.id, x: dotp(eig[0].v, Z[i]), y: dotp(eig[1].v, Z[i]) })) };
   }
@@ -617,7 +709,16 @@ export function makeupEmbedding(data: Data): Embedding | null {
   };
   // Biggest neighborhoods first, so small dots are drawn on top and stay reachable
   const size = new Map(eligible.map((p) => [p.id, p.n]));
-  const out = pts.map((p) => ({ id: p.id, x: p.x, y: p.y, dist: p.dist, top: p.top })).sort((a, b) => size.get(b.id)! - size.get(a.id)!);
+  // Closest matches use all the numbers, not just the two plotted; rank says how far each one sits on the plot (1 = nearest dot)
+  const near = pts.map((p) => {
+    const full = pts.filter((q) => q !== p).map((q) => ({ q, d: p.z.reduce((s, a, j) => s + (a - q.z[j]) ** 2, 0) }));
+    const onPlot = pts.filter((q) => q !== p).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y));
+    return full
+      .sort((a, b) => a.d - b.d)
+      .slice(0, 5)
+      .map(({ q }) => ({ id: q.id, rank: onPlot.indexOf(q) + 1 }));
+  });
+  const out = pts.map((p, i) => ({ id: p.id, x: p.x, y: p.y, dist: p.dist, top: p.top, nn: near[i] })).sort((a, b) => size.get(b.id)! - size.get(a.id)!);
   return { pts: out, axes, cuisines: fit.top.length, extent };
 }
 
@@ -755,6 +856,21 @@ function dataForYear(base: Data, tl: TlRow[], year: number): Data {
   }
   return d;
 }
+// A year that has already been counted, if there is one. Nothing is loaded or recounted, so a view that mounts again (going back to
+// the map from another page) has its 2022 comparison on the first paint.
+export function peekYear(base: Data, year: number): Data | null {
+  return yearCache.get(base)?.get(year) ?? null;
+}
+// Start loading and counting a year in the background, so it is ready before a view asks for it. Safe to call more than once.
+export function warmYear(base: Data, year: number): void {
+  if (peekYear(base, year)) return;
+  loadTimelineRows().then(
+    (tl) => {
+      dataForYear(base, tl, year);
+    },
+    () => {},
+  );
+}
 // `year` null means the latest snapshot. While another year is being prepared the previous data stays on screen.
 export function useYearData(base: Data, year: number | null): { data: Data; status: 'ready' | 'loading' | 'error' } {
   const [got, setGot] = useState<{ base: Data; year: number; data: Data | null } | null>(null);
@@ -775,6 +891,8 @@ export function useYearData(base: Data, year: number | null): { data: Data; stat
     };
   }, [base, year]);
   if (year === null) return { data: base, status: 'ready' };
+  const cached = peekYear(base, year);
+  if (cached) return { data: cached, status: 'ready' };
   const mine = got && got.base === base ? got : null;
   if (mine && mine.year === year) return mine.data ? { data: mine.data, status: 'ready' } : { data: base, status: 'error' };
   return { data: mine?.data ?? base, status: 'loading' };

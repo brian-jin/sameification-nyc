@@ -1,19 +1,19 @@
 // Landing and Methodology pages.
-import { useMemo } from 'react';
-import { MIN_CHAIN_RESTAURANTS, MIN_RESTAURANTS, changeSummary, classOf, makeBreaks, num, pct, plural, score } from './data';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { MIN_CHAIN_RESTAURANTS, MIN_RESTAURANTS, boroLabel, changeSummary, makeupEmbedding, num, pct, score, warmYear } from './data';
 import type { Data } from './data';
-import { MapView } from './MapView';
-import { Icon, StateLink } from './ui';
+import { LandingLoop } from './landing-loop';
+import { AverageFigure, BandsFigure, CleaningFigure, ShareFigure, SimilarityFigure, TierFigure, WeightsFigure } from './method-figs';
+import { Cutlery, Icon, LoadingMark, StateLink, useUrl } from './ui';
 import type { Patch } from './ui';
 
-const NO_PAD = { top: 24, right: 24, bottom: 24, left: 24 };
-const noop = () => {};
-
 export function Landing({ data, href }: { data: Data | null; href: (p: Patch) => string }) {
-  const map = useMemo(() => {
-    if (!data) return null;
-    const breaks = makeBreaks(data.ranked.map((n) => n.chainShare));
-    return { breaks, classes: new Map(data.ranked.map((n) => [n.id, classOf(n.chainShare, breaks)])) };
+  // The map's "since 2022" lines need the 2022 recount, which is a big file. Start it once the landing page has settled, so it is
+  // ready before anyone opens the map.
+  useEffect(() => {
+    if (!data) return;
+    const t = window.setTimeout(() => warmYear(data, 2022), 2500);
+    return () => window.clearTimeout(t);
   }, [data]);
   // Three real entry points, each a shareable link into the map
   const starts = useMemo(() => {
@@ -29,22 +29,24 @@ export function Landing({ data, href }: { data: Data | null; href: (p: Patch) =>
     const chain = data.brands.find((x) => x.tier !== 'independent');
     const ch = changeSummary(data);
     return [
-      ...(ch.total ? [{ to: href({ v: 'map', lens: 'change' }), title: 'What changed since 2022', text: `Chain share rose in ${ch.up} of ${ch.total} neighborhoods and fell in ${ch.down}.` }] : []),
-      { to: href({ v: 'map', n: most.id }), title: most.name, text: `The most chain-heavy neighborhood: ${pct(most.chainShare)} of its ${num(most.n)} restaurants are chains.` },
-      ...(a && b && best.s >= 0 ? [{ to: href({ v: 'map', n: a.id, c: b.id, tab: 'shared' }), title: `${a.name} and ${b.name}`, text: `The closest pair among neighborhoods with 10 or more chains. Their chain mixes score ${score(best.s)} out of 100.` }] : []),
-      ...(chain ? [{ to: href({ v: 'map', q: chain.name }), title: chain.name, text: `The largest chain: ${plural(chain.total, 'location')} in ${num(chain.nbhds.size)} neighborhoods.` }] : []),
+      ...(ch.total ? [{ to: href({ v: 'map', lens: 'change' }), title: 'What changed since 2022', text: 'Find out where chain share rose and fell.' }] : []),
+      { to: href({ v: 'map', n: most.id }), title: `${most.name}, ${boroLabel(most.boro)}`, text: 'The highest chain share of any ranked neighborhood.' },
+      ...(a && b && best.s >= 0 ? [{ to: href({ v: 'map', n: a.id, c: b.id, tab: 'shared' }), title: `${a.name} and ${b.name}`, text: 'The closest pair of neighborhoods in terms of chain similarity.' }] : []),
+      ...(chain ? [{ to: href({ v: 'map', q: chain.name }), title: chain.name, text: 'The largest chain in NYC.' }] : []),
     ];
   }, [data, href]);
-  const c = data?.city;
-  const b = map?.breaks.map((x) => Math.round(x * 100));
   return (
     <main className="sf-page sf-landing">
       <div className="sf-landing-text">
         <p className="sf-landing-sub">Mapping the Same-ification of NYC, From Blank Street to 7th Street</p>
         <h1>Are neighborhoods in NYC truly losing their unique identities?</h1>
-        {c && data ? (
+        {data ? (
           <p className="sf-landing-lede">
-            This map counts chain restaurants in {num(data.nbhds.length)} neighborhoods. Of {num(c.restaurants)} restaurants, {pct(c.chainShare)} belong to one of {num(c.chainBrands)} chains. In the median neighborhood, the figure is {pct(c.medianShare)}. In {data.ranked[0].name} it is {pct(data.ranked[0].chainShare)}.{changeSummary(data).total ? ` Since 2022 the share has risen in ${changeSummary(data).up} of ${changeSummary(data).total} neighborhoods.` : ''}
+            Have you ever taken the subway from one neighborhood to another and noticed the same storefronts? Inspired by{' '}
+            <a className="sf-inline" href="https://theinfatuation.substack.com/p/thoughts-on-the-same-ification-of" target="_blank" rel="noreferrer">
+              Infatuation NYC
+            </a>
+            , “same-ification” is the phenomenon that neighborhoods are losing what sets them apart as the same businesses open everywhere. This project maps that pattern, using restaurant inspection records from 2022 and 2026.
           </p>
         ) : (
           <p className="sf-landing-lede" aria-hidden="true">
@@ -82,27 +84,12 @@ export function Landing({ data, href }: { data: Data | null; href: (p: Patch) =>
         )}
       </div>
       <div className="sf-landing-map">
-        {data && map && b ? (
-          <>
-            <MapView data={data} classes={map.classes} activeClasses={null} describe={() => ''} selId={null} cmpId={null} hoverId={null} onHover={noop} onSelect={noop} brands={[]} focusKey="city" focusBounds={data.bounds} pad={NO_PAD} interactive={false} />
-            <div className="sf-landing-key">
-              <p>Share of restaurants that are chains</p>
-              <ol>
-                {[`Under ${b[0]}%`, `${b[0]} to ${b[1]}%`, `${b[1]} to ${b[2]}%`, `${b[2]} to ${b[3]}%`, `${b[3]}% or more`].map((label, i) => (
-                  <li key={label}>
-                    <i className={`sf-chip c${i}`} />
-                    {label}
-                  </li>
-                ))}
-                <li>
-                  <i className="sf-chip is-nodata" />
-                  Under {MIN_RESTAURANTS} restaurants
-                </li>
-              </ol>
-            </div>
-          </>
+        {data ? (
+          <LandingLoop data={data} />
         ) : (
-          <div className="sf-map is-loading" />
+          <div className="sf-map is-loading">
+            <LoadingMark />
+          </div>
         )}
       </div>
     </main>
@@ -113,99 +100,194 @@ const DOHMH = 'https://data.cityofnewyork.us/Health/DOHMH-New-York-City-Restaura
 const KAGGLE = 'https://www.kaggle.com/datasets/minisam/new-york-city-restaurant-inspection20172021/data';
 const ZILLOW ='https://github.com/chriswhong/nyc-neighborhood-boundaries';
 
+const SECTIONS = [
+  ['chain', 'What is a chain?'],
+  ['brands', 'Cleaning brand names'],
+  ['share', 'Chain share'],
+  ['similarity', 'Similarity score'],
+  ['rank', 'Ranking neighborhoods'],
+  ['views', 'The other views'],
+  ['sources', 'Data sources'],
+  ['limits', 'Limitations'],
+] as const;
+
 export function Methodology({ data, mapHref, entering = false }: { data: Data | null; mapHref: string; entering?: boolean }) {
+  const { href } = useUrl();
   const c = data?.city;
+  // How much of the neighborhoods' differences the Makeup plot's two axes hold, worked out from the data so the text cannot go stale
+  const makeup = useMemo(() => (data ? makeupEmbedding(data) : null), [data]);
+  const held = makeup ? pct(makeup.axes[0].explained + makeup.axes[1].explained) : 'about 40%';
+  const pageRef = useRef<HTMLElement>(null);
+  // The limitation bullets cycle fork, knife, spoon straight through every list on the page, whichever section an item is in
+  useEffect(() => {
+    pageRef.current?.querySelectorAll<HTMLElement>('.sf-sources.is-cutlery li').forEach((li, i) => (li.dataset.cut = String(i % 3)));
+  }, []);
+  const [current, setCurrent] = useState<string>(SECTIONS[0][0]);
+  // A rail link marks its own section even when the sections after it are short enough to share the screen. The mark follows the
+  // scroll again as soon as the reader scrolls or types something themselves.
+  const picked = useRef<string | null>(null);
+  // The section whose heading was last above the top third of the page is the one the rail marks
+  useEffect(() => {
+    const root = pageRef.current;
+    if (!root) return;
+    const heads = SECTIONS.map(([id]) => root.querySelector<HTMLElement>(`#${id}`)).filter((el): el is HTMLElement => !!el);
+    const update = () => {
+      if (picked.current) {
+        setCurrent(picked.current);
+        return;
+      }
+      const line = root.getBoundingClientRect().top + root.clientHeight * 0.33;
+      let id: string = SECTIONS[0][0];
+      for (const h of heads) if (h.getBoundingClientRect().top <= line) id = h.id;
+      if (root.scrollTop + root.clientHeight >= root.scrollHeight - 4) id = SECTIONS[SECTIONS.length - 1][0];
+      setCurrent(id);
+    };
+    update();
+    const release = () => {
+      picked.current = null;
+    };
+    root.addEventListener('scroll', update, { passive: true });
+    root.addEventListener('wheel', release, { passive: true });
+    root.addEventListener('touchstart', release, { passive: true });
+    root.addEventListener('pointerdown', release);
+    window.addEventListener('keydown', release);
+    window.addEventListener('resize', update);
+    return () => {
+      root.removeEventListener('wheel', release);
+      root.removeEventListener('touchstart', release);
+      root.removeEventListener('pointerdown', release);
+      window.removeEventListener('keydown', release);
+      root.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
+  }, []);
+  const jump = (id: string) => (e: React.MouseEvent) => {
+    e.preventDefault();
+    picked.current = id;
+    setCurrent(id);
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.getElementById(id)?.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
+  };
   return (
-    <main className={`sf-page sf-method${entering ? ' is-entering' : ''}`}>
+    <main ref={pageRef} className={`sf-page sf-method${entering ? ' is-entering' : ''}`}>
+      <div className="sf-method-wrap">
+      <nav className="sf-toc" aria-label="On this page">
+        <ol>
+          {SECTIONS.map(([id, label], i) => (
+            <li key={id}>
+              <a href={`#${id}`} onClick={jump(id)} aria-current={current === id ? 'location' : undefined} className={i < SECTIONS.findIndex(([x]) => x === current) ? 'is-done' : undefined}>
+                {/* The Findings plates: finished sections are full, the current one is larger with the pink dish */}
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle className="sf-plate-ring" cx="12" cy="12" r="10" />
+                  <circle className="sf-plate-dish" cx="12" cy="12" r="5" />
+                </svg>
+                <span className="sf-toc-label" data-label={label}>
+                  {label}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ol>
+        <StateLink to={mapHref} className="sf-btn is-primary is-large sf-toc-cta">
+          Explore the Map <Icon name="arrow" size={16} />
+        </StateLink>
+      </nav>
       <article>
         <p className="sf-landing-sub">Mapping the Same-ification of NYC, From Blank Street to 7th Street</p>
         <h1>Methodology</h1>
 
-        <h2 id="chain">What counts as a chain</h2>
+        <h2 id="chain">What is a chain?</h2>
         <p>
-          A chain is a restaurant brand with three or more locations inside the five boroughs. Locations outside New York City are not counted, so a national brand with two stores here is treated as independent. Two shops that happen to share a name are also not a chain; a hand-reviewed list keeps common names such as “Happy Garden” apart.
+          In this project, a chain is defined as a restaurant brand with three or more locations. The threshold is set at 3 because two shops may happen to share a name but are not a chain. This is particularly true for local businesses that may have common words in their names. All restaurants with two or less locations are treated as independent shops.
         </p>
-        <table className="sf-spec is-wide">
-          <caption className="sf-sr">Chain tiers by number of citywide locations</caption>
-          <thead>
-            <tr>
-              <th scope="col">Chain tier</th>
-              <th scope="col">Citywide locations</th>
-              <th scope="col" className="is-num">
-                Share of restaurants
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {(
-              [
-                ['Independent', '1 or 2', 'independent', 'var(--tier-independent)'],
-                ['Mini', '3 to 9', 'mini_chain', 'var(--tier-mini)'],
-                ['Mid-size', '10 to 49', 'chain', 'var(--tier-mid)'],
-                ['Big', '50 or more', 'big_chain', 'var(--tier-big)'],
-              ] as const
-            ).map(([label, range, key, token]) => (
-              <tr key={key}>
-                <th scope="row">
-                  <i className="sf-chip" style={{ background: token }} />
-                  {label}
-                </th>
-                <td>{range}</td>
-                <td className="is-num">{c ? pct(c.shares[key]) : ''}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <p>
+          To differentiate between chains, they are further segmented into three tiers based on the number of locations they have in New York City. "Mini" chains have 3 to 9 locations, "mid-size" chains have 10 to 49 locations, and "big" chains have 50 or more locations. This tiering allows for a more nuanced analysis of the impact of chains on neighborhood identity. The segmentation is not arbitrary as several cut-offs were tested. The cut-offs separate chains that are extremely well-known, such as Dunkin and McDonald's into "big" chains and smaller but growing chains such as Panera or Blank Street into "mid-size chains".
+        </p>
+        <TierFigure data={data} />
+
+        <h2 id="brands">Cleaning brand names</h2>
+        <p>
+          The NYC OpenData restaurant inspection file that the project sources data from lists each restaurant under the name it was registered with, so one brand can appear under varied spellings. During data preprocessing, these names are cleaned: e.g. case, store numbers, and legal endings such as LLC or INC are removed. A hand-checked alias list merges the variants of one brand, such as “Popeyes” and “Popeyes Louisiana Kitchen”. A co-branded store, such as “Dunkin / Baskin Robbins”, counts for the brand named first. A hand-checked list also keep common names, such as “Happy Garden”, and restaurants with short and/or common words apart. Restaurants are also assigned to the closest neighborhood boundary based on their coordinates. Variance is recognized in the data and you can read more about it in the{' '}
+          <a href="#limits" onClick={jump('limits')}>
+            limitations section
+          </a>
+          !
+        </p>
+        <CleaningFigure data={data} />
 
         <h2 id="share">Chain share</h2>
         <p>
-          Chain share is the number of chain restaurants in a neighborhood divided by all of its restaurants. The tier modes on the map use the same division for one tier at a time.
-          {c && data ? ` Across the city the pooled figure is ${pct(c.chainShare)}. The median neighborhood is ${pct(c.medianShare)}.` : ''}
+          Chain share is the number of chain restaurants in a boundary (neighborhood, borough, city-wide) divided by the number of all of the restaurants in that boundary.
+          {c && data ? ` Across the city the average figure is ${pct(c.chainShare)}. The median neighborhood is ${pct(c.medianShare)}.` : ''}
         </p>
+
+        <ShareFigure data={data} />
 
         <h2 id="similarity">Similarity score</h2>
         <p>
-          For every neighborhood the app builds a list of its chains. Two neighborhoods are compared with cosine similarity, which measures how closely two such lists point the same way, whatever their size. The result is scaled to run from 0 to 100, where 0 means the two have no chain in common. The map offers two versions of the list:
+          For every neighborhood, a list of its chains is created. Two neighborhoods are compared with cosine similarity, which measures how closely their lists match in makeup. The result runs from 0 to 100, where 0 means the two have no chain in common. The map offers two versions of the list:
         </p>
-        <ul className="sf-sources">
+        <ul className="sf-sources is-numbered">
           <li>
-            <b>Chain mix</b> (the default) counts locations. 100 means the same chains in the same proportions, so a chain with five locations in a neighborhood weighs much more than a chain with one.
+            <b>Chain mix</b> (the default) counts locations. 100 means the same chains in the same proportions. A chain with five locations in a neighborhood counts for much more than a chain with one.
             {data ? ` The median neighborhood scores ${score(data.sims.mix.median)}.` : ''}
           </li>
           <li>
-            <b>Chain overlap</b> records each chain as present or absent. 100 means exactly the same chains. The score is the number of chains two neighborhoods share, divided by the square root of each one's chain count.
+            <b>Chain overlap</b> records each chain as present or absent. 100 means exactly the same chains, however many locations each has. The score is the number of chains the two neighborhoods share, divided by the square root of their two chain counts multiplied together.
             {data ? ` The median neighborhood scores ${score(data.sims.set.median)}.` : ''}
           </li>
         </ul>
+        <WeightsFigure />
+        <SimilarityFigure data={data} />
         <p>
-          A neighborhood's own similarity score is the average of its scores against every other scored neighborhood. A high score means its chains are the ones found everywhere. Independent restaurants are left out of the calculation, so the score describes chains only.
+          A neighborhood's own similarity score is the average of its scores against every other scored neighborhood. A high score means its chains are the ones found in many neighborhoods. Independent restaurants are left out of the calculation.
         </p>
+        <AverageFigure data={data} />
         <p>
-          Only neighborhoods with {MIN_CHAIN_RESTAURANTS} or more chain restaurants are scored. Cosine similarity ignores size, so a neighborhood with a single Dunkin would count as entirely Dunkin and match every neighborhood that has one.
+          Only neighborhoods with {MIN_CHAIN_RESTAURANTS} or more chain restaurants are scored to avoid skewed results. A neighborhood with a single Dunkin would count as entirely Dunkin and match highly with any neighborhood that is mostly Dunkin.
           {data ? ` ${num(data.ranked.length - data.simCount)} ranked neighborhoods fall under this floor. They keep their chain share and rank but have no similarity score, and they are left out of everyone else's average.` : ''}
         </p>
 
-        <h2 id="rank">Ranking and the {MIN_RESTAURANTS}-restaurant floor</h2>
+        <h2 id="rank">Ranking neighborhoods</h2>
         <p>
-          {data ? `The boundary file has ${num(data.nbhds.length)} neighborhoods. ${num(data.ranked.length)} of them have ${MIN_RESTAURANTS} or more restaurants and are ranked. ` : ''}
-          Neighborhoods under the floor are drawn with a hatch and left out of rankings, medians, and similarity, because a single opening or closing would move their numbers by several points. Rank 1 is the highest chain share.
+          {data ? `The neighborhood boundary file used in the project has ${num(data.nbhds.length)} neighborhoods. ${num(data.ranked.length)} of these neighborhoods have ${MIN_RESTAURANTS} or more restaurants and are ranked. ` : ''}
+          Neighborhoods under the threshold are left out of rankings, medians, and similarity. This is because a single opening or closing would shift their statistics by several points.
         </p>
-        <p>The map sorts ranked neighborhoods into five bands with about the same number in each. The legend prints the range and count for every band, so the colors never have to be read alone.</p>
+        <p>
+          Rank 1 is the highest chain share. The map sorts ranked neighborhoods into five equal bands based on the 2026 data. The legend prints the range and count for every band.
+        </p>
+        <BandsFigure data={data} />
 
         <h2 id="views">The other views</h2>
+        <h3 className="has-cutlery">
+          <StateLink to={href({ v: 'map', lens: 'tiers' })}>Tier</StateLink>
+        </h3>
         <p>
-          The tier grid draws the map four times, once for all chains and once per tier, each with its own five bands. The makeup plot places every ranked neighborhood by its share of each tier and of the 12 most common cuisines, using principal component analysis to flatten those shares to two axes. Its axes are blends, so distance on the plot is a rough guide to how alike two neighborhoods are.
+          The Tier view draws the map four times, once for all chains and once for each tier: mini, mid-size, and big. Each map is still split into five bands in a choropleth format. This shows where each kind of chain concentrates.
         </p>
-        <p>The Change view draws one line per neighborhood from its 2022 chain share to its 2026 share. Each year is tiered on its own counts, and a neighborhood appears only if it had {MIN_RESTAURANTS} or more restaurants in both.</p>
+        <h3 className="has-cutlery is-knife">
+          <StateLink to={href({ v: 'map', lens: 'makeup' })}>Makeup</StateLink>
+        </h3>
         <p>
-          Its year by year chart runs from 2019 to 2026 and is an estimate. Only 2022 and 2026 are real snapshots. For the other years a restaurant counts as open from its first inspection on record to its last listing, and a brand counts as a chain if it had three or more open locations that year. Places that closed before March 2022 are missing from the early years, and places that closed between the snapshots have no known closing date, so the estimated years can sit away from the truth. Since they do not have closing dates, the open count dips in 2023. As a result, earlier years should be treated as a rough guide to the trend.
+          The Makeup view places every ranked neighborhood by what its restaurants are: the share that are independent and in each chain tier, the shares of the 12 most common cuisines, and one share for all other cuisines combined. It uses principal component analysis (PCA) to flatten these 17 measurements onto two axes. Dots near each other have a similar makeup. Each axis is a blend of many measurements, so the axes name the strongest ones. The two axes hold {held} of the differences between neighborhoods, so distance on the plot is a rough guide and dots that look close can still differ.
         </p>
-
-        <p>The year slider beside the place name applies the same estimate to the whole tool. Move it and the map, the tier grid, the makeup plot, the ranking, and the figures are all recounted for that year.</p>
+        <h3 className="has-cutlery is-spoon">
+          <StateLink to={href({ v: 'map', lens: 'change' })}>Change</StateLink>
+        </h3>
+        <p>
+          The Change view shows three charts: chain share for the city and each borough year by year, the number of restaurants counted each year, and how far each neighborhood moved. Every year other than 2022 and 2026 is an estimate, explained under{' '}
+          <a href="#limits" onClick={jump('limits')}>
+            Limitations
+          </a>
+          .
+        </p>
 
         <h2 id="sources">Data sources</h2>
-        <ul className="sf-sources">
+        <ul className="sf-sources is-icons">
           <li>
+            <span className="sf-source-icon">
+              <Cutlery kind="fork" stretch className="sf-source-fork" />
+            </span>
             <a href={DOHMH} target="_blank" rel="noreferrer">
               DOHMH New York City Restaurant Inspection Results
             </a>
@@ -216,6 +298,12 @@ export function Methodology({ data, mapHref, entering = false }: { data: Data | 
             .
           </li>
           <li>
+            <span className="sf-source-icon">
+              <svg viewBox="-9 -26 18 26" aria-hidden="true">
+                <path d="M0 0 C-3 -7 -9 -10 -9 -17 A9 9 0 1 1 9 -17 C9 -10 3 -7 0 0 Z" />
+                <circle cx="0" cy="-17" r="3.2" className="sf-source-hole" />
+              </svg>
+            </span>
             <a href={ZILLOW} target="_blank" rel="noreferrer">
               Zillow neighborhood boundaries (2017)
             </a>
@@ -223,21 +311,23 @@ export function Methodology({ data, mapHref, entering = false }: { data: Data | 
           </li>
         </ul>
 
-        <h2 id="limits">Limits</h2>
-        <ul className="sf-sources">
-          <li>The inspection file is updated daily andlists restaurants that are active on the day it is pulled. It is a snapshot, not a history. The Change view compares two snapshots, March 2022 and September 2026. The years around them are estimates. There is no direct way to download past snapshots. </li>
-          <li>Restaurants are expected to be inspected at least once a year. Only active restaurants are included in the data. The snapshots hold up to three years of historical data. </li>
-          <li>Brand names are matched after cleaning (case, punctuation, store numbers, legal suffixes) and a manual alias list. Some variants will have been missed and some unrelated shops merged.</li>
-          <li>Restaurants are only one kind of business that can be measured. Other types of businesses may have different patterns and behaviors. </li>
-          <li>Zillow's boundaries are informal. They differ from the city's official Neighborhood Tabulation Areas. However, the official NTAs merge several neighborhoods and do not include many of the smaller neighborhoods that are commonly used in everyday conversation.</li>
+        <h2 id="limits">Limitations</h2>
+        <h3>What the data can show</h3>
+        <ul className="sf-sources is-cutlery">
+          <li>The NYC OpenData inspection file lists restaurants that are active on the day it is pulled, and is updated daily. It is a snapshot and past snapshots cannot be directly downloaded. </li>
+          <li>This tool relies on comparing two snapshots, March 2022 and September 2026. Every other year, including the years before 2022, is an estimate. Restaurants are expected to be inspected at least once a year, and each snapshot holds up to three years of inspection history, which is why the data dates back to 2019. </li>
+          <li>A restaurant counts as open from its first inspection on record to its last listing. Years before 2022 only include places still open in 2022, so treat them as a floor, not an actual count.</li>
+          <li> Locations outside New York City are not currently accounted for in calculations, so a national brand with only two stores in NYC would be treated as independent. This also impacts the segmentation of chains with fewer locations in New York City than internationally. </li>
+          <li>This project focuses on mapping restaurants. However, restaurants are only one kind of business. Storefronts of other business types may have different characteristics and behaviors and may contribute to the overall understanding of how NYC is changing. </li>
+        </ul>
+        <h3>How brands and places are matched</h3>
+        <ul className="sf-sources is-cutlery">
+          <li>Brand names are matched after cleaning (case, punctuation, store numbers, legal suffixes) and a manual alias list. Some variants will be missed and some unrelated shops merged.</li>
+          <li>Zillow's boundaries are informal. NYC does not have a publicly available set of neighborhood boundaries. The city's official Neighborhood Tabulation Areas merge several neighborhoods and leave out many smaller ones that people use in everyday conversation.</li>
         </ul>
 
-        <p className="sf-method-end">
-          <StateLink to={mapHref} className="sf-btn is-primary is-large">
-            Explore the Map <Icon name="arrow" size={16} />
-          </StateLink>
-        </p>
       </article>
+      </div>
     </main>
   );
 }

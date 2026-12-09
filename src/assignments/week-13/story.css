@@ -98,7 +98,7 @@
 }
 .sf-vis {
   position: absolute;
-  inset: var(--s-6) var(--s-6) 72px;
+  inset: var(--s-6) var(--s-6) 104px;
   display: grid;
   place-items: center;
   opacity: 0;
@@ -178,9 +178,15 @@
 .sf-vis-bin {
   fill: var(--ramp-3);
 }
-/* Big chains sit back so the mini and mid-size chains, which grew about as much, stand out */
+/* Big chains use the dark blue of the ramp, the same as in the stacked chart */
 .sf-vis-bar.is-big {
-  fill: var(--line-strong);
+  fill: var(--tier-big);
+}
+.sf-vis-bar.is-mid {
+  fill: var(--tier-mid);
+}
+.sf-vis-bar.is-mini {
+  fill: var(--tier-mini);
 }
 .sf-vis-row.is-muted .sf-vis-label,
 .sf-vis-row.is-muted .sf-vis-value {
@@ -239,45 +245,101 @@
   }
 }
 
-/* Progress: one dot per step, each a button that scrolls to it */
-.sf-story-dots {
+/* Progress: a place setting along the bottom of the picture. The fork and knife are the logo's. */
+.sf-story-prog {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: var(--s-5);
+  bottom: var(--s-4);
+  display: grid;
+  justify-items: center;
+  gap: var(--s-1);
+}
+.sf-story-dots {
   display: flex;
-  justify-content: center;
-  gap: var(--s-2);
+  align-items: center;
+  gap: var(--s-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sf-story-dots li {
+  display: flex;
+}
+.sf-cutlery {
+  width: 10px;
+  height: 40px;
+  color: var(--ink-3);
+}
+.sf-story-dots li:first-child {
+  margin-right: var(--s-2);
+}
+.sf-story-dots li:last-child {
+  margin-left: var(--s-2);
 }
 .sf-story-dots button {
-  display: block;
+  display: grid;
+  place-items: center;
   width: 28px;
-  height: 20px;
+  height: 40px;
   padding: 0;
   border: 0;
   background: none;
   cursor: pointer;
-  position: relative;
 }
-.sf-story-dots button::after {
-  content: '';
-  position: absolute;
-  left: 2px;
-  right: 2px;
-  top: 8px;
-  height: 4px;
-  border-radius: 2px;
-  background: var(--line-strong);
-  transition: background-color var(--med) var(--ease);
+.sf-story-dots button svg {
+  display: block;
+  width: 24px;
+  height: 24px;
+  overflow: visible;
+  transition: transform var(--med) var(--ease);
 }
-.sf-story-dots button[aria-current='step']::after {
-  background: var(--accent);
+.sf-plate-ring {
+  fill: var(--paper-2);
+  stroke: var(--ink-3);
+  stroke-width: 2;
+  transition: fill var(--med) var(--ease), stroke var(--med) var(--ease);
 }
-.sf-story-dots button:hover::after {
-  background: var(--ink-3);
+.sf-plate-dish {
+  fill: var(--ramp-2);
+  opacity: 0;
+  transform: scale(0.4);
+  transform-origin: 12px 12px;
+  transition: opacity 320ms var(--ease), transform 320ms var(--ease), fill var(--med) var(--ease);
 }
-.sf-story-dots button[aria-current='step']:hover::after {
-  background: var(--accent);
+.sf-story-dots button.is-done .sf-plate-ring {
+  fill: var(--ramp-1);
+  stroke: var(--ramp-5);
+}
+.sf-story-dots button.is-done .sf-plate-dish {
+  opacity: 1;
+  transform: none;
+}
+.sf-story-dots button:hover:not([aria-current='step']) .sf-plate-ring {
+  stroke: var(--ink);
+}
+/* The current plate is bigger, has the pink dish, and rises a little when you arrive. One soft lift, no rebound. */
+.sf-story-dots button[aria-current='step'] svg {
+  transform: scale(1.28);
+  animation: sf-plate-lift 460ms var(--ease);
+}
+.sf-story-dots button[aria-current='step'] .sf-plate-ring {
+  fill: var(--paper);
+  stroke: var(--ramp-5);
+}
+.sf-story-dots button[aria-current='step'] .sf-plate-dish {
+  opacity: 1;
+  transform: none;
+  fill: var(--accent);
+}
+@keyframes sf-plate-lift {
+  0%,
+  100% {
+    transform: translateY(0) scale(1.28);
+  }
+  40% {
+    transform: translateY(-4px) scale(1.28);
+  }
 }
 
 .sf-story.is-entering .sf-story-grid {
@@ -289,7 +351,8 @@
   .sf-vis-bin[data-on='1'],
   .sf-vis-row[data-on='1'],
   .sf-vis-median[data-on='1'],
-  .sf-story.is-entering .sf-story-grid {
+  .sf-story.is-entering .sf-story-grid,
+  .sf-story-dots button[aria-current='step'] svg {
     animation: none;
   }
   .sf-step,
@@ -319,10 +382,10 @@
     padding: 0 var(--s-4);
   }
   .sf-vis {
-    inset: var(--s-3) var(--s-3) 40px;
+    inset: var(--s-3) var(--s-3) 52px;
   }
-  .sf-story-dots {
-    bottom: var(--s-2);
+  .sf-story-prog {
+    bottom: var(--s-1);
   }
   .sf-story-intro {
     padding-top: var(--s-5);
@@ -355,4 +418,668 @@
 }
 .sf-vis-delta.is-down {
   fill: var(--ramp-3) !important;
+}
+
+/* The closing picture: a till receipt. The wrapper carries the shadow, because the slip itself is masked to a serrated tear-off edge. */
+.sf-check-wrap {
+  width: min(100%, 46rem);
+  filter: drop-shadow(0 14px 20px var(--shadow));
+  transform: rotate(-0.6deg);
+}
+.sf-check {
+  position: relative;
+  padding: calc((var(--s-5) + var(--s-6)) / 2 + 6px) var(--s-7) calc((var(--s-5) + var(--s-6)) / 2 + 8px);
+  background: var(--white);
+  font-family: 'Courier New', Courier, monospace;
+  color: var(--ink);
+  /* Shallow, soft scallops on both edges: a feathered half-circle bite every 18px */
+  --scallop-top: radial-gradient(circle 9px at 9px 0, #0000 6.5px, #000 9px) 0 0 / 18px 10px repeat-x;
+  --scallop-bottom: radial-gradient(circle 9px at 9px 100%, #0000 6.5px, #000 9px) 0 100% / 18px 10px repeat-x;
+  --scallop-fill: linear-gradient(#000, #000) 0 50% / 100% calc(100% - 18px) no-repeat;
+  -webkit-mask: var(--scallop-top), var(--scallop-bottom), var(--scallop-fill);
+  mask: var(--scallop-top), var(--scallop-bottom), var(--scallop-fill);
+}
+.sf-check p {
+  margin: 0;
+}
+.sf-check-name {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-family: var(--font);
+  font-size: var(--t-lg);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.sf-check-name img {
+  display: block;
+  width: 44px;
+  height: 44px;
+}
+.sf-check-name b {
+  font-weight: inherit;
+}
+.sf-check-name span {
+  font-weight: 500;
+  color: var(--ink-3);
+}
+.sf-check-sub {
+  margin: calc(var(--s-1) / 2) 0 calc((var(--s-3) + var(--s-4)) / 2) !important;
+  text-align: center;
+  font-size: var(--t-sm);
+  letter-spacing: 0.2em;
+  color: var(--ink-3);
+}
+.sf-check table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--t-md);
+}
+.sf-check th {
+  padding: 4px 0;
+  border-top: 1px dashed var(--ink);
+  border-bottom: 1px dashed var(--ink);
+  font-size: var(--t-xs);
+  font-weight: 400;
+  text-align: right;
+  color: var(--ink-3);
+}
+.sf-check td {
+  padding: 4.5px 0;
+  font-variant-numeric: tabular-nums;
+}
+.sf-check td:not(:first-child) {
+  width: 18%;
+  text-align: right;
+}
+.sf-check td b {
+  font-weight: 800;
+}
+.sf-check td.sf-check-wide {
+  width: auto;
+  white-space: nowrap;
+}
+.sf-check-total {
+  display: flex;
+  justify-content: space-between;
+  margin-top: calc((var(--s-3) + var(--s-4)) / 2) !important;
+  padding: calc(var(--s-1) * 1.5) var(--s-3);
+  background: var(--ramp-5);
+  color: var(--white);
+  font-size: var(--t-lg);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+.sf-check-sign {
+  position: relative;
+  margin-top: var(--s-7);
+  padding: 0 0 0 var(--s-5);
+}
+.sf-check-sign svg {
+  position: absolute;
+  left: var(--s-6);
+  bottom: 2px;
+  width: 9.5rem;
+  overflow: visible;
+  pointer-events: none;
+}
+.sf-sig-step {
+  fill: var(--ink);
+  opacity: 0;
+}
+.sf-check-x {
+  position: absolute;
+  left: 0;
+  bottom: 6px;
+  font-size: var(--t-sm);
+  color: var(--ink-3);
+}
+.sf-check-line {
+  display: block;
+  height: 30px;
+  border-bottom: 1px solid var(--ink);
+}
+/* The signature is written when the check comes into view, replaying the recording of it being drawn */
+.sf-vis[data-on='1'] .sf-sig-step {
+  animation: sf-sign 100ms ease-out calc(var(--d) * 0.25 + 300ms) both;
+}
+@keyframes sf-sign {
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sf-sig-step {
+    opacity: 1;
+  }
+  .sf-vis[data-on='1'] .sf-sig-step {
+    animation: none;
+  }
+}
+.sf-check-thanks {
+  margin-top: calc((var(--s-2) + var(--s-3)) / 2) !important;
+  text-align: center;
+  font-size: var(--t-sm);
+  letter-spacing: 0.28em;
+  color: var(--ink-3);
+}
+.sf-check-bars {
+  display: flex;
+  justify-content: center;
+  width: fit-content;
+  margin-inline: auto;
+  height: 26px;
+  margin-top: calc((var(--s-2) + var(--s-3)) / 2);
+}
+.sf-check-bars {
+  cursor: pointer;
+  transition: opacity var(--fast);
+}
+.sf-check-bars:hover {
+  opacity: 0.6;
+}
+.sf-check-bars:focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 3px;
+}
+.sf-check-bars i {
+  display: block;
+  background: var(--ink);
+}
+
+/* Step 1: the answer on top of the map, with the key moved to the bottom corner */
+.sf-vis-hero {
+  position: absolute;
+  left: var(--s-5);
+  top: var(--s-5);
+  z-index: 1;
+  /* No box behind it; a soft halo in the map's own color keeps it readable over the shapes */
+  text-shadow: 0 0 10px var(--water), 0 0 3px var(--water);
+}
+.sf-vis-hero b {
+  display: block;
+  font-size: 4.25rem;
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+.sf-vis-hero span {
+  display: block;
+  margin-top: var(--s-2);
+  font-size: var(--t-lg);
+  font-weight: 500;
+  line-height: 1.25;
+  white-space: nowrap;
+  color: var(--ink);
+}
+.sf-landing-key.is-low {
+  top: auto;
+  bottom: var(--s-5);
+}
+
+/* Step 3: the city's own share as a reference line */
+.sf-vis-city line {
+  stroke: var(--accent-ink);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+}
+.sf-vis-city text {
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--accent-ink);
+}
+
+/* Step 4: a neighborhood that stayed the same */
+.sf-vis-bar.is-flat {
+  fill: var(--line-strong);
+}
+
+/* Step 7: a strip of chains for each neighborhood, with a tie for each chain both have */
+.sf-fp-a {
+  fill: var(--ramp-3);
+}
+.sf-fp-b {
+  fill: var(--accent);
+}
+.sf-fp-none {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-dasharray: 2 2;
+}
+.sf-fp-tie {
+  stroke: var(--ramp-2);
+  stroke-width: 2;
+}
+.sf-fp-ink-a {
+  fill: var(--ramp-4);
+}
+.sf-fp-ink-b {
+  fill: var(--accent-ink);
+}
+.sf-vis-bignum {
+  font-size: 32px !important;
+  font-weight: 700;
+  fill: var(--ink) !important;
+}
+
+/* A stacked segment fades its neighbors in the same column while it is hovered */
+.sf-vis-seg {
+  cursor: pointer;
+  transition: opacity 140ms var(--ease);
+}
+
+/* Hover label on the borough dots */
+.sf-vis-hit {
+  fill: transparent;
+  cursor: default;
+}
+.sf-vis-tip rect {
+  fill: var(--ink);
+}
+.sf-vis-tip text {
+  font-size: 13px !important;
+  font-weight: 600;
+  fill: var(--white) !important;
+}
+
+/* Legend items can be hovered or clicked to hold the highlight */
+.sf-vis-legitem {
+  cursor: pointer;
+  outline: none;
+}
+.sf-vis-legitem:focus-visible rect:first-child {
+  stroke: var(--accent-ink);
+  stroke-width: 1.5;
+}
+.sf-vis-legitem.is-pinned text {
+  font-weight: 700;
+}
+
+/* Text that changes with the highlighted segment slides in from below */
+.sf-vis-swap {
+  animation: sf-swap 220ms var(--ease) both;
+}
+@keyframes sf-swap {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+    fill-opacity: 0;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    fill-opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sf-vis-swap {
+    animation: none;
+  }
+}
+
+/* Rows that change places when a legend item is picked slide to their new spot */
+.sf-vis-slide {
+  transition: transform 520ms var(--ease), opacity 320ms var(--ease);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sf-vis-slide {
+    transition: none;
+  }
+}
+
+/* Title and usage line above a graph */
+.sf-vis.has-head {
+  grid-template-rows: auto minmax(0, 1fr);
+  place-items: stretch;
+}
+.sf-vis-head h3 {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 650;
+  color: var(--ink);
+}
+.sf-vis-head p {
+  margin: var(--s-1) 0 0;
+  font-size: var(--t-base);
+  color: var(--ink-3);
+}
+/* The graph sits right under its title, not centered in the leftover space */
+.sf-vis.has-head > .sf-vis-svg {
+  height: auto;
+  max-height: 100%;
+  align-self: start;
+}
+
+/* Chain share in two neighborhoods: key, pickers, headline change and the ribbon chart */
+.sf-vis.has-head > .sf-close,
+.sf-vis.has-head > .sf-chart {
+  align-self: stretch;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--s-3);
+  padding-bottom: var(--s-4);
+}
+.sf-close-key {
+  margin-top: var(--s-5);
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 34px;
+}
+.sf-keyseg {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  background: var(--paper-3);
+  border-radius: var(--r-md);
+}
+.sf-keyseg button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  font: 600 var(--t-base) var(--font);
+  color: var(--ink-2);
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.sf-keyseg button.is-on {
+  background: var(--white);
+  color: var(--ink);
+  box-shadow: 0 1px 2px var(--shadow);
+}
+.sf-keyseg i {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+}
+.sf-close-reset {
+  position: absolute;
+  right: 0;
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  color: var(--accent-ink);
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.sf-close-reset:hover {
+  background: var(--paper-3, #e7ecea);
+}
+.sf-close-reset svg {
+  transition: transform 0.3s;
+}
+.sf-close-reset:hover svg {
+  transform: rotate(-90deg);
+}
+.sf-close-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-4);
+  min-height: 0;
+}
+.sf-close-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.sf-pick {
+  position: relative;
+}
+.sf-pick-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 14px 9px;
+  background: var(--paper-3, #e7ecea);
+  border-radius: 14px;
+  cursor: text;
+  transition: background 0.15s, box-shadow 0.15s;
+}
+.sf-pick-field:hover {
+  background: #dfe6e3;
+}
+.sf-pick-field.is-open,
+.sf-pick-field:focus-within {
+  background: var(--white);
+  box-shadow: 0 8px 24px var(--shadow);
+}
+.sf-pick-field input {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  font: 800 1.5rem/1.1 var(--font);
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  outline: 0;
+}
+.sf-pick-field input::placeholder {
+  color: var(--ink);
+  opacity: 1;
+}
+.sf-pick-field.is-open input::placeholder {
+  color: var(--ink-3);
+  opacity: 0.6;
+}
+.sf-pick-field small {
+  font-size: var(--t-sm);
+  font-weight: 500;
+  color: var(--ink-3);
+}
+.sf-pick-field input:focus,
+.sf-pick-field input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.sf-pick-pop {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 8px);
+  width: min(300px, 88vw);
+  max-height: 340px;
+  overflow: auto;
+  padding: 6px;
+  background: var(--white);
+  border-top: 3px solid var(--accent);
+  border-radius: 4px 4px 16px 16px;
+  box-shadow: 0 18px 44px var(--shadow);
+}
+.sf-pick-pop.is-left {
+  left: 0;
+}
+.sf-pick-pop.is-right {
+  right: 0;
+}
+.sf-pick-group {
+  padding: 6px 10px 4px;
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.sf-pick-empty {
+  padding: 14px 10px;
+  text-align: center;
+  color: var(--ink-3);
+}
+.sf-pick-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+}
+.sf-pick-item:last-child {
+  border-bottom-color: transparent;
+}
+.sf-pick-item:hover:not(.is-taken) {
+  background: var(--paper-2);
+}
+.sf-pick-item.is-taken {
+  opacity: 0.4;
+  cursor: default;
+}
+.sf-pick-nm {
+  flex: 1;
+  min-width: 0;
+}
+.sf-pick-nm b {
+  display: block;
+  overflow: hidden;
+  font-weight: 650;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.sf-pick-item.is-cur .sf-pick-nm b {
+  color: var(--accent-ink);
+}
+.sf-pick-nm small {
+  display: block;
+  font-size: var(--t-xs);
+  color: var(--ink-3);
+}
+.sf-pick-nm mark {
+  color: inherit;
+  background: none;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 2px;
+}
+.sf-pick-sh {
+  font-size: 1.125rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.sf-pick-chg {
+  min-width: 40px;
+  padding: 1px 8px;
+  font-size: var(--t-xs);
+  font-weight: 650;
+  text-align: center;
+  border-radius: 999px;
+}
+.sf-pick-chg.is-up {
+  color: var(--accent-ink);
+  background: #efe1e7;
+}
+.sf-pick-chg.is-down {
+  color: var(--ramp-4);
+  background: #d9e7e9;
+}
+.sf-close-kpi {
+  display: grid;
+  justify-items: center;
+  margin: var(--s-3) 0 0;
+  text-align: center;
+}
+.sf-close-kpi b {
+  font-size: 2.75rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--accent-ink);
+}
+.sf-close-kpi.is-down b {
+  color: var(--ramp-3);
+}
+.sf-close-kpi.is-flat b {
+  color: var(--ink-3);
+}
+.sf-close-kpi span {
+  margin-top: var(--s-1);
+  font-size: var(--t-base);
+  color: var(--ink-3);
+}
+.sf-close-svg {
+  display: block;
+  flex: 1 1 0;
+  width: 100%;
+  min-height: 0;
+  margin-top: var(--s-2);
+}
+.sf-close-svg text {
+  fill: var(--ink-2);
+  font-family: var(--font);
+  font-size: 12px;
+}
+.sf-close-svg .sf-vis-inseg {
+  fill: var(--white);
+  font-size: 11.5px;
+  font-weight: 650;
+  pointer-events: none;
+}
+.sf-vis-ribbon {
+  pointer-events: none;
+  transition: opacity 140ms var(--ease);
+}
+.sf-vis-swap-html {
+  animation: sf-swap-html 220ms var(--ease) both;
+}
+@keyframes sf-swap-html {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sf-vis-swap-html {
+    animation: none;
+  }
+}
+
+.sf-vis.has-head > .sf-chart {
+  align-self: stretch;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.sf-chart .sf-vis-svg {
+  height: 100%;
+  min-height: 0;
+}
+.sf-keyseg.is-static span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  font: 600 var(--t-base) var(--font);
+  color: var(--ink-2);
+}
+.sf-keyseg i.is-ring,
+.sf-keyseg i.is-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+.sf-keyseg i.is-ring {
+  background: var(--paper-2);
+  border: 2px solid var(--line-strong);
+}
+.sf-keyseg i.is-dot {
+  background: var(--accent);
+}
+.sf-close-key .sf-close-key {
+  margin-top: 0;
+}
+.sf-keyseg button:focus-visible,
+.sf-close-reset:focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 2px;
 }

@@ -36,6 +36,8 @@
   /* The one accent: selection, focus, and brand dots */
   --accent: #bb87a0;
   --accent-soft: #efe1e7;
+  /* Darker shade of the accent for text and icons on paper: 4.8:1, where the fill colour is 2.9:1 */
+  --accent-ink: #9b5d7c;
 
   /* Two more accents, for the second and third neighborhood when comparing. Together with the first they are A, B and C. */
   --accent-b: #a287bb;

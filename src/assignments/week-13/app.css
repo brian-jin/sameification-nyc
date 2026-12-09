@@ -102,53 +102,183 @@
   outline-color: var(--on-dark);
 }
 .sf-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
   font-size: var(--t-md);
   font-weight: 700;
   letter-spacing: -0.01em;
   white-space: nowrap;
+}
+.sf-brand b {
+  font-weight: inherit;
+}
+.sf-brand-mark {
+  display: block;
+  flex: none;
+  width: 40px;
+  height: 40px;
+}
+/* Click the logo and the fork, plate and knife hop one after another, left to right, like a wave. Only transform moves. */
+.sf-brand-mark.is-waving .sf-logo-fork,
+.sf-brand-mark.is-waving .sf-logo-plate,
+.sf-brand-mark.is-waving .sf-logo-knife {
+  animation: sf-logo-hop 640ms cubic-bezier(0.3, 0, 0.3, 1) both;
+}
+.sf-brand-mark.is-waving .sf-logo-fork {
+  --hop: -8px;
+}
+.sf-brand-mark.is-waving .sf-logo-plate {
+  --hop: -5px;
+  animation-delay: 90ms;
+}
+.sf-brand-mark.is-waving .sf-logo-knife {
+  --hop: -8px;
+  animation-delay: 180ms;
+}
+.sf-logo-face {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: 50% 55%;
+}
+.sf-brand-mark.is-waving .sf-logo-face {
+  animation: sf-logo-face 700ms ease-out 90ms both;
+}
+/* The mosaic steps back while the face is out, so the face reads clearly on top of it */
+.sf-brand-mark.is-waving .sf-logo-tiles {
+  animation: sf-logo-dim 700ms ease-out 90ms both;
+}
+@keyframes sf-logo-face {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  22% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  34%,
+  78% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+@keyframes sf-logo-dim {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  22%,
+  78% {
+    opacity: 0.3;
+  }
+}
+@keyframes sf-logo-hop {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  28% {
+    transform: translateY(var(--hop));
+  }
+  56% {
+    transform: translateY(0);
+  }
+  76% {
+    transform: translateY(calc(var(--hop) * 0.35));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sf-brand-mark.is-waving .sf-logo-fork,
+  .sf-brand-mark.is-waving .sf-logo-plate,
+  .sf-brand-mark.is-waving .sf-logo-knife,
+  .sf-brand-mark.is-waving .sf-logo-face,
+  .sf-brand-mark.is-waving .sf-logo-tiles {
+    animation: none;
+  }
 }
 .sf-brand span {
   color: var(--on-dark-2);
   font-weight: 500;
 }
 .sf-top nav {
-  position: relative;
   display: flex;
   gap: var(--s-1);
   align-self: stretch;
 }
 .sf-top nav a {
+  position: relative;
   display: flex;
   align-items: center;
-  padding: 0 var(--s-3);
+  padding: 0 11px;
   color: var(--on-dark-2);
-  font-size: var(--t-base); /* the same size as the Feedback Form label */
+  font-size: var(--t-base);
   font-weight: 600;
-  box-shadow: inset 0 -3px 0 transparent;
-  transition: color var(--fast), box-shadow var(--fast);
+  white-space: nowrap;
+  transition: color 240ms ease, background-color 240ms ease;
 }
-.sf-top nav a:hover {
-  color: var(--on-dark);
+/* The name is real text, so a screen reader still hears it. It is a zero-width column until the tab is hovered, focused or open,
+   then the column grows to the width of the words and the words fade and slide in. */
+.sf-nav-label {
+  display: grid;
+  grid-template-columns: 0fr;
+  transition: grid-template-columns 420ms var(--ease);
 }
+.sf-nav-label > span {
+  min-width: 0;
+  overflow: hidden;
+  padding-left: 8px;
+  opacity: 0;
+  transform: translateX(-8px);
+  transition: opacity 320ms ease, transform 420ms var(--ease);
+}
+.sf-top nav a:hover,
+.sf-top nav a:focus-visible,
 .sf-top nav a[aria-current='page'] {
   color: var(--on-dark);
 }
-/* One underline for the whole nav, scaled to the width of the active link, so only transform moves */
-.sf-nav-ind {
+.sf-top nav a:hover,
+.sf-top nav a:focus-visible {
+  background: rgb(255 255 255 / 0.12);
+}
+.sf-top nav a:hover .sf-nav-label,
+.sf-top nav a:focus-visible .sf-nav-label,
+.sf-top nav a[aria-current='page'] .sf-nav-label {
+  grid-template-columns: 1fr;
+}
+.sf-top nav a:hover .sf-nav-label > span,
+.sf-top nav a:focus-visible .sf-nav-label > span,
+.sf-top nav a[aria-current='page'] .sf-nav-label > span {
+  opacity: 1;
+  transform: none;
+  transition-delay: 100ms;
+}
+/* The underline of the open page grows from the left when you arrive */
+.sf-top nav a::after {
+  content: '';
   position: absolute;
   left: 0;
+  right: 0;
   bottom: 0;
-  width: 100px; /* scaled to the tab's width. A wide base keeps pixel rounding from changing the line's length */
   height: 3px;
-  background: var(--ramp-1);
+  background: var(--accent);
+  transform: scaleX(0);
   transform-origin: 0 50%;
-  transform: translateX(var(--x, 0px)) scaleX(var(--w, 0));
-  opacity: 0;
-  transition: transform 320ms var(--ease), opacity 160ms ease-out;
-  pointer-events: none;
+  transition: transform 500ms var(--ease);
 }
-.sf-nav-ind[data-on='1'] {
-  opacity: 1;
+.sf-top nav a[aria-current='page']::after {
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sf-nav-label,
+  .sf-nav-label > span,
+  .sf-top nav a::after {
+    transition: none;
+  }
 }
 .sf-top-tools {
   margin-left: auto;
@@ -156,73 +286,6 @@
   align-items: center;
   gap: var(--s-2);
   min-width: 0;
-}
-.sf-feedback-slot {
-  position: relative;
-  flex: none;
-  width: 36px;
-  height: 36px;
-}
-/* The link is as wide as the words and the icon, drawn from the right edge of the slot. Only the last 36px show until it is
-   hovered, then the rest is revealed to the left. Reveal and label both use transform, opacity and clip-path only. */
-.sf-feedback {
-  position: absolute;
-  top: 0;
-  right: 0;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 36px;
-  padding: 0 9px 0 14px;
-  border-radius: var(--r-sm);
-  color: var(--on-dark-2);
-  white-space: nowrap;
-  font-size: var(--t-sm);
-  font-weight: 600;
-  background: transparent;
-  clip-path: inset(0 0 0 calc(100% - 36px) round var(--r-sm));
-  transition: clip-path 260ms var(--ease), background-color var(--fast), color var(--fast);
-}
-.sf-feedback-label {
-  font-size: var(--t-base);
-  font-weight: 600;
-  opacity: 0;
-  transform: translateX(14px);
-  transition: opacity 200ms ease, transform 260ms var(--ease);
-}
-.sf-feedback > svg {
-  flex: none;
-}
-.sf-feedback[aria-disabled='true'] {
-  cursor: default;
-}
-.sf-feedback:hover,
-.sf-feedback:focus-visible {
-  clip-path: inset(0 0 0 0 round var(--r-sm));
-  background: rgb(255 255 255 / 0.12);
-  color: var(--on-dark);
-}
-.sf-feedback:hover .sf-feedback-label,
-.sf-feedback:focus-visible .sf-feedback-label {
-  opacity: 1;
-  transform: none;
-  transition-delay: 60ms;
-}
-/* Touch has no hover, and on a phone the slot sits at the left edge with nothing to grow into: it stays an icon */
-@media (hover: none), (max-width: 760px) {
-  .sf-feedback {
-    clip-path: none;
-    padding: 0 9px;
-  }
-  .sf-feedback-label {
-    display: none;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .sf-feedback,
-  .sf-feedback-label {
-    transition: none;
-  }
 }
 /* ---------- Search ---------- */
 .sf-search {
@@ -622,6 +685,19 @@
 }
 .sf-rollnum[data-dir='down'] .sf-rolldigit-out {
   animation-name: sf-roll-out-down;
+}
+/* The legend counts and the figures at the end of the bars stay in place: no travel, just a short crossfade from the old figure to the new one */
+.sf-swatch-count .sf-rollnum[data-dir] .sf-rolldigit-in,
+.sf-bar-value .sf-rollnum[data-dir] .sf-rolldigit-in {
+  animation-name: sf-fade-in;
+  animation-duration: 260ms;
+  animation-timing-function: ease-out;
+}
+.sf-swatch-count .sf-rollnum[data-dir] .sf-rolldigit-out,
+.sf-bar-value .sf-rollnum[data-dir] .sf-rolldigit-out {
+  animation-name: sf-fade-out;
+  animation-duration: 160ms;
+  animation-timing-function: ease-in;
 }
 @keyframes sf-roll-in-up {
   from {
@@ -1050,6 +1126,18 @@
   font-weight: 400;
   opacity: 0.8;
 }
+/* The three tier buttons carry a name and a range, so they stack to fit the card instead of running past its edge */
+.sf-seg.is-sub button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: auto;
+  min-height: 32px;
+  min-width: 0;
+  padding: 4px var(--s-1);
+  line-height: 1.2;
+}
 .sf-seg.is-small {
   background: var(--paper-3);
   border-radius: var(--r-md);
@@ -1146,7 +1234,7 @@
 }
 .sf-textbtn {
   font-weight: 600;
-  color: var(--accent);
+  color: var(--accent-ink);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -1194,6 +1282,13 @@
   line-height: 1.45;
   color: var(--ink-2);
 }
+.sf-lens-read.is-axes {
+  min-height: 0;
+  margin-bottom: var(--s-2);
+}
+.sf-lens-read.is-long {
+  min-height: 4.4em;
+}
 .sf-lens-read b {
   color: var(--ink);
 }
@@ -1203,6 +1298,8 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--s-3);
+  /* The zoom buttons make this row taller than the other views' headings. Pull the row in by the difference so the title sits where it does there. */
+  margin-block: -4.4px;
 }
 .sf-gridtools {
   flex: none;
@@ -1365,6 +1462,36 @@
 .sf-plot-dot.is-dim {
   fill-opacity: 0.14;
 }
+.sf-plot-dot.is-small {
+  fill-opacity: 0.22;
+  stroke: var(--c, var(--nodata));
+  stroke-width: 1.2px;
+}
+.sf-plot-link {
+  stroke: #9b5d7c;
+  stroke-width: 1.4px;
+  stroke-dasharray: 4 3;
+  pointer-events: none;
+}
+.sf-plot-ring {
+  fill: none;
+  stroke: #9b5d7c;
+  stroke-width: 2px;
+  pointer-events: none;
+}
+.sf-plot-num {
+  fill: #9b5d7c;
+  pointer-events: none;
+}
+.sf-plot-badge text {
+  fill: #fff;
+  font-size: 10.5px;
+  font-weight: 700;
+  pointer-events: none;
+}
+.sf-lens-read .sf-plot-match b {
+  color: #9b5d7c;
+}
 .sf-plot-dot.is-hover {
   stroke: var(--ink);
   stroke-width: 2.5px;
@@ -1391,18 +1518,44 @@
   pointer-events: none;
 }
 .sf-change line {
-  stroke: var(--ink-3);
-  stroke-width: 1.25px;
+  stroke: var(--ramp-4);
+  stroke-width: 1.4px;
 }
-.sf-change-from {
-  fill: var(--paper);
-  stroke: var(--ink-3);
-  stroke-width: 1px;
+.sf-change.is-down line {
+  stroke: #5f9a82; /* the light teal, deepened so the lines hold 3:1 on paper */
 }
 .sf-change-to {
-  fill: var(--c, var(--nodata));
+  fill: var(--ramp-4);
+}
+.sf-change.is-down .sf-change-to {
+  fill: #5f9a82;
+}
+.sf-change-zero {
   stroke: var(--ink-2);
-  stroke-width: 0.5px;
+  stroke-width: 1.25px;
+}
+.sf-change-median {
+  stroke: var(--ink-3);
+  stroke-width: 1px;
+  stroke-dasharray: 4 3;
+  pointer-events: none;
+}
+.sf-change-note {
+  font-size: max(11.5px, var(--t-floor));
+  font-weight: 600;
+  fill: var(--ink-2);
+  pointer-events: none;
+}
+.sf-change-note.has-halo {
+  stroke: var(--paper);
+  stroke-width: 4px;
+  paint-order: stroke;
+}
+.sf-plot-end.sf-change-up {
+  fill: var(--ramp-4);
+}
+.sf-plot-end.sf-change-down {
+  fill: #3f7a64;
 }
 .sf-change.is-dim {
   opacity: 0.16;
@@ -1448,6 +1601,9 @@
   min-height: 0;
   height: 210px;
 }
+.sf-plot.is-short.is-tall {
+  height: 380px;
+}
 .sf-plot.is-short svg {
   cursor: crosshair;
 }
@@ -1455,9 +1611,12 @@
   margin: var(--s-3);
 }
 .sf-lens-sub {
-  margin-top: var(--s-2);
+  margin-top: var(--s-5);
   font-size: var(--t-base);
   font-weight: 700;
+}
+.sf-lens-head + .sf-lens-sub {
+  margin-top: 0; /* the first graph sits close under the view's title */
 }
 .sf-lens-cap {
   max-width: 120ch;
@@ -1468,6 +1627,11 @@
 }
 .sf-lens-read.is-one {
   min-height: 1.5em;
+}
+@media (max-width: 900px) {
+  .sf-lens-read.is-one {
+    min-height: 3em; /* the readout can wrap to two lines here, and the page below must not jump */
+  }
 }
 .sf-strip-tick.is-snap {
   font-weight: 700;
@@ -1682,6 +1846,21 @@
 .sf-chips li,
 .sf-banner {
   pointer-events: auto;
+}
+/* A chip pops in when it arrives into a row that is showing; the pop out when it is removed is in bounce.ts */
+.sf-chips li.is-new {
+  animation: sf-pop-in 320ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes sf-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sf-chips li.is-new {
+    animation: none;
+  }
 }
 .sf-chipbtn {
   /* half the depth of the other floating controls: offsets, blur and opacity all halved */
@@ -1904,7 +2083,7 @@
   transition: color var(--fast), text-decoration-color var(--fast);
 }
 .sf-inline:hover {
-  color: var(--accent);
+  color: var(--accent-ink);
   text-decoration-color: var(--accent);
 }
 .sf-footnote {
@@ -2371,6 +2550,7 @@
 
 /* ---------- Landing ---------- */
 .sf-landing {
+  container-type: size;
   display: grid;
   grid-template-columns: minmax(0, 640px) minmax(0, 1fr);
 }
@@ -2450,7 +2630,7 @@
 }
 .sf-starts a:hover .sf-icon {
   transform: translateX(4px);
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 .sf-landing-map {
   position: relative;
@@ -2459,6 +2639,11 @@
   min-height: 460px;
   background: var(--water);
   border-left: 1px solid var(--line);
+  /* One screen tall and pinned while the text column scrolls, so the sentence at the map's bottom is always in view */
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: max(460px, 100cqh);
 }
 .sf-landing-map .sf-map {
   cursor: default;
@@ -2490,10 +2675,141 @@
 }
 
 /* ---------- Methodology ---------- */
+.sf-method-wrap {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 70ch);
+  gap: var(--s-5);
+  justify-content: center;
+  padding: 0 var(--s-5);
+}
 .sf-method article {
-  max-width: 70ch;
-  margin: 0 auto;
-  padding: var(--s-7) var(--s-5) var(--s-8);
+  min-width: 0;
+  padding: var(--s-7) 0 var(--s-8);
+}
+.sf-toc {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  padding: var(--s-7) 0 var(--s-5);
+  transform: translateX(calc(-1 * var(--s-6)));
+}
+.sf-toc .sf-toc-cta {
+  margin: var(--s-5) 0 0 0.15rem;
+}
+.sf-toc ol {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* A dotted line runs behind the plates, from the first to the last */
+.sf-toc ol::before {
+  content: '';
+  position: absolute;
+  left: 15px;
+  top: 22px;
+  bottom: 22px;
+  border-left: 2px dotted var(--line-strong);
+}
+.sf-method .sf-toc a:not(.sf-btn) {
+  position: relative;
+  display: block;
+  padding: 11px var(--s-3) 11px 3rem;
+  font-size: var(--t-md);
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--ink-3);
+  text-decoration: none;
+  transition: color var(--fast);
+}
+.sf-method .sf-toc a:not(.sf-btn):hover {
+  color: var(--ink);
+}
+.sf-method .sf-toc a:not(.sf-btn)[aria-current='location'] {
+  font-weight: 700;
+  color: var(--ink);
+}
+.sf-method .sf-toc a:not(.sf-btn).is-done {
+  color: var(--ink-2);
+}
+/* a hidden bold copy reserves the bold width, so the label never shifts when it becomes current */
+.sf-toc-label {
+  display: inline-block;
+}
+.sf-toc-label::after {
+  content: attr(data-label);
+  display: block;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: 700;
+}
+.sf-toc a svg {
+  position: absolute;
+  left: 3px;
+  top: 50%;
+  width: 26px;
+  height: 26px;
+  margin-top: -13px;
+  transition: transform 300ms var(--ease);
+}
+.sf-toc a.is-done .sf-plate-ring {
+  fill: var(--ramp-1);
+  stroke: var(--ramp-5);
+}
+.sf-toc a.is-done .sf-plate-dish,
+.sf-toc a[aria-current='location'] .sf-plate-dish {
+  opacity: 1;
+  transform: none;
+}
+.sf-toc a:hover:not([aria-current='location']) .sf-plate-ring {
+  stroke: var(--ink);
+}
+.sf-toc a[aria-current='location'] svg {
+  transform: scale(1.2);
+}
+.sf-toc a[aria-current='location'] .sf-plate-ring {
+  fill: var(--paper);
+  stroke: var(--ramp-5);
+}
+.sf-toc a[aria-current='location'] .sf-plate-dish {
+  fill: var(--accent);
+}
+.sf-method h3 {
+  margin: var(--s-5) 0 var(--s-2);
+  font-size: var(--t-md);
+  font-weight: 700;
+  color: var(--ink);
+}
+@media (max-width: 900px) {
+  .sf-method-wrap {
+    grid-template-columns: minmax(0, 70ch);
+    gap: 0;
+    padding: 0 var(--s-4);
+  }
+  .sf-toc {
+    position: static;
+    padding: var(--s-6) 0 0;
+    transform: none;
+  }
+  .sf-toc ol {
+    columns: 2;
+  }
+  .sf-toc ol::before,
+  .sf-toc a svg {
+    display: none;
+  }
+  .sf-method .sf-toc a:not(.sf-btn) {
+    padding-left: 0;
+  }
+  .sf-method .sf-toc a:not(.sf-btn)[aria-current='location'] {
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-underline-offset: 4px;
+  }
+  .sf-method article {
+    padding-top: var(--s-5);
+  }
 }
 .sf-method h1 {
   font-size: var(--t-3xl); /* the same size as the headings of the landing and Findings pages */
@@ -2535,7 +2851,7 @@
   text-underline-offset: 3px;
 }
 .sf-method a:not(.sf-btn):hover {
-  color: var(--accent);
+  color: var(--accent-ink);
   text-decoration-color: var(--accent);
 }
 .sf-spec.is-wide {
@@ -2619,7 +2935,11 @@
   font-size: var(--t-sm);
   font-weight: 700;
   line-height: 1.35;
-  color: var(--accent);
+  color: var(--accent-ink);
+}
+.sf-kpi-delta.is-na {
+  font-weight: 500;
+  color: var(--ink-3);
 }
 .sf-kpi-short {
   display: none;
@@ -2677,11 +2997,24 @@
   max-width: 120ch;
   text-wrap: pretty;
 }
-.sf-loading-note {
+.sf-loading-center {
   position: absolute;
-  left: 50%;
-  top: 44%;
-  transform: translateX(-50%);
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-3);
+  pointer-events: none;
+}
+.sf-loading-mark {
+  display: block;
+  width: 72px;
+  height: 72px;
+  animation: sf-pulse 1.6s ease-in-out infinite;
+}
+.sf-loading-note {
+  margin: 0;
   font-size: var(--t-sm);
   font-weight: 600;
   color: var(--ink-2);
@@ -3042,6 +3375,8 @@
     margin-top: var(--s-6);
   }
   .sf-landing-map {
+    position: relative;
+    height: 440px;
     min-height: 400px;
     border-left: 0;
     border-top: 1px solid var(--line);
@@ -3051,7 +3386,7 @@
     top: var(--s-3);
   }
   .sf-method article {
-    padding: var(--s-6) var(--s-4) var(--s-7);
+    padding-bottom: var(--s-7);
   }
   .sf-method h1 {
     font-size: 2rem;
@@ -3140,6 +3475,9 @@
 /* Reduced motion keeps the hand-over but drops the movement: a short fade instead of a slide */
 @media (prefers-reduced-motion: reduce) {
   /* the map still fades to its new colors, just all at once and quickly */
+  .sf .sf-loading-mark {
+    animation: none !important;
+  }
   .sf .sf-shape {
     transition: fill 160ms linear, fill-opacity 160ms linear !important;
   }
@@ -3574,6 +3912,14 @@
   text-decoration-color: var(--accent);
   text-underline-offset: 4px;
 }
+.sf-kpi-kind {
+  margin-left: 6px;
+  font-size: 0.85em;
+  font-style: italic;
+  font-weight: 400;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
 .sf-kpi-tip {
   position: absolute;
   left: 0;
@@ -3643,10 +3989,6 @@
     align-self: start;
   }
 }
-/* Viewing an earlier year, the line under a figure compares it with 2026, in the teal the Findings charts use for "fell" */
-.sf-kpi-delta.is-vs {
-  color: var(--ramp-3);
-}
 
 /* Bars that fill like progress bars slide to their new length when the year (or anything else behind them) changes. Their rows keep
    the same keys from one year to the next, so they are moved, not redrawn. */
@@ -3712,4 +4054,629 @@
 /* Under the four maps one line is enough for the neighborhood's figures, most of the time */
 .sf-tiergrid + .sf-lens-read {
   min-height: 2.9em;
+}
+
+/* The fingerprint tab of a comparison: a strip of chain columns for each neighborhood */
+.sf-fpc-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: var(--s-3);
+  overflow: visible;
+}
+.sf-fpc-tag {
+  font: 700 12px var(--font);
+}
+.sf-fpc-col {
+  cursor: pointer;
+  outline: none;
+  transition: opacity 140ms var(--ease);
+}
+.sf-fpc-col:focus-visible rect:last-child {
+  stroke: var(--accent-ink);
+  stroke-width: 2;
+}
+.sf-fpc-col rect.is-none {
+  stroke: var(--line-strong);
+  stroke-dasharray: 2 2;
+}
+.sf-fpc-tie {
+  stroke: var(--ramp-2);
+  stroke-width: 2;
+}
+.sf-fpc-read {
+  min-height: 1.5em;
+  margin: var(--s-3) 0 0;
+  font-size: var(--t-sm);
+  color: var(--ink-2, var(--ink-3));
+}
+
+/* Reordering and swapping the neighborhoods being compared */
+.sf-pair.is-sortable li {
+  grid-template-columns: 18px 20px minmax(0, 1fr) auto;
+}
+.sf-pair.is-sortable li.is-empty {
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  margin-left: 28px;
+}
+.sf-pair li[draggable='true'] {
+  cursor: grab;
+}
+.sf-grip {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 28px;
+  padding: 0;
+  color: var(--ink-3);
+  background: none;
+  border: 0;
+  border-radius: var(--r-sm);
+  cursor: grab;
+}
+.sf-grip:hover {
+  color: var(--ink);
+}
+.sf-grip:focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 1px;
+}
+.sf-pair li.is-dragging {
+  opacity: 0.45;
+}
+.sf-pair li.is-over-before {
+  box-shadow: 0 -2px 0 var(--accent-ink);
+}
+.sf-pair li.is-over-after {
+  box-shadow: 0 2px 0 var(--accent-ink);
+}
+.sf-pair-tools {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.sf-pair li.is-replacing {
+  background: var(--accent-soft);
+  border-radius: var(--r-sm);
+}
+/* The top-right search while it is choosing a neighborhood for A, B or C */
+.sf-search[data-picking] input {
+  box-shadow: 0 0 0 2px var(--accent);
+  animation: sf-picking 1.6s ease-out 1;
+}
+@keyframes sf-picking {
+  from {
+    box-shadow: 0 0 0 2px var(--accent), 0 0 0 10px rgba(187, 135, 160, 0.45);
+  }
+  to {
+    box-shadow: 0 0 0 2px var(--accent), 0 0 0 10px rgba(187, 135, 160, 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sf-search[data-picking] input {
+    animation: none;
+  }
+}
+
+/* Borough view: Compare sits beside Whole city */
+.sf-head-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+/* While filling a slot, five borough buttons stand in for a click on the map */
+.sf-boropicks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+.sf-boropicks > span {
+  font-size: 12px;
+  color: var(--ink-3);
+  margin-right: 2px;
+}
+.sf-boropicks .sf-chipbtn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* Methodology figures: the Findings chart styling, sized to sit between paragraphs */
+.sf-mf {
+  margin: var(--s-5) 0 var(--s-6);
+  padding: var(--s-4) var(--s-4) var(--s-3);
+  background: #f6f8f7;
+  border-radius: var(--r-md);
+}
+.sf-mf-head {
+  margin-bottom: var(--s-3);
+}
+.sf-method .sf-mf-title {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 650;
+  color: var(--ink);
+}
+.sf-method .sf-mf-sub {
+  margin: var(--s-1) 0 0;
+  font-size: var(--t-sm);
+  line-height: 1.4;
+  color: var(--ink-3);
+}
+.sf-mf-svg {
+  height: auto;
+  width: 100%;
+  overflow: visible;
+}
+.sf-mf-chain {
+  fill: var(--accent);
+}
+.sf-mf-indie {
+  fill: var(--paper);
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+}
+.sf-mf-cityline {
+  stroke: var(--ink-3);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+.sf-mf-under {
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+.sf-mf-boro path {
+  stroke-width: 0.6;
+  vector-effect: non-scaling-stroke;
+}
+.sf-mf-pin {
+  fill: var(--accent);
+  stroke: var(--paper);
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+}
+.sf-mf-pinhole {
+  fill: var(--paper);
+}
+.sf-mf-bracket {
+  fill: none;
+  stroke: var(--ink-3);
+  stroke-width: 1.5;
+}
+.sf-mf-num {
+  font-size: 24px !important;
+}
+.sf-fp-a-solid {
+  fill: var(--ramp-3);
+}
+.sf-fp-b-solid {
+  fill: var(--accent);
+}
+.sf-mf-split {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+}
+.sf-mf-split .sf-mf-svg {
+  flex: 1 1 62%;
+  min-width: 0;
+}
+.sf-mf-scores {
+  flex: 1 1 38%;
+  margin: 0;
+  display: grid;
+  gap: var(--s-3);
+}
+.sf-mf-scores div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding-bottom: var(--s-2);
+  border-bottom: 1px solid var(--line);
+}
+/* Only the line between the two scores stays */
+.sf-mf-scores div:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+/* The same size and ink as the chain names beside it in the graph. The names are 14px in a drawing scaled to about 12.5px on screen, and
+   the interface is drawn at --ui-scale, so the size is stated against that scale. */
+.sf-mf-scores dt {
+  font-size: calc(12.5px / var(--ui-scale));
+  font-weight: 400;
+  color: var(--ink);
+}
+.sf-mf-scores dd {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+@media (max-width: 520px) {
+  .sf-mf-split {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+.sf-method .sf-mf-source {
+  margin: var(--s-2) 0 0;
+  text-align: right;
+  font-size: 0.6875rem;
+  font-style: italic;
+  color: var(--ink-4, #8a9490);
+}
+
+/* A filled numbered circle, centered on the height of its list item */
+.sf-sources.is-numbered {
+  counter-reset: sf-step;
+}
+.sf-sources.is-numbered li {
+  position: relative;
+  padding-left: 3.25rem;
+  counter-increment: sf-step;
+}
+.sf-sources.is-numbered li::before {
+  content: counter(sf-step);
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--accent-ink);
+  color: #fff;
+  font-weight: 700;
+  font-size: var(--t-base);
+}
+.sf-sources.is-numbered li:nth-child(2)::before {
+  background: var(--ramp-4);
+}
+/* Only the line between the two steps stays */
+.sf-sources.is-numbered li:first-child {
+  border-top: 0;
+}
+.sf-sources.is-numbered li:last-child {
+  border-bottom: 0;
+}
+
+/* Limitations: only the lines between bullets stay, none above the first or below the last */
+.sf-sources.is-cutlery li:first-child {
+  border-top: 0;
+}
+.sf-sources.is-cutlery li:last-child {
+  border-bottom: 0;
+}
+
+/* The two data sources: a filled circle with an icon, level with the middle of each entry. Only the line between them stays. */
+.sf-sources.is-icons li {
+  position: relative;
+  padding-left: 3.25rem;
+}
+.sf-sources.is-icons li:first-child {
+  border-top: 0;
+}
+.sf-sources.is-icons li:last-child {
+  border-bottom: 0;
+}
+.sf-source-icon {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--accent-ink);
+  color: #fff;
+}
+.sf-sources.is-icons li:nth-child(2) .sf-source-icon {
+  background: var(--ramp-4);
+}
+.sf-source-icon svg {
+  display: block;
+  height: 1.05rem;
+  width: auto;
+  fill: currentColor;
+}
+.sf-source-icon svg.sf-source-fork {
+  width: 0.55rem;
+  height: 1.15rem;
+}
+.sf-source-icon .sf-source-hole {
+  fill: var(--accent-ink);
+}
+.sf-sources.is-icons li:nth-child(2) .sf-source-hole {
+  fill: var(--ramp-4);
+}
+
+/* Fork and knife bullets, alternating, for the other views and the limitations list. They are the logo's own shapes, drawn as a mask in the text color. */
+.sf-method {
+  --cutlery-fork: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='3 9 11 44' preserveAspectRatio='none'%3E%3Cmask id='m' maskUnits='userSpaceOnUse' x='0' y='0' width='64' height='64'%3E%3Crect width='64' height='64' fill='%23fff'/%3E%3Cpath d='M5.5 10V19.6a0.7 0.7 0 0 0 1.4 0V10Z' fill='%23000'/%3E%3Cpath d='M9.1 10V19.6a0.7 0.7 0 0 0 1.4 0V10Z' fill='%23000'/%3E%3C/mask%3E%3Cg transform='translate%280.8 0%29'%3E%3Cg fill='%23000' mask='url%28%23m%29'%3E%3Crect x='3.3' y='11' width='2.2' height='12' rx='1.1'/%3E%3Crect x='6.9' y='11' width='2.2' height='12' rx='1.1'/%3E%3Crect x='10.5' y='11' width='2.2' height='12' rx='1.1'/%3E%3Cpath d='M3.3 17H12.7V23C12.7 27.3 10.25 28.5 10.25 32V49.75A2.25 2.25 0 0 1 5.75 49.75V32C5.75 28.5 3.3 27.3 3.3 23Z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  --cutlery-knife: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='51.5 9 8.5 44' preserveAspectRatio='none'%3E%3Cg fill='%23000'%3E%3Cpath d='M52.25 34V12.4C52.25 10.4 53.6 9.8 54.8 10.6C59 13.4 60 24 57.3 31.5L56.75 34Z'/%3E%3Crect x='52.25' y='30' width='4.5' height='22' rx='2.25'/%3E%3C/g%3E%3C/svg%3E");
+  --cutlery-spoon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='3 9 11 44' preserveAspectRatio='none'%3E%3Cg fill='%23000'%3E%3Cellipse cx='8' cy='19' rx='4.7' ry='8.6'/%3E%3Cpath d='M6.3 26H9.7L10.1 49.6A2.1 2.1 0 0 1 5.9 49.6Z'/%3E%3C/g%3E%3C/svg%3E");
+}
+.sf-method .sf-sources.is-cutlery li,
+.sf-method h3.has-cutlery {
+  --cutlery-h: 1.9rem;
+  position: relative;
+  padding-left: 1.75rem;
+}
+.sf-method h3.has-cutlery {
+  --cutlery-h: 1.9rem;
+}
+.sf-method .sf-sources.is-cutlery li::before,
+.sf-method h3.has-cutlery::before {
+  /* every utensil is centered on the same vertical line and on the middle of its row, whatever its width */
+  --cutlery-w: 0.27;
+  content: '';
+  position: absolute;
+  left: calc(0.15rem + var(--cutlery-h) * (0.135 - var(--cutlery-w) / 2));
+  top: 50%;
+  transform: translateY(-50%);
+  width: calc(var(--cutlery-h) * var(--cutlery-w));
+  height: var(--cutlery-h);
+  background: #a3adaa;
+  -webkit-mask: var(--cutlery-fork) center / 100% 100% no-repeat;
+  mask: var(--cutlery-fork) center / 100% 100% no-repeat;
+}
+.sf-method .sf-sources.is-cutlery li[data-cut='1']::before,
+.sf-method h3.has-cutlery.is-knife::before {
+  --cutlery-w: 0.21;
+  -webkit-mask-image: var(--cutlery-knife);
+  mask-image: var(--cutlery-knife);
+}
+.sf-method .sf-sources.is-cutlery li[data-cut='2']::before,
+.sf-method h3.has-cutlery.is-spoon::before {
+  -webkit-mask-image: var(--cutlery-spoon);
+  mask-image: var(--cutlery-spoon);
+}
+
+/* ---------- Landing: the looping story map ---------- */
+.sf-loop {
+  position: absolute;
+  inset: 0;
+}
+.sf-loop-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.sf-loop-shapes path {
+  fill: var(--nodata);
+  stroke: var(--paper);
+  stroke-width: 0.75px;
+  vector-effect: non-scaling-stroke;
+}
+.sf-loop-pin circle {
+  fill: var(--accent);
+  stroke: var(--white);
+  stroke-width: 1.6px;
+  vector-effect: non-scaling-stroke;
+}
+.sf-loop-pin.b circle {
+  fill: var(--accent-b);
+}
+.sf-loop-pin.c circle {
+  fill: var(--accent-c);
+}
+.sf-loop-pin .sf-loop-ring {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5px;
+}
+.sf-loop-pin.b .sf-loop-ring {
+  stroke: var(--accent-b);
+}
+.sf-loop-pin.c .sf-loop-ring {
+  stroke: var(--accent-c);
+}
+.sf-loop-card {
+  position: absolute;
+  left: var(--s-6);
+  bottom: var(--s-6);
+  width: min(31rem, calc(100% - 2 * var(--s-6)));
+  pointer-events: none;
+}
+.sf-loop-line {
+  font-size: 2.1rem;
+  font-weight: 500;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+  color: var(--ink-2);
+  text-wrap: pretty;
+  /* no box: a soft halo of the map's own color keeps the words clear of the neighborhood lines */
+  text-shadow: 0 0 6px var(--nodata), 0 0 14px var(--nodata), 0 0 2px var(--nodata);
+}
+/* Just the icon: no box, fill or outline */
+.sf-loop-replay {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin: var(--s-4) 0 0 -6px;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--ink-2);
+  pointer-events: auto;
+  cursor: pointer;
+  transition: opacity 400ms var(--ease), color var(--fast), transform var(--med) var(--ease);
+}
+.sf-loop-replay:hover {
+  color: var(--ink);
+  transform: rotate(-60deg);
+}
+.sf-loop-line + .sf-loop-line {
+  margin-top: var(--s-3);
+}
+.sf-loop-when-line {
+  display: block;
+}
+.sf-loop-row {
+  display: block;
+}
+.sf-loop-when.is-written {
+  animation: none;
+}
+.sf-loop-when.is-written > span {
+  display: inline-block;
+  white-space: pre;
+}
+.sf-loop-when {
+  display: block;
+  font-weight: 700;
+  color: var(--ink);
+  animation: sf-loop-when 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.sf-loop-count {
+  white-space: nowrap;
+}
+.sf-loop-count b {
+  font-weight: 750;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.sf-loop-swatch {
+  display: inline-block;
+  width: 0.6em;
+  height: 0.6em;
+  margin-right: 0.3em;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--white), 0 0 0 3px var(--line-strong);
+}
+.sf-loop-swatch.b {
+  background: var(--accent-b);
+}
+.sf-loop-swatch.c {
+  background: var(--accent-c);
+}
+@keyframes sf-loop-when {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@media (max-width: 760px) {
+  .sf-loop-card {
+    left: var(--s-4);
+    bottom: var(--s-4);
+  }
+  .sf-loop-line {
+    font-size: var(--t-xl);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sf .sf-loop-when {
+    animation: none;
+  }
+}
+
+.sf-textlink {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--accent);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* KPI tracks: every figure sits on a line with its scale at both ends. A hollow ring marks March 2022 and a trail joins it to 2026. */
+.sf-dists {
+  display: grid;
+  gap: 4px;
+  max-width: 250px;
+  margin: 2px 0 3px;
+}
+.sf-dists .sf-dist {
+  margin: 0;
+  max-width: none;
+}
+.sf-dist-median {
+  background: var(--ink);
+}
+.sf-dist-line.is-empty::before {
+  background: none;
+  height: 0;
+  border-top: 2px dashed var(--line);
+}
+.sf-dist-trail,
+.sf-dist-ring {
+  position: absolute;
+  pointer-events: none;
+}
+.sf-dist-trail {
+  top: 3px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--accent);
+  opacity: 0.45;
+  transition: left var(--med) var(--ease), width var(--med) var(--ease);
+}
+.sf-dist-ring {
+  top: 0;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  background: var(--paper);
+  transition: left var(--med) var(--ease);
+}
+.sf-dist-trail.m1 { background: var(--accent-b); }
+.sf-dist-ring.m1 { border-color: var(--accent-b); }
+.sf-dist-trail.m2 { background: var(--accent-c); }
+.sf-dist-ring.m2 { border-color: var(--accent-c); }
+.sf-dists.is-neutral .sf-dist-trail { background: var(--ink-3); }
+.sf-dists.is-neutral .sf-dist-ring { border-color: var(--ink-3); }
+@media (max-width: 760px) {
+  .sf-dists {
+    display: none;
+  }
+}
+
+.sf-scrollhint {
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 30px;
+  margin-left: -22px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-3);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--med);
+}
+.sf-scrollhint.is-on {
+  opacity: 0.55;
+  pointer-events: auto;
+}
+.sf-scrollhint.is-on svg {
+  animation: sf-hint-nudge 1.8s ease-in-out infinite;
+}
+@keyframes sf-hint-nudge {
+  0%, 60%, 100% { transform: translateY(0); }
+  30% { transform: translateY(3px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sf-scrollhint.is-on svg { animation: none; }
 }

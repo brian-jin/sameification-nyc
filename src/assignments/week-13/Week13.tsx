@@ -1,6 +1,16 @@
 // Same-ification NYC: root component, top bar, and the map explorer.
 // Rebuilt from an earlier Week 13 prototype, which this app replaced. See README.md, PLAN.md and NOTES.md in this folder.
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import type { ReactNode } from 'react';
+import { useNavigate } from 'react-router';
 import './tokens.css';
 import './app.css';
 import './story.css';
@@ -9,8 +19,10 @@ import {
   MIN_CHAIN_RESTAURANTS,
   YEARS,
   classOf,
+  isBoroId,
   makeBreaks,
   modeValue,
+  subjectById,
   useData,
   useYearData,
   withSimKind,
@@ -22,8 +34,9 @@ import type { Lens } from './lenses';
 import { MapView } from './MapView';
 import type { Pad } from './MapView';
 import { Landing, Methodology } from './pages';
+import { installBounce } from './bounce';
 import { Story } from './story';
-import { Icon, StateLink, useMedia, useUrl } from './ui';
+import { Icon, LoadingMark, LogoMark, StateLink, useMedia, useUrl } from './ui';
 import type { Patch } from './ui';
 import {
   KpiSkeleton,
@@ -46,13 +59,82 @@ type Sheet = 'peek' | 'half' | 'full';
 const PLAY_HOLD_MS = 1500;
 const PLAY_SPEEDUP = 1.5;
 
+// The chip row tells its chips whether it is already on screen. A chip that arrives into a row that is showing pops in; the chips a freshly
+// mounted row starts with (a view switch mounts the row again) just appear, so buttons that stay the same do not animate again.
+let prevWanted = false; // set once the 2022 comparison has been asked for, so a later visit to the map does not wait again
+const ChipsLive = createContext(false);
+// A small down arrow at the bottom of a scrolling view, shown while there is more below. It sits over the section just before it.
+function ScrollHint() {
+  const ref = useRef<HTMLButtonElement>(null);
+  const [more, setMore] = useState(false);
+  useEffect(() => {
+    const box = ref.current?.previousElementSibling as HTMLElement | null;
+    if (!box) return;
+    let raf = 0;
+    const check = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() =>
+        setMore(box.scrollHeight - box.scrollTop - box.clientHeight > 12),
+      );
+    };
+    check();
+    box.addEventListener('scroll', check, { passive: true });
+    const ro = new ResizeObserver(check);
+    ro.observe(box);
+    const mo = new MutationObserver(check);
+    mo.observe(box, { childList: true, subtree: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      box.removeEventListener('scroll', check);
+      ro.disconnect();
+      mo.disconnect();
+    };
+  }, []);
+  return (
+    <button
+      ref={ref}
+      type="button"
+      className={`sf-scrollhint${more ? ' is-on' : ''}`}
+      aria-label="Scroll down for more"
+      tabIndex={more ? 0 : -1}
+      onClick={() => {
+        const box = ref.current?.previousElementSibling as HTMLElement | null;
+        box?.scrollBy({ top: box.clientHeight * 0.8, behavior: 'smooth' });
+      }}
+    >
+      <Icon name="down" size={30} />
+    </button>
+  );
+}
+
+function ChipsRow({ className, children }: { className: string; children: ReactNode }) {
+  const [live, setLive] = useState(false);
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setLive(true));
+    return () => cancelAnimationFrame(id);
+  }, []);
+  return (
+    <ChipsLive.Provider value={live}>
+      <div className={className} aria-label="Current selection">
+        {children}
+      </div>
+    </ChipsLive.Provider>
+  );
+}
+function ChipItem({ children }: { children: ReactNode }) {
+  const [isNew] = useState(useContext(ChipsLive));
+  return <li className={isNew ? 'is-new' : undefined}>{children}</li>;
+}
+
 function Explorer({
   data: base,
   searchRef,
+  replaceRef,
   entering = false,
 }: {
   data: Data;
   searchRef: React.RefObject<HTMLInputElement | null>;
+  replaceRef: React.RefObject<((id: string) => boolean) | null>; // the top-bar search hands a chosen neighborhood to the slot being swapped
   entering?: boolean; // arriving from the home page: the map and panels slide into place
 }) {
   const { sp, set } = useUrl();
@@ -62,17 +144,26 @@ function Explorer({
   const { data: yearData, status: yearStatus } = useYearData(base, year);
   // 2022 figures for the "since 2022" lines under similarity and ranked neighborhoods. They come from the same year-by-year
   // estimate as the slider, which is a large file, so they are asked for a moment after the page has settled.
-  const [wantPrev, setWantPrev] = useState(false);
+  // Once asked for, it stays asked for: coming back to the map does not wait again.
+  const [wantPrev, setWantPrev] = useState(prevWanted);
   useEffect(() => {
-    const t = window.setTimeout(() => setWantPrev(true), 1200);
+    if (wantPrev) return;
+    const t = window.setTimeout(() => {
+      prevWanted = true;
+      setWantPrev(true);
+    }, 1200);
     return () => window.clearTimeout(t);
-  }, []);
+  }, [wantPrev]);
   const prevYear = useYearData(base, wantPrev ? 2022 : null);
   // ---- Similarity measure: location counts (default) or present or absent ----
   const simKind: SimKind = sp.get('sk') === 'set' ? 'set' : 'mix';
   const data = useMemo(() => withSimKind(yearData, simKind), [yearData, simKind]);
-  const prevReady = wantPrev && prevYear.status === 'ready' && prevYear.data !== base ? prevYear.data : null;
-  const prev = useMemo(() => (prevReady ? withSimKind(prevReady, simKind) : null), [prevReady, simKind]);
+  const prevReady =
+    wantPrev && prevYear.status === 'ready' && prevYear.data !== base ? prevYear.data : null;
+  const prev = useMemo(
+    () => (prevReady ? withSimKind(prevReady, simKind) : null),
+    [prevReady, simKind],
+  );
   // The latest year, for the lines that compare an earlier year with 2026
   const latestData = useMemo(() => withSimKind(base, simKind), [base, simKind]);
   const shownYear = year ?? LATEST_YEAR;
@@ -117,14 +208,20 @@ function Explorer({
   }, []);
 
   // ---- State read from the URL ----
-  const sel = data.byId.get(sp.get('n') ?? '') ?? null;
-  const cmpRaw = sel ? (data.byId.get(sp.get('c') ?? '') ?? null) : null;
-  const cmp = cmpRaw && cmpRaw.id !== sel?.id ? cmpRaw : null;
+  // A borough can fill a slot beside neighborhoods. Alone, it is just the borough view.
+  const selRaw = subjectById(data, sp.get('n'));
+  const cmpRaw = selRaw ? subjectById(data, sp.get('c')) : null;
+  const cmp = cmpRaw && cmpRaw.id !== selRaw?.id ? cmpRaw : null;
+  const sel = selRaw && (!isBoroId(selRaw.id) || cmp || sp.get('cmp') === '1') ? selRaw : null;
   const picking = !!sel && !cmp && sp.get('cmp') === '1';
   // A third neighborhood joins only once two are chosen. Its color is the third accent.
-  const thirdRaw = sel && cmp ? (data.byId.get(sp.get('d') ?? '') ?? null) : null;
+  const thirdRaw = sel && cmp ? subjectById(data, sp.get('d')) : null;
   const third = thirdRaw && thirdRaw.id !== sel?.id && thirdRaw.id !== cmp?.id ? thirdRaw : null;
   const pickingThird = !!sel && !!cmp && !third && sp.get('cmp') === '2';
+  // Which of A, B or C is being swapped for another neighborhood, chosen by a click on the map or a search. Only a slot that is filled can be swapped.
+  const [replacingRaw, setReplacing] = useState<number | null>(null);
+  const slotCount = sel ? (cmp ? (third ? 3 : 2) : 1) : 0;
+  const replacing = replacingRaw !== null && replacingRaw < slotCount ? replacingRaw : null;
   const q = sp.get('q') ?? '';
   const brands = useMemo(
     () =>
@@ -135,7 +232,11 @@ function Explorer({
         .slice(0, 3), // up to three restaurants, in the three accents
     [q, data],
   );
-  const boro = !sel ? (data.boroByKey.get(sp.get('boro') ?? '') ?? null) : null;
+  const boro = !sel
+    ? (data.boroByKey.get(sp.get('boro') ?? '') ??
+      (selRaw && isBoroId(selRaw.id) ? data.boroByKey.get(selRaw.boro) : null) ??
+      null)
+    : null;
   const m = sp.get('m') as Mode;
   const mode: Mode = MODES.includes(m) ? m : 'share';
   const lensRaw = sp.get('lens');
@@ -177,10 +278,55 @@ function Explorer({
   }, [data, mode, sel, simKind]);
 
   // ---- Actions ----
+  // Puts a neighborhood in slot i (0 is A). One that is already in another slot trades places with it instead.
+  const replaceAt = useCallback(
+    (i: number, id: string) => {
+      const ids = [sel?.id, cmp?.id, third?.id].filter((x): x is string => !!x);
+      if (i >= ids.length) return;
+      const j = ids.indexOf(id);
+      if (j >= 0 && j !== i) [ids[i], ids[j]] = [ids[j], ids[i]];
+      else ids[i] = id;
+      set({ n: ids[0], c: ids[1] ?? null, d: ids[2] ?? null, cmp: null, boro: null });
+      setReplacing(null);
+    },
+    [sel, cmp, third, set],
+  );
+  // While a slot is being swapped, the top-right search is outlined and says who it is choosing for, and Escape cancels
+  useEffect(() => {
+    const input = searchRef.current;
+    if (replacing === null || !input) return;
+    const box = input.closest('.sf-search');
+    const was = input.placeholder;
+    box?.setAttribute('data-picking', '');
+    input.placeholder = `Search a neighborhood for ${'ABC'[replacing]}`;
+    const esc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setReplacing(null);
+    };
+    window.addEventListener('keydown', esc);
+    return () => {
+      box?.removeAttribute('data-picking');
+      input.placeholder = was;
+      window.removeEventListener('keydown', esc);
+    };
+  }, [replacing, searchRef]);
+  useEffect(() => {
+    replaceRef.current = (id) => {
+      if (replacing === null) return false;
+      replaceAt(replacing, id);
+      return true;
+    };
+    return () => {
+      replaceRef.current = null;
+    };
+  }, [replaceRef, replacing, replaceAt]);
   const act = useMemo<Actions>(
     () => ({
       select: (id) => {
         setHover(null);
+        if (replacing !== null) {
+          replaceAt(replacing, id);
+          return;
+        }
         if (brands.length) {
           // With restaurants on the map a click picks the neighborhood and keeps the restaurants.
           // A click on a neighborhood that is already picked puts it back, as it does without restaurants.
@@ -189,7 +335,13 @@ function Explorer({
             set(
               cmp
                 ? { n: cmp.id, c: third?.id ?? null, d: null, cmp: null, tab: null }
-                : { n: null, c: null, d: null, cmp: null, tab: null },
+                : {
+                    n: null,
+                    c: null,
+                    d: null,
+                    cmp: null,
+                    tab: sp.get('tab') === 'restaurants' ? 'restaurants' : null,
+                  },
             );
           } else if (id === cmp?.id) {
             setZoomTo(null);
@@ -208,7 +360,14 @@ function Explorer({
           if (id !== sel?.id && id !== cmp?.id) set({ d: id, tab: null });
         } else if (picking || cmp) {
           if (id !== sel?.id) set({ c: id, cmp: null, tab: null });
-        } else if (id === sel?.id) set({ n: null, c: null, d: null, cmp: null, tab: null });
+        } else if (id === sel?.id)
+          set({
+            n: null,
+            c: null,
+            d: null,
+            cmp: null,
+            tab: sp.get('tab') === 'restaurants' ? 'restaurants' : null,
+          });
         else
           set({
             n: id,
@@ -216,7 +375,8 @@ function Explorer({
             d: null,
             cmp: null,
             boro: null,
-            tab: sp.get('tab') === 'similar' || sp.get('tab') === 'restaurants' ? sp.get('tab') : null,
+            tab:
+              sp.get('tab') === 'similar' || sp.get('tab') === 'restaurants' ? sp.get('tab') : null,
           });
       },
       // Removing one promotes the ones after it, so A, B and C always fill from the front
@@ -224,7 +384,13 @@ function Explorer({
         set(
           cmp
             ? { n: cmp.id, c: third?.id ?? null, d: null, cmp: null, tab: null }
-            : { n: null, c: null, d: null, cmp: null, tab: null },
+            : {
+                n: null,
+                c: null,
+                d: null,
+                cmp: null,
+                tab: sp.get('tab') === 'restaurants' ? 'restaurants' : null,
+              },
         ),
       deselectB: () => set({ c: third?.id ?? null, d: null, cmp: null, tab: null }),
       deselectC: () => set({ d: null, cmp: null, tab: null }),
@@ -235,7 +401,25 @@ function Explorer({
         sel &&
         id !== sel.id &&
         set({ c: id, d: third && third.id !== id ? third.id : null, cmp: null, tab: null }),
-      swap: () => sel && cmp && set({ n: cmp.id, c: sel.id }),
+      startReplace: (i) => {
+        setReplacing(i);
+        searchRef.current?.focus(); // the top-right search is ready to type in
+      },
+      cancelReplace: () => setReplacing(null),
+      // A borough chosen while comparing goes where a neighborhood would: the slot being changed, else the empty one, else the last
+      pickBoro: (key) => {
+        const id = `b:${key}`;
+        setHover(null);
+        if (replacing !== null) replaceAt(replacing, id);
+        else if (id === sel?.id || id === cmp?.id || id === third?.id) return;
+        else if (pickingThird || third) set({ d: id, cmp: null, tab: null });
+        else set({ c: id, cmp: null, tab: null });
+      },
+      // Starts a comparison from a borough view, with the borough as A
+      compareBoro: (key) =>
+        set({ n: `b:${key}`, c: null, d: null, cmp: '1', boro: null, tab: null }),
+      replaceAt,
+      setOrder: (ids) => set({ n: ids[0] ?? null, c: ids[1] ?? null, d: ids[2] ?? null }),
       setMode: (next) => set({ m: next === 'share' ? null : next, f: null }),
       setSimKind: (k) => set({ sk: k === 'mix' ? null : k, f: null }, true),
       addBrand: (name) => {
@@ -279,7 +463,21 @@ function Explorer({
         setYear(y);
       },
     }),
-    [brands, picking, pickingThird, cmp, third, sel, set, sp, searchRef, setYear],
+    [
+      brands,
+      picking,
+      pickingThird,
+      cmp,
+      third,
+      sel,
+      set,
+      sp,
+      searchRef,
+      setYear,
+      replacing,
+      replaceAt,
+      setHover,
+    ],
   );
 
   const ctx: Ctx = {
@@ -291,6 +489,7 @@ function Explorer({
     third,
     picking,
     pickingThird,
+    replacing,
     prev: shownYear === LATEST_YEAR ? prev : null,
     now: shownYear === LATEST_YEAR ? null : latestData,
     brands,
@@ -357,7 +556,10 @@ function Explorer({
     if (picking || pickingThird) return { key: 'pick', bounds: data.bounds };
     if (sel && cmp) {
       const all = [sel, cmp, ...(third ? [third] : [])];
-      return { key: `c:${all.map((n) => n.id).join(':')}`, bounds: union(all.map((n) => n.bounds)) };
+      return {
+        key: `c:${all.map((n) => n.id).join(':')}`,
+        bounds: union(all.map((n) => n.bounds)),
+      };
     }
     if (sel) return { key: `n:${sel.id}`, bounds: sel.bounds };
     if (boro) return { key: `b:${boro.key}`, bounds: boro.bounds };
@@ -396,7 +598,8 @@ function Explorer({
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key !== 'Escape') return;
     let done = true;
-    if (brands.length) act.clearBrands();
+    if (replacing !== null) act.cancelReplace();
+    else if (brands.length) act.clearBrands();
     else if (picking || pickingThird) act.cancelCompare();
     else if (third) act.deselectC();
     else if (cmp) act.deselectB();
@@ -417,10 +620,12 @@ function Explorer({
 
   // The chip row. On the map it floats over the top of the stage; in the scrolling views it is the first row of the content and scrolls with it.
   const chips = (
-    <div className={`sf-chips${lens ? ' is-inline' : ''}`} aria-label="Current selection">
+    <ChipsRow className={`sf-chips${lens ? ' is-inline' : ''}`}>
       {(picking || pickingThird) && sel ? (
         <p className="sf-banner" role="status">
-          {pickingThird ? 'Pick a third neighborhood to compare with' : 'Pick a second neighborhood to compare with'}{' '}
+          {pickingThird
+            ? 'Pick a third neighborhood or borough to compare with'
+            : 'Pick a second neighborhood or borough to compare with'}{' '}
           <b>{pickingThird && cmp ? `${sel.name} and ${cmp.name}` : sel.name}</b>
           <button type="button" className="sf-btn" onClick={act.cancelCompare}>
             Cancel
@@ -430,19 +635,23 @@ function Explorer({
         <ul>
           {/* Always present and never removable: it states the year every view shows. 2026 is the default. It only states
               the year; the slider above is what changes it, so clicking this does nothing. */}
-          <li>
+          <ChipItem>
             <button
               type="button"
               className="sf-chipbtn is-year is-fixed"
-              aria-label={year === null ? `Showing the ${LATEST_YEAR} snapshot` : `Showing ${year}, ${yearKind(year)}`}
+              aria-label={
+                year === null
+                  ? `Showing the ${LATEST_YEAR} snapshot`
+                  : `Showing ${year}, ${yearKind(year)}`
+              }
               aria-disabled="true"
             >
               {year === null ? `${LATEST_YEAR} snapshot` : `${year} ${yearKind(year)}`}
             </button>
-          </li>
+          </ChipItem>
           {/* The scope chip: the whole city until a borough or neighborhood is picked, then that place takes its spot */}
           {!boro && !sel && (
-            <li>
+            <ChipItem>
               <button
                 type="button"
                 className="sf-chipbtn is-fixed"
@@ -451,10 +660,10 @@ function Explorer({
               >
                 All of NYC
               </button>
-            </li>
+            </ChipItem>
           )}
           {boro && (
-            <li>
+            <ChipItem>
               <button
                 type="button"
                 className="sf-chipbtn"
@@ -463,10 +672,10 @@ function Explorer({
               >
                 {boro.label} <Icon name="x" size={14} />
               </button>
-            </li>
+            </ChipItem>
           )}
           {sel && (
-            <li>
+            <ChipItem>
               <button
                 type="button"
                 className="sf-chipbtn is-a"
@@ -476,10 +685,10 @@ function Explorer({
                 {cmp && <span className="sf-tag t0">A</span>}
                 {sel.name} <Icon name="x" size={14} />
               </button>
-            </li>
+            </ChipItem>
           )}
           {cmp && (
-            <li>
+            <ChipItem>
               <button
                 type="button"
                 className="sf-chipbtn is-b"
@@ -489,10 +698,10 @@ function Explorer({
                 <span className="sf-tag t1">B</span>
                 {cmp.name} <Icon name="x" size={14} />
               </button>
-            </li>
+            </ChipItem>
           )}
           {third && (
-            <li>
+            <ChipItem>
               <button
                 type="button"
                 className="sf-chipbtn is-c"
@@ -502,10 +711,10 @@ function Explorer({
                 <span className="sf-tag t2">C</span>
                 {third.name} <Icon name="x" size={14} />
               </button>
-            </li>
+            </ChipItem>
           )}
           {brands.map((b, i) => (
-            <li key={b.name}>
+            <ChipItem key={b.name}>
               <button
                 type="button"
                 className="sf-chipbtn"
@@ -515,10 +724,10 @@ function Explorer({
                 <i className={`sf-dotkey s${i}`} aria-hidden="true" />
                 {b.name} <Icon name="x" size={14} />
               </button>
-            </li>
+            </ChipItem>
           ))}
           {filter.size > 0 && (
-            <li>
+            <ChipItem>
               <button
                 type="button"
                 className="sf-chipbtn"
@@ -527,11 +736,11 @@ function Explorer({
               >
                 {filter.size} of 5 bands <Icon name="x" size={14} />
               </button>
-            </li>
+            </ChipItem>
           )}
         </ul>
       )}
-    </div>
+    </ChipsRow>
   );
 
   return (
@@ -586,26 +795,29 @@ function Explorer({
           )}
         </div>
         {lens ? (
-          <section
-            className="sf-lens"
-            aria-label={LENSES.find((l) => l.key === lens)?.label}
-            style={{
-              paddingTop: mobile ? 106 : 16,
-              paddingRight: pad.right - (mobile ? 0 : 4),
-              paddingBottom: mobile ? 72 : 16,
-              paddingLeft: pad.left,
-            }}
-          >
-            {chips}
-            {lens === 'tiers' && (
-              <TierGrid
-                ctx={ctx}
-                onOpen={(next) => set({ lens: null, m: next === 'share' ? null : next, f: null })}
-              />
-            )}
-            {lens === 'makeup' && <MakeupPlot ctx={ctx} active={activeClasses} />}
-            {lens === 'change' && <ChangePlot ctx={ctx} active={activeClasses} />}
-          </section>
+          <>
+            <section
+              className="sf-lens"
+              aria-label={LENSES.find((l) => l.key === lens)?.label}
+              style={{
+                paddingTop: mobile ? 106 : 16,
+                paddingRight: pad.right - (mobile ? 0 : 4),
+                paddingBottom: mobile ? 72 : 16,
+                paddingLeft: pad.left,
+              }}
+            >
+              {chips}
+              {lens === 'tiers' && (
+                <TierGrid
+                  ctx={ctx}
+                  onOpen={(next) => set({ lens: null, m: next === 'share' ? null : next, f: null })}
+                />
+              )}
+              {lens === 'makeup' && <MakeupPlot ctx={ctx} active={activeClasses} />}
+              {lens === 'change' && <ChangePlot ctx={ctx} active={activeClasses} />}
+            </section>
+            <ScrollHint key={lens} />
+          </>
         ) : (
           <MapView
             data={data}
@@ -627,7 +839,11 @@ function Explorer({
             thin={!sel}
             pin={tabNow === 'restaurants' && !cmp ? pin : null}
             focusBoro={boro?.key ?? null}
-            onBoro={(key) => act.setBoro(boro?.key === key ? null : key)}
+            onBoro={(key) =>
+              replacing !== null || picking || pickingThird || cmp
+                ? act.pickBoro(key)
+                : act.setBoro(boro?.key === key ? null : key)
+            }
           />
         )}
         {!lens && chips}
@@ -691,9 +907,7 @@ function ExplorerSkeleton() {
       <KpiSkeleton />
       <div className="sf-stage">
         <div className="sf-map is-loading">
-          <p className="sf-loading-note" role="status">
-            Loading the map and 30,000 restaurants
-          </p>
+          <LoadingMark label="Loading the map and 30,000 restaurants" />
         </div>
         <aside className="sf-panel" aria-hidden="true">
           <div className="sf-panel-inner">
@@ -722,94 +936,47 @@ function ErrorState({ message, retry }: { message: string; retry: () => void }) 
   );
 }
 
-// The section links, with one underline that slides to whichever page is open. It moves with transform only:
-// its position and width are measured from the active link and handed to CSS as two variables.
+// The section links: an icon each. The name unrolls beside the icon on hover or focus, and stays open on the page you are on,
+// as a label that unrolls. The underline of the open page grows in with transform only.
+const SECTIONS = [
+  { view: 'map', icon: 'pin', label: 'Map' },
+  { view: 'story', icon: 'findings', label: 'Findings' },
+  { view: 'method', icon: 'method', label: 'Methodology' },
+] as const;
 function SectionNav({ view, href }: { view: string; href: (p: Patch) => string }) {
-  const navRef = useRef<HTMLElement>(null);
-  const indRef = useRef<HTMLSpanElement>(null);
-  const shown = useRef(false);
-  useLayoutEffect(() => {
-    const nav = navRef.current;
-    const ind = indRef.current;
-    if (!nav || !ind) return;
-    const place = (jump: boolean) => {
-      const a = nav.querySelector<HTMLElement>('a[aria-current="page"]');
-      if (!a) {
-        ind.dataset.on = '0';
-        shown.current = false;
-        return;
-      }
-      // From hidden, or after a resize, the underline appears in place instead of travelling from where it was
-      const still = jump || !shown.current;
-      if (still) ind.style.transition = 'none';
-      // Exact fractions, not the rounded offsetLeft and offsetWidth, so the line matches the tab at any zoom or window size
-      const ar = a.getBoundingClientRect();
-      const nr = nav.getBoundingClientRect();
-      const px = nav.offsetWidth ? nr.width / nav.offsetWidth : 1; // on-screen pixels per layout pixel (not 1 under the CSS zoom)
-      ind.style.setProperty('--x', `${(ar.left - nr.left) / px}px`);
-      ind.style.setProperty('--w', String(ar.width / px / 100));
-      if (still) {
-        void ind.offsetWidth;
-        ind.style.transition = '';
-      }
-      ind.dataset.on = '1';
-      shown.current = true;
-    };
-    place(false);
-    const ro = new ResizeObserver(() => place(true));
-    ro.observe(nav);
-    return () => ro.disconnect();
-  }, [view]);
   return (
-    <nav aria-label="Sections" ref={navRef}>
-      <StateLink to={href({ v: 'map' })} aria-current={view === 'map' ? 'page' : undefined}>
-        Map
-      </StateLink>
-      <StateLink to={href({ v: 'story' })} aria-current={view === 'story' ? 'page' : undefined}>
-        Findings
-      </StateLink>
-      <StateLink to={href({ v: 'method' })} aria-current={view === 'method' ? 'page' : undefined}>
-        Methodology
-      </StateLink>
-      <span className="sf-nav-ind" ref={indRef} data-on="0" aria-hidden="true" />
+    <nav aria-label="Sections">
+      {SECTIONS.map((s) => (
+        <StateLink
+          key={s.view}
+          to={href({ v: s.view })}
+          aria-current={view === s.view ? 'page' : undefined}
+        >
+          <Icon name={s.icon} size={24} />
+          <span className="sf-nav-label">
+            <span>{s.label}</span>
+          </span>
+        </StateLink>
+      ))}
     </nav>
-  );
-}
-
-// The feedback form is not made yet. Put its address here and the icon becomes a link that opens it in a new tab.
-const FEEDBACK_URL = '';
-function FeedbackLink() {
-  const ready = FEEDBACK_URL !== '';
-  // A one-icon slot in the header. On hover or focus the icon slides left and the words Feedback Form unroll beside it.
-  const inner = (
-    <>
-      <span className="sf-feedback-label" aria-hidden="true">
-        Feedback Form
-      </span>
-      <Icon name="feedback" size={18} />
-    </>
-  );
-  return (
-    <span className="sf-feedback-slot">
-      {ready ? (
-        <a className="sf-feedback" href={FEEDBACK_URL} target="_blank" rel="noopener noreferrer" aria-label="Feedback Form (opens in a new tab)">
-          {inner}
-        </a>
-      ) : (
-        <button type="button" className="sf-feedback" aria-disabled="true" aria-label="Feedback Form. It is not ready yet." title="Feedback Form coming soon">
-          {inner}
-        </button>
-      )}
-    </span>
   );
 }
 
 function SameificationApp() {
   const [state, retry] = useData();
-  const { sp, set, href } = useUrl();
-  const v = sp.get('v');
-  const view = v === 'map' || v === 'method' || v === 'story' ? v : 'home';
+  const [wave, setWave] = useState(0); // counts clicks on the logo
+  const { sp, set, href, view, oldView } = useUrl();
+  const navigate = useNavigate();
+  // A link from before the pages had their own paths (?v=map) is moved to the matching path, keeping the rest of its query
+  useEffect(() => {
+    if (!oldView) return;
+    const rest = new URLSearchParams(sp);
+    rest.delete('v');
+    const page = { map: 'map', story: 'findings', method: 'methodology', home: '' }[oldView];
+    navigate(`/${page}${rest.size ? `?${rest}` : ''}`, { replace: true });
+  }, [oldView, sp, navigate]);
   const searchRef = useRef<HTMLInputElement>(null);
+  const replaceRef = useRef<((id: string) => boolean) | null>(null);
   const data = state.status === 'ready' ? state.data : null;
   // Moving between pages is one scene, not a cut. The page being left stays mounted for the length of the move, then goes.
   // The state is set during render so the first painted frame of the arriving page is already the start of its entrance.
@@ -844,6 +1011,28 @@ function SameificationApp() {
       document.title = before;
     };
   }, [view]);
+  // The tab icon is the logo while this app is open; the page's own icon comes back when it closes
+  useEffect(() => {
+    let link = document.querySelector<HTMLLinkElement>('link[rel~="icon"]');
+    const made = !link;
+    if (!link) {
+      link = document.createElement('link');
+      link.rel = 'icon';
+      document.head.appendChild(link);
+    }
+    const before = { href: link.getAttribute('href'), type: link.getAttribute('type') };
+    link.type = 'image/svg+xml';
+    link.href = `${import.meta.env.BASE_URL}sameification-icon.svg`;
+    return () => {
+      if (made) link.remove();
+      else {
+        if (before.href) link.setAttribute('href', before.href);
+        if (before.type) link.setAttribute('type', before.type);
+      }
+    };
+  }, []);
+
+  useEffect(() => installBounce(), []);
 
   return (
     <div className="sf">
@@ -851,44 +1040,57 @@ function SameificationApp() {
         Skip to content
       </a>
       <header className="sf-top">
-        <StateLink to={href({})} className="sf-brand" aria-label="Same-ification NYC, home">
-          Same-ification <span>NYC</span>
+        <StateLink
+          to={href({})}
+          className="sf-brand"
+          aria-label="Same-ification NYC, home"
+          onNavigate={() => setWave((n) => n + 1)}
+        >
+          {/* A new key on each click restarts the wave, even in the middle of the last one */}
+          <LogoMark key={wave} className={`sf-brand-mark${wave ? ' is-waving' : ''}`} />
+          <b>
+            Same-ification <span>NYC</span>
+          </b>
         </StateLink>
         <SectionNav view={view} href={href} />
         <div className={`sf-top-tools${view === 'map' && toMap ? ' is-entering' : ''}`}>
-          <FeedbackLink />
           {view === 'map' && (
-              <Search
-                data={data}
-                inputRef={searchRef}
-                onNbhd={(id) => {
-                  // With restaurants on the map, a searched neighborhood is picked the way a click on the map picks it:
-                  // the restaurants stay and the map zooms to the neighborhood
-                  if ((sp.get('q') ?? '').split('|').some(Boolean)) {
-                    set({ n: id, boro: null });
-                    return;
-                  }
-                  // While comparing, a searched neighborhood becomes the second one instead of replacing the first
-                  const first = sp.get('n');
-                  const comparing = first && (sp.get('cmp') || sp.get('c'));
-                  if (first && first !== id && comparing) {
-                    if (id === sp.get('c') || id === sp.get('d')) set({ cmp: null, q: null, tab: null });
-                    else if (sp.get('cmp') === '2' || sp.get('d')) set({ d: id, cmp: null, q: null, tab: null });
-                    else set({ c: id, cmp: null, q: null, tab: null });
-                  } else set({ n: id, c: null, d: null, cmp: null, boro: null, q: null, tab: null });
-                }}
-                onBrand={(name) => {
-                  const now = (sp.get('q') ?? '').split('|').filter((x) => x && x !== name);
-                  set({ q: [...now.slice(-2), name].join('|') });
-                }}
-              />
+            <Search
+              data={data}
+              inputRef={searchRef}
+              onNbhd={(id) => {
+                if (replaceRef.current?.(id)) return; // a slot of the comparison is being swapped: the search fills it
+                // With restaurants on the map, a searched neighborhood is picked the way a click on the map picks it:
+                // the restaurants stay and the map zooms to the neighborhood
+                if ((sp.get('q') ?? '').split('|').some(Boolean)) {
+                  set({ n: id, boro: null });
+                  return;
+                }
+                // While comparing, a searched neighborhood becomes the second one instead of replacing the first
+                const first = sp.get('n');
+                const comparing = first && (sp.get('cmp') || sp.get('c'));
+                if (first && first !== id && comparing) {
+                  if (id === sp.get('c') || id === sp.get('d'))
+                    set({ cmp: null, q: null, tab: null });
+                  else if (sp.get('cmp') === '2' || sp.get('d'))
+                    set({ d: id, cmp: null, q: null, tab: null });
+                  else set({ c: id, cmp: null, q: null, tab: null });
+                } else set({ n: id, c: null, d: null, cmp: null, boro: null, q: null, tab: null });
+              }}
+              onBrand={(name) => {
+                const now = (sp.get('q') ?? '').split('|').filter((x) => x && x !== name);
+                set({ q: [...now.slice(-2), name].join('|') });
+              }}
+            />
           )}
         </div>
       </header>
       <div id="sf-main" className="sf-main">
         {showHome && (
           <div
-            className={homeLeaving ? `sf-leaving${move?.to === 'map' ? '' : ' is-quick'}` : 'sf-home'}
+            className={
+              homeLeaving ? `sf-leaving${move?.to === 'map' ? '' : ' is-quick'}` : 'sf-home'
+            }
             aria-hidden={homeLeaving || undefined}
             inert={homeLeaving}
           >
@@ -901,7 +1103,11 @@ function SameificationApp() {
             aria-hidden={methodLeaving || undefined}
             inert={methodLeaving}
           >
-            <Methodology data={data} mapHref={href({ v: 'map' })} entering={move?.to === 'method'} />
+            <Methodology
+              data={data}
+              mapHref={href({ v: 'map' })}
+              entering={move?.to === 'method'}
+            />
           </div>
         )}
         {showStory && (
@@ -917,7 +1123,7 @@ function SameificationApp() {
           <ErrorState message={state.message} retry={retry} />
         ) : view === 'map' ? (
           data ? (
-            <Explorer data={data} searchRef={searchRef} entering={toMap} />
+            <Explorer data={data} searchRef={searchRef} replaceRef={replaceRef} entering={toMap} />
           ) : (
             <ExplorerSkeleton />
           )

@@ -83,4 +83,5 @@ export const assignments: Assignment[] = [
 
 export const assignmentsMap = new Map(assignments.map((ex) => [ex.id, ex]));
 
-export const defaultAssignment = '2';
+// The page shown when the URL has no ?example=. Every other week is still reachable at ?example=<id>.
+export const defaultAssignment = '13';

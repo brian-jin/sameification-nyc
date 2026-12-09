@@ -1,0 +1,681 @@
+brand_key,locations_2022,tier_2022,locations_2026,tier_2026,label,change,pct_change
+APOLLO BAGELS,0,absent,9,mini,Apollo Bagels,9,
+LOS MUNCHIES,0,absent,9,mini,Los Munchies,9,
+MIKADO,0,absent,9,mini,Mikado,9,
+POP UP BAGELS,0,absent,9,mini,Popup Bagels,9,
+98K CHICKEN AND BURGERS,0,absent,8,mini,98k Chicken & Burgers,8,
+COUNTER SERVICE,0,absent,8,mini,Counter Service,8,
+DAVES HOT CHICKEN,0,absent,8,mini,Dave's Hot Chicken,8,
+JUICI PATTIES,0,absent,8,mini,Juici Patties,8,
+PURA VIDA MIAMI,0,absent,8,mini,Pura Vida Miami,8,
+OASIS CAFE,2,independent,9,mini,The Oasis Cafe,7,3.5
+LIBERTY BAGELS,1,independent,8,mini,Liberty Bagels,7,7.0
+8 BIT BITES,0,absent,7,mini,8-bit Bites,7,
+ALLANTICO VINAIO,0,absent,7,mini,All'antico Vinaio,7,
+BORA BORA,0,absent,7,mini,Bora Bora,7,
+CHUCK E CHEESE,0,absent,7,mini,Chuck E. Cheese,7,
+KYURAMEN,3,mini,9,mini,Kyuramen,6,2.0
+MATCHAFUL,3,mini,9,mini,Matchaful,6,2.0
+BONDI SUSHI,2,independent,8,mini,Bondi Sushi,6,3.0
+ZUCKERS BAGELS AND SMOKED FISH,2,independent,8,mini,Zucker's Bagels & Smoked Fish,6,3.0
+CARROT EXPRESS,0,absent,6,mini,Carrot Express,6,
+COOKIES N CREAM,0,absent,6,mini,Cookies N' Cream,6,
+COTTI COFFEE,0,absent,6,mini,Cotti Coffee,6,
+DRAGON KING,0,absent,6,mini,Dragon King,6,
+FIGO IL GELATO ITALIANO,0,absent,6,mini,Figo Il Gelato Italiano,6,
+YOYO CHICKEN,0,absent,6,mini,Yoyo Chicken,6,
+ZHENGXIN CHICKEN STEAK,0,absent,6,mini,Zhengxin Chicken Steak,6,
+GROUND CENTRAL COFFEE COMPANY,4,mini,9,mini,Ground Central Coffee Company,5,1.25
+TIGER SUGAR,4,mini,9,mini,Tiger Sugar,5,1.25
+DAILY PROVISIONS,3,mini,8,mini,Daily Provisions,5,1.667
+JOLLIBEE,3,mini,8,mini,Jollibee,5,1.667
+POLLO CAMPERO,3,mini,8,mini,Pollo Campero,5,1.667
+TROPICAL SMOOTHIE CAFE,3,mini,8,mini,Tropical Smoothie Cafe,5,1.667
+INDAY,2,independent,7,mini,Inday,5,2.5
+MIZNON,2,independent,7,mini,Miznon,5,2.5
+BROAD NOSH BAGELS,1,independent,6,mini,Broad Nosh Bagels,5,5.0
+EL ENCEBOLLADO DE VICTOR,1,independent,6,mini,El Encebollado De Victor,5,5.0
+PEPPAS JERK CHICKEN,1,independent,6,mini,Peppa's Jerk Chicken,5,5.0
+ROKSTAR CHICKEN,1,independent,6,mini,Rokstar Chicken,5,5.0
+CRISPY BURGER,0,absent,5,mini,Crispy Burger,5,
+DONER HAUS,0,absent,5,mini,Doner Haus,5,
+EL QUETZALITO,0,absent,5,mini,El Quetzalito,5,
+EMMY SQUARED PIZZA,0,absent,5,mini,Emmy Squared Pizza,5,
+EQUIS PICA POLLO,0,absent,5,mini,Equis Pica Pollo,5,
+GUACADO MEXICAN GRILL,0,absent,5,mini,Guacado Mexican Grill,5,
+KPOT KOREAN BBQ AND HOT POT,0,absent,5,mini,Kpot Korean Bbq & Hot Pot,5,
+LA PIZZA ITALIA,0,absent,5,mini,La Pizza Italia,5,
+LITTLE RUBYS,0,absent,5,mini,Little Ruby's,5,
+MIGHTY QUINNS BARBEQUE,0,absent,5,mini,Mighty Quinn's Barbeque,5,
+SUSHI COUNTER,0,absent,5,mini,Sushi Counter,5,
+TALEA BEER,0,absent,5,mini,Talea Beer Co.,5,
+TERIYAKI R US,0,absent,5,mini,Teriyaki R Us,5,
+ATOMIC WINGS,5,mini,9,mini,Atomic Wings,4,0.8
+PHO,5,mini,9,mini,Pho 60,4,0.8
+BAGEL PUB,4,mini,8,mini,Bagel Pub,4,1.0
+ROMA PIZZA,4,mini,8,mini,Roma Pizza,4,1.0
+CHOP AND GO,3,mini,7,mini,Chop & Go,4,1.333
+ESS A BAGEL,3,mini,7,mini,Ess-a-bagel,4,1.333
+FIVE IRON GOLF,3,mini,7,mini,Five Iron Golf,4,1.333
+PURE GREEN,3,mini,7,mini,Pure Green,4,1.333
+IMILKY,2,independent,6,mini,I'milky,4,2.0
+JOOY TEA SHOPPE,2,independent,6,mini,Jooy Tea Shoppe,4,2.0
+PEPPAS,2,independent,6,mini,Peppa's,4,2.0
+SOFT SWERVE,2,independent,6,mini,Soft Swerve,4,2.0
+U BEST BAKERY,2,independent,6,mini,U Best Bakery,4,2.0
+EMPEROR DUMPLING,1,independent,5,mini,Emperor Dumpling,4,4.0
+FUMO,1,independent,5,mini,Fumo,4,4.0
+HALAL BROS GRILL,1,independent,5,mini,Halal Bros Grill,4,4.0
+MADE IN NEW YORK PIZZA,1,independent,5,mini,Made In New York Pizza,4,4.0
+MODERN BREAD AND BAGEL,1,independent,5,mini,Modern Bread And Bagel,4,4.0
+SUSHI LIN,1,independent,5,mini,Sushi Lin,4,4.0
+1 50 FRESH PIZZA,0,absent,4,mini,$1.50 Fresh Pizza,4,
+1 50 HOT PIZZA,0,absent,4,mini,$1.50 Hot Pizza,4,
+BORA BORA SMOOTHIE CAFE,0,absent,4,mini,Bora Bora Smoothie Cafe,4,
+BRASAS,0,absent,4,mini,Brasas,4,
+CAPITAL ONE CAFE,0,absent,4,mini,Capital One Cafe,4,
+CHAHALO,0,absent,4,mini,Chahalo,4,
+CHRISTMAS IN NEW YORK,0,absent,4,mini,Christmas In New York,4,
+COOL SIPS,0,absent,4,mini,Cool Sips,4,
+CORNER,0,absent,4,mini,Corner 28,4,
+CREPE HOUSE,0,absent,4,mini,Crepe House,4,
+DIM SUM SAM,0,absent,4,mini,Dim Sum Sam,4,
+FLUFFIES HOT CHICKEN,0,absent,4,mini,Fluffies Hot Chicken,4,
+GERMAN DONER KEBAB,0,absent,4,mini,German Doner Kebab,4,
+GOOP KITCHEN,0,absent,4,mini,Goop Kitchen,4,
+GYRO PROJECT,0,absent,4,mini,The Gyro Project,4,
+HAPPY TUNA,0,absent,4,mini,Happy Tuna,4,
+KEG AND LANTERN,0,absent,4,mini,Keg & Lantern,4,
+KIJITORA,0,absent,4,mini,Kijitora,4,
+KINSHIP COFFEE ROASTERS,0,absent,4,mini,Kinship Coffee Roasters,4,
+KONA COFFEE ROASTERS,0,absent,4,mini,Kona Coffee Roasters,4,
+LARTIGIANO GELATO,0,absent,4,mini,L'artigiano Gelato,4,
+LAST CRUMB,0,absent,4,mini,Last Crumb,4,
+LAVA SHAWARMA,0,absent,4,mini,Lava Shawarma,4,
+LEONS BAGELS,0,absent,4,mini,Leon's Bagels,4,
+MADRAS DOSA,0,absent,4,mini,Madras Dosa Co,4,
+MIMIS,0,absent,4,mini,Mimi's,4,
+MIXUE,0,absent,4,mini,Mixue,4,
+MOKA AND,0,absent,4,mini,Moka & Co,4,
+MOKAFE,0,absent,4,mini,Mokafe,4,
+NAISNOW,0,absent,4,mini,Naisnow,4,
+NEW YORK CITY BAGEL AND COFFEE HOUSE,0,absent,4,mini,New York City Bagel & Coffee House,4,
+PEP BAKE HOUSE AND COFFEE SHOP,0,absent,4,mini,Pep Bake House & Coffee Shop,4,
+PETITE MAMAN,0,absent,4,mini,Petite Maman,4,
+PICKY BARISTA,0,absent,4,mini,Picky Barista,4,
+PURE EATS,0,absent,4,mini,Pure Eats,4,
+RADIO BAKERY,0,absent,4,mini,Radio Bakery,4,
+SOMEDAYS BAKERY,0,absent,4,mini,Somedays Bakery,4,
+STONED PIZZA,0,absent,4,mini,Stoned Pizza,4,
+SUPREME PIZZA,0,absent,4,mini,Supreme Pizza,4,
+SWEET BAMBOO,0,absent,4,mini,Sweet Bamboo,4,
+TACO TEK MEXICAN GRILL,0,absent,4,mini,Taco Tek Mexican Grill,4,
+TAIM MEDITERRANEAN KITCHEN,0,absent,4,mini,Taim Mediterranean Kitchen,4,
+TAQUERIA AL PASTOR,0,absent,4,mini,Taqueria Al Pastor,4,
+TEAPULSE,0,absent,4,mini,Teapulse,4,
+TEPPANYAKI ONE,0,absent,4,mini,Teppanyaki One,4,
+WXYZ BAR AND LOUNGE,0,absent,4,mini,Wxyz Bar & Lounge,4,
+BREADS BAKERY,5,mini,8,mini,Breads Bakery,3,0.6
+LA PECORA BIANCA,5,mini,8,mini,La Pecora Bianca,3,0.6
+T SWIRL CREPE,5,mini,8,mini,T-swirl Crepe,3,0.6
+ALIDORO,4,mini,7,mini,Alidoro,3,0.75
+KENNEDY CHICKEN,4,mini,7,mini,Kennedy Chicken,3,0.75
+KINGS KITCHEN,4,mini,7,mini,King's Kitchen,3,0.75
+CAPT LOUI,3,mini,6,mini,Cap't Loui,3,1.0
+DEVOCION,3,mini,6,mini,Devocion,3,1.0
+EMACK AND BOLIOS,3,mini,6,mini,Emack & Bolio's,3,1.0
+GREY DOG,3,mini,6,mini,The Grey Dog,3,1.0
+GYRO KING,3,mini,6,mini,Gyro King,3,1.0
+UPSIDE PIZZA,3,mini,6,mini,Upside Pizza,3,1.0
+BITES OF XIAN,2,independent,5,mini,Bites Of Xi'an,3,1.5
+EL GALLO NEGRO,2,independent,5,mini,El Gallo Negro,3,1.5
+MADMAN ESPRESSO,2,independent,5,mini,Madman Espresso,3,1.5
+MAYAS SNACK BAR,2,independent,5,mini,Maya's Snack Bar,3,1.5
+PIO BAGEL,2,independent,5,mini,Pio Bagel,3,1.5
+PITA YEERO,2,independent,5,mini,Pita Yeero,3,1.5
+SIMO PIZZA,2,independent,5,mini,Simo Pizza,3,1.5
+A TASTE OF SEAFOOD,1,independent,4,mini,A Taste Of Seafood,3,3.0
+ANDIAMO PIZZA,1,independent,4,mini,Andiamo Pizza,3,3.0
+ANITA GELATO,1,independent,4,mini,Anita Gelato,3,3.0
+ARAMARK SERVICES,1,independent,4,mini,Aramark Services,3,3.0
+AYAT,1,independent,4,mini,Ayat,3,3.0
+BARNEY BROWN,1,independent,4,mini,Barney Brown,3,3.0
+BB Q CHICKEN,1,independent,4,mini,Bb.q Chicken,3,3.0
+CARNEGIE DINER AND CAFE,1,independent,4,mini,Carnegie Diner & Cafe,3,3.0
+COMPTONS,1,independent,4,mini,Compton's,3,3.0
+FOGO DE CHAO,1,independent,4,mini,Fogo De Chao,3,3.0
+FROZEN D LITE,1,independent,4,mini,Frozen D Lite,3,3.0
+JOEY BATS CAFE,1,independent,4,mini,Joey Bats Cafe,3,3.0
+JOJU,1,independent,4,mini,Joju,3,3.0
+KAZUNORI,1,independent,4,mini,Kazunori,3,3.0
+KENNEDY CHICKEN AND BURGERS,1,independent,4,mini,Kennedy Chicken & Burgers,3,3.0
+LA CABRA,1,independent,4,mini,La Cabra,3,3.0
+LA GITANA,1,independent,4,mini,La Gitana,3,3.0
+LUCIA PIZZA,1,independent,4,mini,Lucia Pizza,3,3.0
+MARISCOS EL SUBMARINO,1,independent,4,mini,Mariscos El Submarino,3,3.0
+MOA COFFEE,1,independent,4,mini,Moa Coffee,3,3.0
+PETISCO BRAZUCA,1,independent,4,mini,Petisco Brazuca,3,3.0
+PIZZA EXPRESS,1,independent,4,mini,Pizza Express,3,3.0
+QAHWAH HOUSE,1,independent,4,mini,Qahwah House,3,3.0
+SHASHLIK HOUSE,1,independent,4,mini,Shashlik House,3,3.0
+SUPER BURRITO,1,independent,4,mini,Super Burrito,3,3.0
+1 50 PIZZA,0,absent,3,mini,1.50 Pizza,3,
+ANGRY ARCHIES,0,absent,3,mini,Angry Archie's,3,
+ARITZIA,0,absent,3,mini,Aritzia,3,
+ATL WING SPOT,0,absent,3,mini,Atl Wing Spot,3,
+BEL FRIES FOODS,0,absent,3,mini,Bel Fries Foods,3,
+BENTOME,0,absent,3,mini,Bentome,3,
+BIRRIA LES,0,absent,3,mini,Birria Les,3,
+BLAZIN CHICKEN AND GYRO,0,absent,3,mini,Blazin Chicken & Gyro,3,
+BOBA WHALE,0,absent,3,mini,Boba Whale,3,
+BOTTE,0,absent,3,mini,Botte,3,
+BRASSERIE COGNAC,0,absent,3,mini,Brasserie Cognac,3,
+BROOKLYN DUMPLING SHOP,0,absent,3,mini,Brooklyn Dumpling Shop,3,
+BROOKLYN FRENCH BAKERS,0,absent,3,mini,Brooklyn French Bakers,3,
+CHARLES PAN FRIED CHICKEN,0,absent,3,mini,Charles Pan-fried Chicken,3,
+CHARLOTTE CAFE,0,absent,3,mini,Charlotte Cafe,3,
+CHICK ROCKS,0,absent,3,mini,Chick Rocks,3,
+CHOCOLATE CONNECTS,0,absent,3,mini,Chocolate Connects,3,
+CHOCOLATE HOUSE,0,absent,3,mini,Chocolate House,3,
+CLAIRES KITCHEN CAFE,0,absent,3,mini,Claire's Kitchen Cafe,3,
+COFFEE PROJECT NEW YORK,0,absent,3,mini,Coffee Project New York,3,
+COOKING WITH COREY,0,absent,3,mini,Cooking With Corey,3,
+COOKLYN EATS,0,absent,3,mini,Cooklyn Eats,3,
+COPPER MUG COFFEE,0,absent,3,mini,Copper Mug Coffee,3,
+CUDDLE CREPES,0,absent,3,mini,Cuddle Crepes,3,
+DIM SUM BLOOM,0,absent,3,mini,Dim Sum Bloom,3,
+DON ALEX,0,absent,3,mini,Don Alex,3,
+DRAGON,0,absent,3,mini,Dragon 105,3,
+EAT OFFBEAT,0,absent,3,mini,Eat Offbeat,3,
+EATALY CAFFE,0,absent,3,mini,Eataly Caffe,3,
+EL GRECO,0,absent,3,mini,El Greco,3,
+EL MARIACHI,0,absent,3,mini,El Mariachi,3,
+EL RINCONCITO PAISA,0,absent,3,mini,El Rinconcito Paisa,3,
+EVAS X CINCO DE MAYO,0,absent,3,mini,Eva's X Cinco De Mayo,3,
+FELLINI COFFEE,0,absent,3,mini,Fellini Coffee,3,
+FILONCINO CAFE,0,absent,3,mini,Filoncino Cafe,3,
+FOODA,0,absent,3,mini,Fooda,3,
+FOREFEATHERS,0,absent,3,mini,Forefeathers,3,
+GUNTHERS,0,absent,3,mini,Gunther's,3,
+HAWA SMOOTHIE AND BUBBLE TEA,0,absent,3,mini,Hawa Smoothie & Bubble Tea,3,
+HERBIES BURGERS,0,absent,3,mini,Herbie's Burgers,3,
+HOLY COW BURGERS,0,absent,3,mini,Holy Cow Burgers,3,
+HUNNY,0,absent,3,mini,Hunny,3,
+HYDERABADI ZAIQA,0,absent,3,mini,Hyderabadi Zaiqa,3,
+IRVING FARM NEW YORK,0,absent,3,mini,Irving Farm New York,3,
+JAJAJA MEXICANA,0,absent,3,mini,Jajaja Mexicana,3,
+JAMROCK JERK,0,absent,3,mini,Jamrock Jerk,3,
+JANIES LIFE CHANGING BAKED GOODS,0,absent,3,mini,Janie's Life-changing Baked Goods,3,
+JERK HOUSE,0,absent,3,mini,Jerk House,3,
+JOYBITE TANGHULU,0,absent,3,mini,Joybite Tanghulu,3,
+LACEY BURGER,0,absent,3,mini,Lacey Burger,3,
+LADUREE,0,absent,3,mini,Laduree,3,
+LAO JIE HOTPOT,0,absent,3,mini,Lao Jie Hotpot,3,
+LEDO PIZZA,0,absent,3,mini,Ledo Pizza,3,
+LEOS,0,absent,3,mini,Leo's,3,
+MALA TOWN,0,absent,3,mini,Mala Town,3,
+MEZEH,0,absent,3,mini,Mezeh,3,
+MOLLY TEA,0,absent,3,mini,Molly Tea,3,
+MOONBURGER,0,absent,3,mini,Moonburger,3,
+MOTEK,0,absent,3,mini,Motek,3,
+MYTHOS,0,absent,3,mini,Mythos,3,
+NAN XIANG EXPRESS SOUP DUMPLINGS,0,absent,3,mini,Nan Xiang Express Soup Dumplings,3,
+NEW KING WOK,0,absent,3,mini,New King Wok,3,
+NORMS PIZZA,0,absent,3,mini,Norm's Pizza,3,
+NY BAKERY AND DESSERTS,0,absent,3,mini,Ny Bakery & Desserts,3,
+OLDE CITY CHEESESTEAKS AND BREW,0,absent,3,mini,Olde City Cheesesteaks & Brew,3,
+PALENQUE HOME MADE COLOMBIAN FOOD,0,absent,3,mini,Palenque Home Made Colombian Food,3,
+PANINERIA,0,absent,3,mini,Panineria,3,
+PASTASOLE,0,absent,3,mini,Pastasole,3,
+PHO TABLE,0,absent,3,mini,Pho Table,3,
+POPS PIZZA,0,absent,3,mini,Pop’s Pizza,3,
+RHYTHM ZERO,0,absent,3,mini,Rhythm Zero,3,
+ROSETTA BAKERY,0,absent,3,mini,Rosetta Bakery,3,
+SALTED,0,absent,3,mini,Salted,3,
+SANDWELL,0,absent,3,mini,Sandwell,3,
+SAPERAVI,0,absent,3,mini,Saperavi,3,
+SKINNY LOUIE,0,absent,3,mini,Skinny Louie,3,
+SMASH HOUSE,0,absent,3,mini,Smash House,3,
+SOFIAS BAGEL,0,absent,3,mini,Sofia's Bagel,3,
+STRAWBERRO,0,absent,3,mini,Strawberro,3,
+STRETCH PIZZA,0,absent,3,mini,Stretch Pizza,3,
+SUNSET COFFEE SHOP,0,absent,3,mini,Sunset Coffee Shop,3,
+TACO EXPRESS MEXICAN GRILL,0,absent,3,mini,Taco Express Mexican Grill,3,
+TASTY PICKS,0,absent,3,mini,Tasty Picks,3,
+TEPPANYAKI ONE JAPANESE GRILL,0,absent,3,mini,Teppanyaki One Japanese Grill,3,
+TERIYAKI BOWL,0,absent,3,mini,Teriyaki Bowl,3,
+THAYA,0,absent,3,mini,Thaya,3,
+THISBOWL,0,absent,3,mini,Thisbowl,3,
+UNDER PRESSURE,0,absent,3,mini,Under Pressure,3,
+UTOPIA BAGELS,0,absent,3,mini,Utopia Bagels,3,
+WATCHHOUSE COFFEE,0,absent,3,mini,Watchhouse Coffee,3,
+WHOOPIE COMPANY,0,absent,3,mini,Whoopie Company,3,
+YAAAS TEA,0,absent,3,mini,Yaaas Tea,3,
+YGF MALATANG,0,absent,3,mini,Ygf Malatang,3,
+YUANYANG,0,absent,3,mini,Yuanyang,3,
+ZAAB ZAAB,0,absent,3,mini,Zaab Zaab,3,
+ZINGER HALAL EXPRESS,0,absent,3,mini,Zinger Halal Express,3,
+CHINA WOK,7,mini,9,mini,China Wok,2,0.286
+PATSYS PIZZERIA,7,mini,9,mini,Patsy's Pizzeria,2,0.286
+KENNEDY CHICKEN AND PIZZA,5,mini,7,mini,Kennedy Chicken & Pizza,2,0.4
+BED STUY FISH FRY,4,mini,6,mini,Bed Stuy Fish Fry,2,0.5
+EL GALLO TAQUERIA,4,mini,6,mini,El Gallo Taqueria,2,0.5
+HOLY SCHNITZEL,4,mini,6,mini,Holy Schnitzel,2,0.5
+LADY M CONFECTIONS,4,mini,6,mini,Lady M Confections,2,0.5
+MANGO MANGO,4,mini,6,mini,Mango Mango,2,0.5
+MILK BAR,4,mini,6,mini,Milk Bar,2,0.5
+NEW CHINA,4,mini,6,mini,New China,2,0.5
+TARTINERY,4,mini,6,mini,Tartinery,2,0.5
+VENCHI,4,mini,6,mini,Venchi,2,0.5
+WAFELS AND DINGES,4,mini,6,mini,Wafels & Dinges,2,0.5
+BLACK STAR BAKERY AND CAFE,3,mini,5,mini,Black Star Bakery & Cafe,2,0.667
+CAPY,3,mini,5,mini,Capy,2,0.667
+CHINA GARDEN,3,mini,5,mini,China Garden,2,0.667
+GELATERIA GENTILE,3,mini,5,mini,Gelateria Gentile,2,0.667
+HOLIDAY INN EXPRESS,3,mini,5,mini,Holiday Inn Express,2,0.667
+JACKS WIFE FREDA,3,mini,5,mini,Jack's Wife Freda,2,0.667
+KITCHEN,3,mini,5,mini,Kitchen,2,0.667
+KOTTI BERLINER DONER KEBAB,3,mini,5,mini,Kotti Berliner Doner Kebab,2,0.667
+OLE AND STEEN,3,mini,5,mini,Ole & Steen,2,0.667
+OMARS MEDITERRANEAN CUISINE,3,mini,5,mini,Omar's Mediterranean Cuisine,2,0.667
+5IVE SPICE,2,independent,4,mini,5ive Spice,2,1.0
+ANGELINA BAKERY,2,independent,4,mini,Angelina Bakery,2,1.0
+CHAMA MAMA,2,independent,4,mini,Chama Mama,2,1.0
+CINCO DE MAYO,2,independent,4,mini,Cinco De Mayo,2,1.0
+H AND H BAGELS,2,independent,4,mini,H&h Bagels,2,1.0
+HARBOR FITNESS,2,independent,4,mini,Harbor Fitness,2,1.0
+JETS PIZZA,2,independent,4,mini,Jet's Pizza,2,1.0
+JOHNS DELI,2,independent,4,mini,John's Deli,2,1.0
+KANSAS CHICKEN AND BURGER,2,independent,4,mini,Kansas Chicken & Burger,2,1.0
+LAS MARGARITAS,2,independent,4,mini,Las Margaritas,2,1.0
+LE PETIT PARISIEN,2,independent,4,mini,Le Petit Parisien,2,1.0
+MAKIMAKI,2,independent,4,mini,Makimaki,2,1.0
+MAMOUNS FALAFEL,2,independent,4,mini,Mamoun's Falafel,2,1.0
+MR PIZZA,2,independent,4,mini,Mr. Pizza,2,1.0
+MUGHLAI INDIAN CUISINE,2,independent,4,mini,Mughlai Indian Cuisine,2,1.0
+MYSTTIK MASAALA,2,independent,4,mini,Mysttik Masaala,2,1.0
+NORIBAR,2,independent,4,mini,Noribar,2,1.0
+PANDA CHINESE RESTAURANT,2,independent,4,mini,Panda Chinese Restaurant,2,1.0
+PERIZIA KOSHER PIZZA,2,independent,4,mini,Perizia Kosher Pizza,2,1.0
+SHAXIAN SNACKS,2,independent,4,mini,Shaxian Snacks,2,1.0
+SUSHI AND,2,independent,4,mini,Sushi & Co,2,1.0
+TAQUERIA EMILIO,2,independent,4,mini,Taqueria Emilio,2,1.0
+TOMPKINS SQUARE BAGELS,2,independent,4,mini,Tompkins Square Bagels,2,1.0
+VANESSAS DUMPLING HOUSE,2,independent,4,mini,Vanessa's Dumpling House,2,1.0
+XING FU TANG,2,independent,4,mini,Xing Fu Tang,2,1.0
+3 COFFEE,1,independent,3,mini,3 Coffee,2,2.0
+99 CENT SUPREME PIZZA,1,independent,3,mini,99 Cent Supreme Pizza,2,2.0
+AMERICAN GRILL,1,independent,3,mini,American Grill,2,2.0
+ANGELS CAFE,1,independent,3,mini,Angel's Cafe,2,2.0
+APNA PIND,1,independent,3,mini,Apna Pind,2,2.0
+ARIA,1,independent,3,mini,Aria,2,2.0
+ARVACI COFFEE,1,independent,3,mini,Arvaci Coffee,2,2.0
+AUBI AND RAMSA,1,independent,3,mini,Aubi & Ramsa,2,2.0
+AURA,1,independent,3,mini,Aura,2,2.0
+AVOCADO SUSHI,1,independent,3,mini,Avocado Sushi,2,2.0
+AVRA ESTIATORIO,1,independent,3,mini,Avra Estiatorio,2,2.0
+BAGEL MARKET,1,independent,3,mini,Bagel Market,2,2.0
+BAKE CULTURE,1,independent,3,mini,Bake Culture,2,2.0
+BAKED CHEESE HAUS,1,independent,3,mini,Baked Cheese Haus,2,2.0
+BARLEY TIME,1,independent,3,mini,Barley Time,2,2.0
+BARZOLA,1,independent,3,mini,Barzola,2,2.0
+BATHHOUSE,1,independent,3,mini,Bathhouse,2,2.0
+BEST SICHUAN,1,independent,3,mini,The Best Sichuan,2,2.0
+BK HALAL GRILL,1,independent,3,mini,Bk Halal Grill,2,2.0
+BOMBAY GRILL HOUSE,1,independent,3,mini,Bombay Grill House,2,2.0
+BUTTERLY BAKESHOP,1,independent,3,mini,Butterly Bakeshop,2,2.0
+CAFE AROMA,1,independent,3,mini,Cafe Aroma,2,2.0
+CANTINA,1,independent,3,mini,Cantina 138,2,2.0
+CHICKEN FEASTIN,1,independent,3,mini,Chicken Feastin,2,2.0
+CONSULATE,1,independent,3,mini,The Consulate,2,2.0
+COURT STREET GROCERS,1,independent,3,mini,Court Street Grocers,2,2.0
+COURTYARD BY MARRIOTT,1,independent,3,mini,Courtyard By Marriott,2,2.0
+DISTRICT,1,independent,3,mini,District,2,2.0
+DRAGON CITY,1,independent,3,mini,Dragon City,2,2.0
+DRAGON KING RESTAURANT,1,independent,3,mini,Dragon King Restaurant,2,2.0
+DRIP,1,independent,3,mini,Drip,2,2.0
+DUE FRATELLI,1,independent,3,mini,Due Fratelli,2,2.0
+EL RINCONCITO DE LOS SABORES,1,independent,3,mini,El Rinconcito De Los Sabores,2,2.0
+EQUIS PICA POLLO RESTAURANT,1,independent,3,mini,Equis Pica Pollo Restaurant,2,2.0
+FRAME,1,independent,3,mini,Frame,2,2.0
+GEORGES,1,independent,3,mini,George's,2,2.0
+GLAZE,1,independent,3,mini,Glaze,2,2.0
+GREATS OF CRAFT,1,independent,3,mini,The Greats Of Craft,2,2.0
+GREEK KITCHEN,1,independent,3,mini,Greek Kitchen,2,2.0
+HAWA SMOOTHIES AND BUBBLE TEA,1,independent,3,mini,Hawa Smoothies & Bubble Tea,2,2.0
+HOLY COW,1,independent,3,mini,Holy Cow,2,2.0
+HOT PEPPERS,1,independent,3,mini,Hot Peppers,2,2.0
+JIN RAMEN,1,independent,3,mini,Jin Ramen,2,2.0
+LA ISLA,1,independent,3,mini,La Isla,2,2.0
+LINDUSTRIE PIZZERIA,1,independent,3,mini,L'industrie Pizzeria,2,2.0
+LOS TRES POTRILLOS,1,independent,3,mini,Los Tres Potrillos,2,2.0
+MAMAS CUPBOARD,1,independent,3,mini,Mama's Cupboard,2,2.0
+MAXIS NOODLE,1,independent,3,mini,Maxi's Noodle,2,2.0
+MIRADOR RESTAURANT,1,independent,3,mini,Mirador Restaurant,2,2.0
+MITO,1,independent,3,mini,Mito,2,2.0
+MOMO ASHI,1,independent,3,mini,Momo Ashi,2,2.0
+MOTORINO,1,independent,3,mini,Motorino,2,2.0
+NAN XIANG XIAO LONG BAO,1,independent,3,mini,Nan Xiang Xiao Long Bao,2,2.0
+NERD BE COOL,1,independent,3,mini,Nerd Be Cool,2,2.0
+NOWHERE,1,independent,3,mini,Nowhere,2,2.0
+OLIO E PIU,1,independent,3,mini,Olio E Piu,2,2.0
+OVERGREENS,1,independent,3,mini,Overgreens,2,2.0
+PAPA CHICKEN,1,independent,3,mini,Papa Chicken,2,2.0
+PHILIPPE BY PHILIPPE CHOW,1,independent,3,mini,Philippe By Philippe Chow,2,2.0
+PUEBLO QUERIDO COFFEE ROASTERS,1,independent,3,mini,Pueblo Querido Coffee Roasters,2,2.0
+RALPHS FAMOUS ITALIAN ICES AND ICE CREAM,1,independent,3,mini,Ralph's Famous Italian Ices & Ice Cream,2,2.0
+REMI FLOWER AND COFFEE,1,independent,3,mini,Remi Flower & Coffee,2,2.0
+SABOR RESTAURANT AND BAKERY,1,independent,3,mini,Sabor Restaurant & Bakery,2,2.0
+SANMIWAGO,1,independent,3,mini,Sanmiwago,2,2.0
+SONIC,1,independent,3,mini,Sonic,2,2.0
+SONIC DRIVE IN,1,independent,3,mini,Sonic Drive In,2,2.0
+SQUARE PIZZA,1,independent,3,mini,Square Pizza,2,2.0
+SUGARFISH,1,independent,3,mini,Sugarfish,2,2.0
+SUNRISE BAKERY,1,independent,3,mini,Sunrise Bakery,2,2.0
+SUSHI W,1,independent,3,mini,Sushi W,2,2.0
+SWEETLEAF COFFEE ROASTERS,1,independent,3,mini,Sweetleaf Coffee Roasters,2,2.0
+TIPSY SCOOP,1,independent,3,mini,Tipsy Scoop,2,2.0
+TRIONAS,1,independent,3,mini,Triona's,2,2.0
+TWENTYONEGRAINS,1,independent,3,mini,Twentyonegrains,2,2.0
+UBANI,1,independent,3,mini,Ubani,2,2.0
+VILLAGE SQUARE PIZZA,1,independent,3,mini,Village Square Pizza,2,2.0
+YAYA TEA,1,independent,3,mini,Yaya Tea,2,2.0
+ZHONG ZHONG NOODLES,1,independent,3,mini,Zhong Zhong Noodles,2,2.0
+CONVENE,8,mini,9,mini,Convene,1,0.125
+CAFE GRUMPY,7,mini,8,mini,Cafe Grumpy,1,0.143
+FELICE,7,mini,8,mini,Felice,1,0.143
+JIMBOS HAMBURGER PALACE,7,mini,8,mini,Jimbo's Hamburger Palace,1,0.143
+LEVAIN BAKERY,6,mini,7,mini,Levain Bakery,1,0.167
+BONCHON,5,mini,6,mini,Bonchon,1,0.2
+FAMOUS FAMIGLIA PIZZERIA,5,mini,6,mini,Famous Famiglia Pizzeria,1,0.2
+LUCKY STAR,5,mini,6,mini,Lucky Star,1,0.2
+MARIOS PIZZA,5,mini,6,mini,Mario's Pizza,1,0.2
+NAPOLI PIZZA,5,mini,6,mini,Napoli Pizza,1,0.2
+POETICA COFFEE,5,mini,6,mini,Poetica Coffee,1,0.2
+CHA CHA MATCHA,4,mini,5,mini,Cha Cha Matcha,1,0.25
+CHENS GARDEN,4,mini,5,mini,Chen's Garden,1,0.25
+DOUGHNUT PLANT,4,mini,5,mini,Doughnut Plant,1,0.25
+GYU KAKU,4,mini,5,mini,Gyu-kaku,1,0.25
+MAMAS EMPANADAS,4,mini,5,mini,Mama's Empanadas,1,0.25
+SANT AMBROEUS,4,mini,5,mini,Sant Ambroeus,1,0.25
+SWEET CHICK,4,mini,5,mini,Sweet Chick,1,0.25
+ZAROS FAMILY BAKERY,4,mini,5,mini,Zaro's Family Bakery,1,0.25
+AMORINO,3,mini,4,mini,Amorino,1,0.333
+ANTOJITOS MEXICANOS,3,mini,4,mini,Antojitos Mexicanos,1,0.333
+BANTER,3,mini,4,mini,Banter,1,0.333
+BARCADE,3,mini,4,mini,Barcade,1,0.333
+BROOKLYN ROASTING COMPANY,3,mini,4,mini,Brooklyn Roasting Company,1,0.333
+CANTEEN,3,mini,4,mini,Canteen,1,0.333
+CHINA DELIGHT,3,mini,4,mini,China Delight,1,0.333
+DAVE AND BUSTERS,3,mini,4,mini,Dave & Buster's,1,0.333
+DELICIAS CALENAS,3,mini,4,mini,Delicias Calenas,1,0.333
+EL BUEN SABOR,3,mini,4,mini,El Buen Sabor,1,0.333
+EMPANADA MAMA,3,mini,4,mini,Empanada Mama,1,0.333
+FAMOUS JIMBOS HAMBURGER PALACE,3,mini,4,mini,The Famous Jimbo's Hamburger Palace,1,0.333
+GINOS PIZZERIA,3,mini,4,mini,Gino's Pizzeria,1,0.333
+GOOD FRIENDS,3,mini,4,mini,Good Friend,1,0.333
+JOES STEAM RICE ROLL,3,mini,4,mini,Joe's Steam Rice Roll,1,0.333
+KENNEDY CHICKEN AND GRILL,3,mini,4,mini,Kennedy Chicken & Grill,1,0.333
+LA VERA PIZZA,3,mini,4,mini,La Vera Pizza,1,0.333
+LITTLE CUPCAKE BAKESHOP,3,mini,4,mini,Little Cupcake Bakeshop,1,0.333
+LUCYS VIETNAMESE,3,mini,4,mini,Lucy's Vietnamese,1,0.333
+MALA PROJECT,3,mini,4,mini,Mala Project,1,0.333
+MARINARA PIZZA,3,mini,4,mini,Marinara Pizza,1,0.333
+NATURAL BLEND,3,mini,4,mini,Natural Blend,1,0.333
+NEW GREAT WALL,3,mini,4,mini,New Great Wall,1,0.333
+ODDFELLOWS ICE CREAM,3,mini,4,mini,Oddfellows Ice Cream Co.,1,0.333
+PANDA HOUSE,3,mini,4,mini,Panda House,1,0.333
+RAINBOW BAKERY,3,mini,4,mini,Rainbow Bakery,1,0.333
+SUSHI,3,mini,4,mini,Sushi 21,1,0.333
+TABLE 87,3,mini,4,mini,Table 87,1,0.333
+TIM HORTONS,3,mini,4,mini,Tim Hortons,1,0.333
+WILLIAMSBURG PIZZA,3,mini,4,mini,Williamsburg Pizza,1,0.333
+3 TIMES,2,independent,3,mini,3 Times,1,0.5
+ABITINOS PIZZA,2,independent,3,mini,Abitino's Pizza,1,0.5
+ACES PIZZA,2,independent,3,mini,Ace's Pizza,1,0.5
+ARMANDOS PIZZA,2,independent,3,mini,Armando's Pizza,1,0.5
+BAKERI,2,independent,3,mini,Bakeri,1,0.5
+BK JANI,2,independent,3,mini,Bk Jani,1,0.5
+BOMBAY GRILL,2,independent,3,mini,Bombay Grill,1,0.5
+CACHAPAS Y MAS,2,independent,3,mini,Cachapas Y Mas,1,0.5
+CAFE HESTIA,2,independent,3,mini,Cafe Hestia,1,0.5
+CHICKEN SHACK,2,independent,3,mini,The Chicken Shack,1,0.5
+CHIKURIN,2,independent,3,mini,Chikurin,1,0.5
+CHINA HOUSE,2,independent,3,mini,China House,1,0.5
+CLUB,2,independent,3,mini,Club 101,1,0.5
+COFFEE PROJECT NY,2,independent,3,mini,Coffee Project Ny,1,0.5
+COUNTRY DONUTS,2,independent,3,mini,Country Donuts,1,0.5
+CRAFT CARRY,2,independent,3,mini,Craft + Carry,1,0.5
+DAVEYS ICE CREAM,2,independent,3,mini,Davey's Ice Cream,1,0.5
+DOUGH DOUGHNUTS,2,independent,3,mini,Dough Doughnuts,1,0.5
+EMPIRE STEAK HOUSE,2,independent,3,mini,Empire Steak House,1,0.5
+ETC,2,independent,3,mini,Etc,1,0.5
+FAMOUS PIZZA,2,independent,3,mini,Famous Pizza,1,0.5
+FAMOUS ROTISSERIE AND GRILL,2,independent,3,mini,Famous Rotisserie And Grill,1,0.5
+FIFTYLAN,2,independent,3,mini,Fiftylan,1,0.5
+FRUITTI YUMMI,2,independent,3,mini,Fruitti Yummi,1,0.5
+FUNNY FACE BAKERY,2,independent,3,mini,Funny Face Bakery,1,0.5
+GOLDEN PALACE,2,independent,3,mini,Golden Palace,1,0.5
+HAWA,2,independent,3,mini,Hawa,1,0.5
+IZAKAYA,2,independent,3,mini,The Izakaya,1,0.5
+JACKS COFFEE,2,independent,3,mini,Jack's Coffee,1,0.5
+JAMAICA BREEZE RESTAURANT,2,independent,3,mini,Jamaica Breeze Restaurant,1,0.5
+KENNEDY CHICKEN AND BURGER,2,independent,3,mini,Kennedy Chicken & Burger,1,0.5
+LA CABANA,2,independent,3,mini,La Cabana,1,0.5
+LENNYS PIZZERIA,2,independent,3,mini,Lenny's Pizzeria,1,0.5
+LIFE CAFE,2,independent,3,mini,Life Cafe,1,0.5
+LIFE TIME,2,independent,3,mini,Life Time,1,0.5
+LINS GARDEN,2,independent,3,mini,Lin's Garden,1,0.5
+MADAME BONTE,2,independent,3,mini,Madame Bonte,1,0.5
+MAMAS FRIED CHICKEN,2,independent,3,mini,Mama's Fried Chicken,1,0.5
+MARINARA,2,independent,3,mini,Marinara,1,0.5
+MAYA TAQUERIA,2,independent,3,mini,Maya Taqueria,1,0.5
+MIKES DELI,2,independent,3,mini,Mike's Deli,1,0.5
+MIRIAM,2,independent,3,mini,Miriam,1,0.5
+MR WISH,2,independent,3,mini,Mr. Wish,1,0.5
+NEW HONG KONG,2,independent,3,mini,New Hong Kong,1,0.5
+NEW YORK COMEDY CLUB,2,independent,3,mini,New York Comedy Club,1,0.5
+NICKS PIZZA,2,independent,3,mini,Nick's Pizza,1,0.5
+NORMA,2,independent,3,mini,Norma,1,0.5
+NUAN XIN RICE ROLL,2,independent,3,mini,Nuan Xin Rice Roll,1,0.5
+OH DUMPLINGS,2,independent,3,mini,Oh! Dumplings,1,0.5
+OMONIA CAFE,2,independent,3,mini,Omonia Cafe,1,0.5
+PALACE,2,independent,3,mini,The Palace,1,0.5
+PANINO RUSTICO,2,independent,3,mini,Panino Rustico,1,0.5
+PISILLO ITALIAN PANINI,2,independent,3,mini,Pisillo Italian Panini,1,0.5
+POULETTE,2,independent,3,mini,Poulette,1,0.5
+ROBERTAS,2,independent,3,mini,Roberta's,1,0.5
+SILKY KITCHEN,2,independent,3,mini,Silky Kitchen,1,0.5
+SPOT DESSERT BAR,2,independent,3,mini,Spot Dessert Bar,1,0.5
+STOUT NYC,2,independent,3,mini,Stout Nyc,1,0.5
+SUGAR HILL CREAMERY,2,independent,3,mini,Sugar Hill Creamery,1,0.5
+SUGARFISH BY SUSHI NOZAWA,2,independent,3,mini,Sugarfish By Sushi Nozawa,1,0.5
+SURREAL CREAMERY,2,independent,3,mini,Surreal Creamery,1,0.5
+SUSHI BY M,2,independent,3,mini,Sushi By M,1,0.5
+TACO MAHAL,2,independent,3,mini,Taco Mahal,1,0.5
+TACO VELOZ,2,independent,3,mini,Taco Veloz,1,0.5
+TANG,2,independent,3,mini,Tang,1,0.5
+TASTY HAND PULLED NOODLES,2,independent,3,mini,Tasty Hand-pulled Noodles,1,0.5
+TEAZZI TEA SHOP,2,independent,3,mini,Teazzi Tea Shop,1,0.5
+TORNADO CREPES,2,independent,3,mini,Tornado Crepes,1,0.5
+TSAOCAA,2,independent,3,mini,Tsaocaa,1,0.5
+UNITED CHOCOLATE WORKS,2,independent,3,mini,United Chocolate Works,1,0.5
+MAGNOLIA BAKERY,8,mini,8,mini,Magnolia Bakery,0,0.0
+PIO PIO,8,mini,8,mini,Pio Pio,0,0.0
+TASTE OF CHINA,8,mini,8,mini,Taste Of China,0,0.0
+CARIDAD RESTAURANT,7,mini,7,mini,Caridad Restaurant,0,0.0
+PRINCE TEA HOUSE,7,mini,7,mini,Prince Tea House,0,0.0
+DIM SUM PALACE,6,mini,6,mini,Dim Sum Palace,0,0.0
+GOOD TASTE,6,mini,6,mini,Good Taste,0,0.0
+CHARLEYS PHILLY STEAKS,5,mini,5,mini,Charley's Philly Steaks,0,0.0
+DON POLLO,5,mini,5,mini,Don Pollo,0,0.0
+LA BAGUETTE SHOP,5,mini,5,mini,La Baguette Shop,0,0.0
+MARTHAS COUNTRY BAKERY,5,mini,5,mini,Martha's Country Bakery,0,0.0
+NATIONAL BAKERY,5,mini,5,mini,National Bakery,0,0.0
+RALPHS FAMOUS ITALIAN ICES,5,mini,5,mini,Ralph's Famous Italian Ices,0,0.0
+REGAL CINEMAS,5,mini,5,mini,Regal Cinemas,0,0.0
+TAL BAGELS,5,mini,5,mini,Tal Bagels,0,0.0
+TARALLUCCI E VINO,5,mini,5,mini,Tarallucci E Vino,0,0.0
+BANHMIGOS,4,mini,4,mini,Banhmigos,0,0.0
+BETTER GOURMET HEALTH KITCHEN,4,mini,4,mini,Better Gourmet Health Kitchen,0,0.0
+BLACK FOX COFFEE,4,mini,4,mini,Black Fox Coffee,0,0.0
+BOQUERIA,4,mini,4,mini,Boqueria,0,0.0
+BROOKLYN BAGEL AND COFFEE COMPANY,4,mini,4,mini,Brooklyn Bagel & Coffee Company,0,0.0
+BUTLER,4,mini,4,mini,Butler,0,0.0
+CALEXICO,4,mini,4,mini,Calexico,0,0.0
+CHINA DRAGON,4,mini,4,mini,China Dragon,0,0.0
+CLINTON HALL,4,mini,4,mini,Clinton Hall,0,0.0
+ENERGY FUEL,4,mini,4,mini,Energy Fuel,0,0.0
+GREAT WALL RESTAURANT,4,mini,4,mini,Great Wall Restaurant,0,0.0
+HONEYBRAINS,4,mini,4,mini,Honeybrains,0,0.0
+LUIGIS PIZZA,4,mini,4,mini,Luigi's Pizza,0,0.0
+MANGIA,4,mini,4,mini,Mangia,0,0.0
+NO 1 KITCHEN,4,mini,4,mini,No. 1 Kitchen,0,0.0
+OLIVE GARDEN,4,mini,4,mini,Olive Garden,0,0.0
+SHAKING CRAB,4,mini,4,mini,Shaking Crab,0,0.0
+SMITH,4,mini,4,mini,The Smith,0,0.0
+VANGUARD WINE BAR,4,mini,4,mini,Vanguard Wine Bar,0,0.0
+WETZELS PRETZELS,4,mini,4,mini,Wetzel's Pretzels,0,0.0
+ALAMO DRAFTHOUSE CINEMA,3,mini,3,mini,Alamo Drafthouse Cinema,0,0.0
+AREA,3,mini,3,mini,Area 53,0,0.0
+BERGEN BAGELS,3,mini,3,mini,Bergen Bagels,0,0.0
+BEST PIZZA,3,mini,3,mini,Best Pizza,0,0.0
+BILLYS BAKERY,3,mini,3,mini,Billy's Bakery,0,0.0
+BROOKLYN WING HOUSE,3,mini,3,mini,Brooklyn Wing House,0,0.0
+BUUNNI COFFEE,3,mini,3,mini,Buunni Coffee,0,0.0
+CAFE DAVIGNON,3,mini,3,mini,Cafe D'avignon,0,0.0
+CAFE LUNA,3,mini,3,mini,Cafe Luna,0,0.0
+CAPITAL GRILLE,3,mini,3,mini,The Capital Grille,0,0.0
+CHUN YANG,3,mini,3,mini,Chun Yang,0,0.0
+DAN AND JOHNS WINGS,3,mini,3,mini,Dan & John's Wings,0,0.0
+DEVON AND BLAKELY,3,mini,3,mini,Devon & Blakely,0,0.0
+DRAGON GARDEN,3,mini,3,mini,Dragon Garden,0,0.0
+EASTERN CHINESE RESTAURANT,3,mini,3,mini,Eastern Chinese Restaurant,0,0.0
+ELIS ESSENTIALS,3,mini,3,mini,Eli's Essentials,0,0.0
+FAIRFIELD INN,3,mini,3,mini,Fairfield Inn,0,0.0
+FITRITION,3,mini,3,mini,Fitrition,0,0.0
+FOO HING KITCHEN,3,mini,3,mini,Foo Hing Kitchen,0,0.0
+FOOTPRINTS CAFE,3,mini,3,mini,Footprints Cafe,0,0.0
+GOTHAM PIZZA,3,mini,3,mini,Gotham Pizza,0,0.0
+GRANO DE CAFE,3,mini,3,mini,Grano De Cafe,0,0.0
+GREAT WALL CHINESE RESTAURANT,3,mini,3,mini,Great Wall Chinese Restaurant,0,0.0
+GREEK XPRESS,3,mini,3,mini,Greek Xpress,0,0.0
+GYRO WORLD,3,mini,3,mini,Gyro World,0,0.0
+HAN DYNASTY,3,mini,3,mini,Han Dynasty,0,0.0
+HANCOS,3,mini,3,mini,Hanco's,0,0.0
+HARDEE,3,mini,3,mini,Hardee,0,0.0
+HAWA SMOOTHIE,3,mini,3,mini,Hawa Smoothie,0,0.0
+HEALTHY FRESH,3,mini,3,mini,Healthy Fresh,0,0.0
+HONG KONG KITCHEN,3,mini,3,mini,Hong Kong Kitchen,0,0.0
+HONG KONG RESTAURANT,3,mini,3,mini,Hong Kong Restaurant,0,0.0
+HOT BAGELS,3,mini,3,mini,Hot Bagels,0,0.0
+HUMMUS AND PITA,3,mini,3,mini,The Hummus & Pita Co.,0,0.0
+HUMMUS KITCHEN,3,mini,3,mini,Hummus Kitchen,0,0.0
+JACKSON HOLE,3,mini,3,mini,Jackson Hole,0,0.0
+JADE GARDEN,3,mini,3,mini,Jade Garden,0,0.0
+KINGS WOK,3,mini,3,mini,King's Wok,0,0.0
+KORONET PIZZA,3,mini,3,mini,Koronet Pizza,0,0.0
+KREYOL FLAVOR,3,mini,3,mini,Kreyol Flavor,0,0.0
+MAMA SUSHI,3,mini,3,mini,Mama Sushi,0,0.0
+MANGO MANGO DESSERT,3,mini,3,mini,Mango Mango Dessert,0,0.0
+MAXIN BAKERY,3,mini,3,mini,Maxin Bakery,0,0.0
+MERRY LAND BUFFET,3,mini,3,mini,Merry Land Buffet,0,0.0
+MOKBAR,3,mini,3,mini,Mokbar,0,0.0
+MR WONTON,3,mini,3,mini,Mr. Wonton,0,0.0
+NACHO MACHO TACO,3,mini,3,mini,Nacho Macho Taco,0,0.0
+NO 1 RESTAURANT,3,mini,3,mini,No. 1 Restaurant,0,0.0
+PIZZA,3,mini,3,mini,Ltd Pizza,0,0.0
+PIZZA PLUS,3,mini,3,mini,Pizza Plus,0,0.0
+POKE BOWL STATION,3,mini,3,mini,Poke Bowl Station,0,0.0
+POLLOS A LA BRASA MARIO,3,mini,3,mini,Pollos A La Brasa Mario,0,0.0
+RALPHS ICES,3,mini,3,mini,Ralph's Ices,0,0.0
+SAGAR CHINESE,3,mini,3,mini,Sagar Chinese,0,0.0
+SUSHI SEKI,3,mini,3,mini,Sushi Seki,0,0.0
+TACO MIX,3,mini,3,mini,Taco Mix,0,0.0
+TAP NYC,3,mini,3,mini,Tap Nyc,0,0.0
+TAQUERIA SANTA FE,3,mini,3,mini,Taqueria Santa Fe,0,0.0
+THAI,3,mini,3,mini,Thai 101,0,0.0
+TOMS RESTAURANT,3,mini,3,mini,Tom's Restaurant,0,0.0
+TONYS PIZZERIA,3,mini,3,mini,Tony's Pizzeria,0,0.0
+TROPICAL JADE,3,mini,3,mini,Tropical Jade 1,0,0.0
+WAGAMAMA,3,mini,3,mini,Wagamama,0,0.0
+BRAVO PIZZA,7,mini,6,mini,Bravo Pizza,-1,-0.143
+GINOS PIZZA,7,mini,6,mini,Gino's Pizza,-1,-0.143
+LA COLOMBE,7,mini,6,mini,La Colombe,-1,-0.143
+LEGENDS,7,mini,6,mini,Legend 72,-1,-0.143
+NATHANS FAMOUS,7,mini,6,mini,Nathan's Famous,-1,-0.143
+AMYS BREAD,6,mini,5,mini,Amy's Bread,-1,-0.167
+LITTLE BEET,6,mini,5,mini,The Little Beet,-1,-0.167
+LUCKYS,6,mini,5,mini,Lucky's,-1,-0.167
+MAD FOR CHICKEN,6,mini,5,mini,Mad For Chicken,-1,-0.167
+PICK A BAGEL,6,mini,5,mini,Pick A Bagel,-1,-0.167
+BREAD AND BUTTER,5,mini,4,mini,Bread & Butter,-1,-0.2
+FAIRFIELD INN AND SUITES,5,mini,4,mini,Fairfield Inn & Suites,-1,-0.2
+LA BAGEL DELIGHT,5,mini,4,mini,La Bagel Delight,-1,-0.2
+OSLO COFFEE ROASTERS,5,mini,4,mini,Oslo Coffee Roasters,-1,-0.2
+PANDA GARDEN,5,mini,4,mini,Panda Garden,-1,-0.2
+PARTNERS COFFEE,5,mini,4,mini,Partners Coffee,-1,-0.2
+POKEWORKS,5,mini,4,mini,Pokeworks,-1,-0.2
+ROSAS PIZZA,5,mini,4,mini,Rosa's Pizza,-1,-0.2
+SAKURA,5,mini,4,mini,Sakura,-1,-0.2
+BOCCA DI BACCO,4,mini,3,mini,Bocca Di Bacco,-1,-0.25
+CHINA CITY,4,mini,3,mini,China City,-1,-0.25
+DOUGHNUTTERY,4,mini,3,mini,Doughnuttery,-1,-0.25
+ESSEN,4,mini,3,mini,Essen,-1,-0.25
+GOLDEN WOK,4,mini,3,mini,Golden Wok Chinese Restaurant,-1,-0.25
+GOOD TASTE RESTAURANT,4,mini,3,mini,Good Taste Restaurant,-1,-0.25
+LE BOTANISTE,4,mini,3,mini,Le Botaniste,-1,-0.25
+PEKING CHINESE RESTAURANT,4,mini,3,mini,Peking Chinese Restaurant,-1,-0.25
+PIZZA DAMORE,4,mini,3,mini,Pizza D'amore,-1,-0.25
+PROPER FOOD,4,mini,3,mini,Proper Food,-1,-0.25
+ROSA MEXICANO,4,mini,3,mini,Rosa Mexicano,-1,-0.25
+SARABETHS,4,mini,3,mini,Sarabeth's,-1,-0.25
+TWO HANDS,4,mini,3,mini,Two Hands,-1,-0.25
+WOLFNIGHTS,4,mini,3,mini,Wolfnights,-1,-0.25
+DALLAS BBQ,11,mid,9,mini,Dallas Bbq,-2,-0.182
+PINKBERRY,10,mid,8,mini,Pinkberry,-2,-0.2
+PELICANA CHICKEN,8,mini,6,mini,Pelicana Chicken,-2,-0.25
+VIN SUR VINGT,8,mini,6,mini,Vin Sur Vingt,-2,-0.25
+YUMMY TACO,8,mini,6,mini,Yummy Taco,-2,-0.25
+FRIEDMANS,7,mini,5,mini,Friedman's,-2,-0.286
+SINGAS FAMOUS PIZZA,7,mini,5,mini,Singas Famous Pizza,-2,-0.286
+ARTICHOKE BASILLES PIZZA,6,mini,4,mini,Artichoke Basille's Pizza,-2,-0.333
+EL VALLE RESTAURANT,6,mini,4,mini,El Valle Restaurant,-2,-0.333
+KATI ROLL COMPANY,6,mini,4,mini,The Kati Roll Company,-2,-0.333
+TONYS PIZZA,6,mini,4,mini,Tony's Pizza,-2,-0.333
+WOLFGANGS STEAKHOUSE,6,mini,4,mini,Wolfgang's Steakhouse,-2,-0.333
+ANGELOS PIZZA,5,mini,3,mini,Angelo's Pizza,-2,-0.4
+FLIK INTERNATIONAL,5,mini,3,mini,Flik International,-2,-0.4
+GRAB AND GO,5,mini,3,mini,Grab & Go,-2,-0.4
+HOLE IN THE WALL,5,mini,3,mini,Hole In The Wall,-2,-0.4
+JAMBA,5,mini,3,mini,Jamba Juice,-2,-0.4
+JIMBOS HAMBURGERS,5,mini,3,mini,Jimbo's Hamburgers,-2,-0.4
+JUPIOCA,5,mini,3,mini,Jupioca,-2,-0.4
+RESTAURANT ASSOCIATES,5,mini,3,mini,Restaurant Associates,-2,-0.4
+RETRO FITNESS,5,mini,3,mini,Retro Fitness,-2,-0.4
+KRISPY KREME,12,mid,9,mini,Krispy Kreme Doughnuts,-3,-0.25
+COCO FRESH TEA AND JUICE,10,mid,7,mini,Coco Fresh Tea & Juice,-3,-0.3
+KING WOK,10,mid,7,mini,King Wok,-3,-0.3
+GREAT WALL,9,mini,6,mini,Great Wall,-3,-0.333
+EMPANADAS MONUMENTAL,8,mini,5,mini,Empanadas Monumental,-3,-0.375
+PRONTO PIZZA,8,mini,5,mini,Pronto Pizza,-3,-0.375
+2 BROS PIZZA,7,mini,4,mini,2 Bros Pizza,-3,-0.429
+BARNES AND NOBLE CAFE,7,mini,4,mini,Barnes & Noble Cafe,-3,-0.429
+CHIRPING CHICKEN,7,mini,4,mini,Chirping Chicken,-3,-0.429
+HOOK AND REEL CAJUN SEAFOOD AND BAR,6,mini,3,mini,Hook & Reel Cajun Seafood & Bar,-3,-0.5
+NAMASTE,6,mini,3,mini,Namaste,-3,-0.5
+OUTBACK STEAKHOUSE,6,mini,3,mini,Outback Steakhouse,-3,-0.5
+RED MANGO,6,mini,3,mini,Red Mango,-3,-0.5
+TAIM,6,mini,3,mini,Taim,-3,-0.5
+NO 1 CHINESE RESTAURANT,13,mid,9,mini,No. 1 Chinese Restaurant,-4,-0.308
+JUICY KING CRAB EXPRESS,12,mid,8,mini,Juicy King Crab Express,-4,-0.333
+BAR VELOCE,8,mini,4,mini,Bar Veloce,-4,-0.5
+PASTELES CAPY,8,mini,4,mini,Pasteles Capy,-4,-0.5
+TBAAR,8,mini,4,mini,Tbaar,-4,-0.5
+16 HANDLES,11,mid,6,mini,16 Handles,-5,-0.455
+AMPLE HILLS CREAMERY,8,mini,3,mini,Ample Hills Creamery,-5,-0.625
+FRESH AND,14,mid,8,mini,Fresh & Co,-6,-0.429
+JUICE PRESS,12,mid,6,mini,Juice Press,-6,-0.5
+MOGE TEE,11,mid,5,mini,Moge Tee,-6,-0.545
+AU BON PAIN,12,mid,4,mini,Au Bon Pain,-8,-0.667
+BOSTON MARKET,17,mid,3,mini,Boston Market,-14,-0.824

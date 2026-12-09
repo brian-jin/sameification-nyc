@@ -1,7 +1,7 @@
 // Everything around the map: KPI strip, mode switch, legend, search, and the panel views.
 import { Fragment, useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
-import { BOROS, LATEST_YEAR, MIN_CHAIN_RESTAURANTS, MIN_RESTAURANTS, TIERS, YEARS, boroLabel, yearKind, flat, num, pct, plural, ptsVs, score, simBetween, tierShare } from './data';
+import { BOROS, LATEST_YEAR, MIN_CHAIN_RESTAURANTS, MIN_RESTAURANTS, TIERS, YEARS, boroLabel, yearKind, flat, num, pct, plural, ptsVs, score, simBetween, tierShare, brandCountIn, isBoroId, CITY_ID } from './data';
 import type { BoroStat, Brand, Data, Mode, Nbhd, Place, SimKind, Tier } from './data';
 import { RollNumber, Icon, StateLink, Tabs, useUrl, useWidth } from './ui';
 import { RestaurantList } from './restaurants';
@@ -15,7 +15,12 @@ export interface Actions {
   startThird: () => void;
   cancelCompare: () => void;
   compareWith: (id: string) => void;
-  swap: () => void;
+  pickBoro: (key: string) => void; // put a borough in the next comparison slot
+  compareBoro: (key: string) => void; // start a comparison from a borough
+  startReplace: (slot: number) => void; // choose a neighborhood for slot 0, 1 or 2 (A, B or C) from the map or a search
+  cancelReplace: () => void;
+  replaceAt: (slot: number, id: string) => void;
+  setOrder: (ids: string[]) => void; // the picked neighborhoods in their new order
   setMode: (m: Mode) => void;
   setSimKind: (k: SimKind) => void;
   addBrand: (name: string) => void;
@@ -37,6 +42,7 @@ export interface Ctx {
   third: Nbhd | null; // the third neighborhood when three are being compared
   picking: boolean;
   pickingThird: boolean;
+  replacing: number | null; // the slot (0 is A) being swapped for another neighborhood, or null
   now: Data | null; // the 2026 data, set while an earlier year is showing, for the "vs 2026" lines
   prev: Data | null; // the data as of 2022, once it has loaded. Only set while the latest year is showing, for the "since 2022" lines
   brands: Brand[];
@@ -174,11 +180,9 @@ export function Legend({ ctx, filter, onFilter, onPreview }: { ctx: Ctx; filter:
               onBlur={() => onPreview(null)}
             >
               <i className={`sf-chip c${i}`} />
-              <span className="sf-swatch-range">
-                <RollNumber value={range(i)} />
-              </span>
+              <span className="sf-swatch-range">{range(i)}</span>
               <span className="sf-swatch-short" aria-hidden="true">
-                <RollNumber value={short(i)} />
+                {short(i)}
               </span>
               <span className="sf-swatch-bar" aria-hidden="true">
                 <i style={{ width: `${(count / max) * 100}%` }} />
@@ -215,48 +219,63 @@ export function Legend({ ctx, filter, onFilter, onPreview }: { ctx: Ctx; filter:
 
 /* ---------- KPI strip ---------- */
 
+// The explanations under the key figures. A neighborhood, a comparison and the whole city all use the same words.
+const TIP_SHARE = 'Share of restaurants that belong to a chain. The figures are pooled: averaged across boundaries.';
+const TIP_CHAINS = 'Brands with 3 or more locations';
+const TIP_SIM = "How alike a neighborhood's chains are to every other neighborhood's, from 0 to 100. A high score means the same chains show up in many places.";
+
+// A labelled track: the scale's two ends, an optional black tick at the median, and one dot per value shown. Where March 2022 is known,
+// a hollow ring marks it and a trail joins it to the dot. `stack` gives each value its own track (a comparison).
+interface DistSpec {
+  min: number;
+  max: number;
+  median?: number;
+  marks: number[];
+  was?: (number | null | undefined)[];
+  stack?: boolean;
+  empty?: boolean; // nothing to place: the track is drawn dashed
+  ends: [string, string];
+}
 interface Cell {
   label: string;
   values: { tag?: string; text: string }[];
   delta?: string; // change since 2022, shown above the note
   note: string;
   short: string; // the comparison in a few words, for the phone layout
-  dist?: { min: number; max: number; median: number; marks: number[]; ends: [string, string] };
-  // A bar split into parts, for figures that are a whole divided up (brands by size, ranked of all mapped)
-  bar?: { parts: { v: number; token: string }[]; ends: [string, string] };
+  dist?: DistSpec;
 }
-// A labelled range line: lowest and highest ranked neighborhood at the ends, a tick at the median, a dot per value shown
-function Dist({ d, neutral }: { d: NonNullable<Cell['dist']>; neutral: boolean }) {
-  const x = (v: number) => `${Math.max(0, Math.min(1, (v - d.min) / (d.max - d.min || 1))) * 100}%`;
+function Dist({ d, neutral }: { d: DistSpec; neutral: boolean }) {
+  const x = (v: number) => Math.max(0, Math.min(1, (v - d.min) / (d.max - d.min || 1))) * 100;
+  const rows = d.marks.length === 0 ? [[]] : d.stack ? d.marks.map((_, i) => [i]) : [d.marks.map((_, i) => i)];
   return (
-    <span className={`sf-dist${neutral ? ' is-neutral' : ''}`} aria-hidden="true">
-      <span className="sf-dist-end">{d.ends[0]}</span>
-      <span className="sf-dist-line">
-        <i className="sf-dist-median" style={{ left: x(d.median) }} />
-        {d.marks.map((m, i) => (
-          <i key={i} className={`sf-dist-mark m${i}`} style={{ left: x(m) }} />
-        ))}
-      </span>
-      <span className="sf-dist-end">{d.ends[1]}</span>
+    <span className={`sf-dists${neutral ? ' is-neutral' : ''}`} aria-hidden="true">
+      {rows.map((row, ri) => (
+        <span className="sf-dist" key={ri}>
+          <span className="sf-dist-end">{d.ends[0]}</span>
+          <span className={`sf-dist-line${d.empty ? ' is-empty' : ''}`}>
+            {d.median != null && <i className="sf-dist-median" style={{ left: `${x(d.median)}%` }} />}
+            {row.map((i) => {
+              const w = d.was?.[i];
+              if (w == null) return null;
+              const a = x(w);
+              const b = x(d.marks[i]);
+              return (
+                <span key={`w${i}`}>
+                  <i className={`sf-dist-trail m${i}`} style={{ left: `${Math.min(a, b)}%`, width: `${Math.abs(a - b)}%` }} />
+                  <i className={`sf-dist-ring m${i}`} style={{ left: `${a}%` }} />
+                </span>
+              );
+            })}
+            {row.map((i) => (
+              <i key={i} className={`sf-dist-mark m${i}`} style={{ left: `${x(d.marks[i])}%` }} />
+            ))}
+          </span>
+          <span className="sf-dist-end">{d.ends[1]}</span>
+        </span>
+      ))}
     </span>
   );
 }
-function SplitBar({ b }: { b: NonNullable<Cell['bar']> }) {
-  const total = b.parts.reduce((t, p) => t + p.v, 0) || 1;
-  return (
-    <span className="sf-dist" aria-hidden="true">
-      <span className="sf-dist-end">{b.ends[0]}</span>
-      <span className="sf-dist-line sf-kpi-split">
-        {b.parts.map((p, i) => (
-          <i key={i} style={{ width: `${(p.v / total) * 100}%`, background: p.token }} />
-        ))}
-      </span>
-      <span className="sf-dist-end">{b.ends[1]}</span>
-    </span>
-  );
-}
-// Chain brands in a set, split by size: mini, mid-size, big
-const brandSplit = (brands: Brand[]) => [TIERS[1], TIERS[2], TIERS[3]].map((t) => ({ v: brands.filter((b) => b.tier === t.key).length, token: t.token }));
 const since = (now: number, then: number, unit: 'pts' | 'count') => {
   const d = unit === 'pts' ? Math.round(now * 100) - Math.round(then * 100) : Math.round(now - then);
   if (d === 0) return 'Level with 2022';
@@ -271,6 +290,14 @@ const against = (now: number | null | undefined, then: number | null | undefined
   const size = unit === 'pts' ? `${Math.abs(d)} ${Math.abs(d) === 1 ? 'pt' : 'pts'}` : num(Math.abs(d));
   return `${size} ${d > 0 ? 'above' : 'below'} 2026 (${fmt(then)})`;
 };
+const NO_DELTA = 'Not enough data to calculate';
+// A figure that could not be worked out is gray
+const deltaTone = (text: string) => (text === NO_DELTA ? ' is-na' : '');
+// A rank is better the smaller it is, so a falling number is a climb: "Up 22 places since 2022 (#28)"
+const sinceRank = (now: number, then: number) => {
+  const d = then - now;
+  return d === 0 ? 'Level with 2022' : `${d > 0 ? 'Up' : 'Down'} ${num(Math.abs(d))} ${Math.abs(d) === 1 ? 'place' : 'places'} since 2022`;
+};
 const signed = (d: number) => (d === 0 ? 'level with' : `${d > 0 ? '+' : '\u2212'}${Math.abs(d)} vs`);
 
 function kpiCells(ctx: Ctx): { scope: string; pair?: string[]; sub: string; neutral: boolean; cells: Cell[] } {
@@ -278,16 +305,16 @@ function kpiCells(ctx: Ctx): { scope: string; pair?: string[]; sub: string; neut
   const c = data.city;
   const R = data.ranked.length;
   const latest = ctx.year === LATEST_YEAR;
-  const dShare = { min: c.ranges.share[0], max: c.ranges.share[1], median: c.medianShare, ends: [pct(c.ranges.share[0]), pct(c.ranges.share[1])] as [string, string] };
-  const dChains = { min: c.ranges.chains[0], max: c.ranges.chains[1], median: c.medianChains, ends: [num(c.ranges.chains[0]), num(c.ranges.chains[1])] as [string, string] };
-  const dSim = { min: c.ranges.sim[0], max: c.ranges.sim[1], median: c.medianSim, ends: [score(c.ranges.sim[0]), score(c.ranges.sim[1])] as [string, string] };
-  const dRank = { min: R, max: 1, median: (R + 1) / 2, ends: [`#${R}`, '#1'] as [string, string] };
+  // The tracks keep the 2026 scale whichever year is showing, so a figure moves along the same line from year to year
+  const k6 = (ctx.now ?? data).city;
+  const R6 = (ctx.now ?? data).ranked.length;
+  const dShare = { min: k6.ranges.share[0], max: k6.ranges.share[1], median: k6.medianShare, ends: [pct(k6.ranges.share[0]), pct(k6.ranges.share[1])] as [string, string] };
+  // Distinct chains is always placed against the whole city's count, so a neighborhood, a borough and the city read on one scale
+  const dChains = { min: 0, max: k6.chainBrands, ends: ['0', num(k6.chainBrands)] as [string, string] };
+  const dSim = { min: k6.ranges.sim[0], max: k6.ranges.sim[1], median: k6.medianSim, ends: [score(k6.ranges.sim[0]), score(k6.ranges.sim[1])] as [string, string] };
+  const dRank = { min: R6, max: 1, ends: [`#${R6}`, '#1'] as [string, string] };
   const sharePts = (v: number) => Math.round(v * 100) - Math.round(c.medianShare * 100);
   const simPts = (v: number) => Math.round(v * 100) - Math.round(c.medianSim * 100);
-  const vsChains = (v: number) => {
-    const d = v - c.medianChains;
-    return d === 0 ? `Level with the city median of ${c.medianChains}` : `${Math.abs(d)} ${d > 0 ? 'more' : 'fewer'} than the city median of ${c.medianChains}`;
-  };
   const vsSim = (v: number) => {
     const d = simPts(v);
     return d === 0 ? `Level with the city median of ${score(c.medianSim)}` : `${Math.abs(d)} ${d > 0 ? 'above' : 'below'} the city median of ${score(c.medianSim)}`;
@@ -303,61 +330,67 @@ function kpiCells(ctx: Ctx): { scope: string; pair?: string[]; sub: string; neut
     const picks = [sel, cmp, ...(ctx.third ? [ctx.third] : [])];
     const tags = ['A', 'B', 'C'];
     const vals = (f: (n: Nbhd) => string) => picks.map((n, i) => ({ tag: tags[i], text: f(n) }));
-    const dS = Math.round(sel.chainShare * 100) - Math.round(cmp.chainShare * 100);
-    const shareNote =
-      picks.length > 2 ? `City median ${pct(c.medianShare)}` : dS === 0 ? `Level with each other. City median ${pct(c.medianShare)}` : `A is ${Math.abs(dS)} pts ${dS > 0 ? 'higher' : 'lower'}. City median ${pct(c.medianShare)}`;
     return {
       scope: picks.map((n) => n.name).join(' and '),
       pair: picks.map((n) => n.name),
       sub: picks.length > 2 ? 'Comparing three neighborhoods' : 'Comparing two neighborhoods',
       neutral: false,
       cells: [
-        { label: 'Chain Share', values: vals((n) => pct(n.chainShare)), note: shareNote, short: `median ${pct(c.medianShare)}`, dist: { ...dShare, marks: picks.map((n) => n.chainShare) } },
-        { label: 'Distinct Chains', values: vals((n) => num(n.chainBrands)), note: `City median ${c.medianChains}`, short: `median ${c.medianChains}`, dist: { ...dChains, marks: picks.map((n) => n.chainBrands) } },
-        { label: 'Similarity Score', values: vals((n) => (n.simScore === null ? 'n/a' : score(n.simScore))), note: `City median ${score(c.medianSim)}`, short: `median ${score(c.medianSim)}`, dist: picks.every((n) => n.simScore !== null) ? { ...dSim, marks: picks.map((n) => n.simScore as number) } : undefined },
-        { label: 'Chain Share Rank', values: vals((n) => (n.rank ? `#${n.rank}` : 'n/a')), note: rankNote, short: `of ${R}`, dist: picks.every((n) => n.rank) ? { ...dRank, marks: picks.map((n) => n.rank as number) } : undefined },
+        { label: 'Chain Share', values: vals((n) => pct(n.chainShare)), note: TIP_SHARE, short: `median ${pct(c.medianShare)}`, dist: { ...dShare, marks: picks.map((n) => n.chainShare), stack: true } },
+        { label: 'Distinct Chains', values: vals((n) => num(n.chainBrands)), note: TIP_CHAINS, short: `median ${c.medianChains}`, dist: { ...dChains, marks: picks.map((n) => n.chainBrands), stack: true } },
+        { label: 'Similarity Score', values: vals((n) => (n.simScore === null ? 'n/a' : score(n.simScore))), note: TIP_SIM, short: `median ${score(c.medianSim)}`, dist: picks.every((n) => n.simScore !== null) ? { ...dSim, marks: picks.map((n) => n.simScore as number), stack: true } : { ...dSim, marks: [], empty: true } },
+        { label: 'Chain Share Rank', values: vals((n) => (n.rank ? `#${n.rank}` : 'n/a')), note: rankNote, short: `of ${R}`, dist: picks.every((n) => n.rank) ? { ...dRank, median: undefined, marks: picks.map((n) => n.rank as number), stack: true } : { ...dRank, median: undefined, marks: [], empty: true } },
       ],
     };
   }
   if (sel) {
-    const ranked = sel.eligible;
     const was = latest ? data.change.get(sel.id) : undefined;
+    // The 2022 figures for this neighborhood come from the recount of 2022, which arrives a moment after the page. Until it has,
+    // those lines stay empty; once it has, a figure that cannot be worked out says so.
+    const w = latest && prev ? (prev.byId.get(sel.id) ?? null) : null;
+    const wait = latest && !prev;
+    const chainsDelta = wait ? undefined : w && w.n > 0 ? `${since(sel.chainBrands, w.chainBrands, 'count')} (${num(w.chainBrands)})` : latest ? NO_DELTA : undefined;
+    const rankDelta = wait ? undefined : sel.rank && w?.rank ? `${sinceRank(sel.rank, w.rank)} (#${w.rank})` : latest ? NO_DELTA : undefined;
+    const simDeltaSel = wait ? undefined : sel.simScore !== null && w?.simScore != null ? `${since(sel.simScore, w.simScore, 'pts')} (${score(w.simScore)})` : latest ? NO_DELTA : undefined;
     return {
       scope: sel.name,
       sub: `${boroLabel(sel.boro)} · ${plural(sel.n, 'restaurant')}`,
       neutral: false,
       cells: [
-        { label: 'Chain Share', values: [{ text: sel.n ? pct(sel.chainShare) : 'n/a' }], delta: was ? `${since(sel.chainShare, was.s22, 'pts')} (${pct(was.s22)})` : against(sel.n ? sel.chainShare : null, L?.byId.get(sel.id)?.chainShare, 'pts', pct), note: sel.n ? `${ptsVs(sel.chainShare, c.medianShare)} the city median of ${pct(c.medianShare)}` : 'No restaurants on record here', short: sel.n ? `${signed(sharePts(sel.chainShare))} median` : 'no restaurants', dist: ranked ? { ...dShare, marks: [sel.chainShare] } : undefined },
-        { label: 'Distinct Chains', values: [{ text: num(sel.chainBrands) }], note: vsChains(sel.chainBrands), short: `${signed(sel.chainBrands - c.medianChains)} median`, dist: ranked ? { ...dChains, marks: [sel.chainBrands] } : undefined },
-        { label: 'Similarity Score', values: [{ text: sel.simScore === null ? 'n/a' : score(sel.simScore) }], delta: latest ? simDelta(sel.simScore, prev?.byId.get(sel.id)?.simScore) : simVs(sel.simScore, L?.byId.get(sel.id)?.simScore), note: sel.simScore === null ? (noSimReason(sel) ?? 'No score') : `${vsSim(sel.simScore)}.`, short: sel.simScore === null ? 'too few to score' : `${signed(simPts(sel.simScore))} median`, dist: sel.simScore !== null ? { ...dSim, marks: [sel.simScore] } : undefined },
-        { label: 'Chain Share Rank', values: [{ text: sel.rank ? `#${sel.rank}` : 'Not ranked' }], note: sel.rank ? rankNote : `Fewer than ${MIN_RESTAURANTS} restaurants`, short: sel.rank ? `of ${R}` : 'under 20 restaurants', dist: sel.rank ? { ...dRank, marks: [sel.rank] } : undefined },
+        { label: 'Chain Share', values: [{ text: sel.n ? pct(sel.chainShare) : 'n/a' }], delta: was ? `${since(sel.chainShare, was.s22, 'pts')} (${pct(was.s22)})` : latest ? NO_DELTA : against(sel.n ? sel.chainShare : null, L?.byId.get(sel.id)?.chainShare, 'pts', pct), note: sel.n ? TIP_SHARE : 'No restaurants on record here', short: sel.n ? `${signed(sharePts(sel.chainShare))} median` : 'no restaurants', dist: sel.n ? { ...dShare, marks: [sel.chainShare], was: [was?.s22] } : { ...dShare, marks: [], empty: true } },
+        { label: 'Distinct Chains', values: [{ text: num(sel.chainBrands) }], delta: chainsDelta ?? (latest ? undefined : against(sel.chainBrands, L?.byId.get(sel.id)?.chainBrands, 'count', num)), note: TIP_CHAINS, short: `${signed(sel.chainBrands - c.medianChains)} median`, dist: { ...dChains, marks: [sel.chainBrands], was: [w && w.n > 0 ? w.chainBrands : null] } },
+        { label: 'Similarity Score', values: [{ text: sel.simScore === null ? 'n/a' : score(sel.simScore) }], delta: latest ? simDeltaSel : simVs(sel.simScore, L?.byId.get(sel.id)?.simScore), note: sel.simScore === null ? (noSimReason(sel) ?? 'No score') : TIP_SIM, short: sel.simScore === null ? 'too few to score' : `${signed(simPts(sel.simScore))} median`, dist: sel.simScore !== null ? { ...dSim, marks: [sel.simScore], was: [w?.simScore] } : { ...dSim, marks: [], empty: true } },
+        { label: 'Chain Share Rank', values: [{ text: sel.rank ? `#${sel.rank}` : 'Not ranked' }], delta: rankDelta, note: sel.rank ? rankNote : `Fewer than ${MIN_RESTAURANTS} restaurants`, short: sel.rank ? `of ${R}` : 'under 20 restaurants', dist: sel.rank ? { ...dRank, median: undefined, marks: [sel.rank], was: [w?.rank] } : { ...dRank, median: undefined, marks: [], empty: true } },
       ],
     };
   }
   if (boro) {
+    const pb = latest && prev ? prev.boroByKey.get(boro.key) : undefined;
+    const waitB = latest && !prev;
+    const boroDelta = (now: number, then: number | undefined, unit: 'pts' | 'count', fmt: (v: number) => string) => (waitB ? undefined : then != null ? `${since(now, then, unit)} (${fmt(then)})` : latest ? NO_DELTA : undefined);
     return {
       scope: boro.label,
       sub: `Borough · ${plural(boro.restaurants, 'restaurant')}`,
       neutral: true,
       cells: [
-        { label: 'Chain Share', values: [{ text: pct(boro.chainShare) }], note: `${ptsVs(boro.chainShare, c.medianShare)} the city's median neighborhood (${pct(c.medianShare)})`, short: `${signed(sharePts(boro.chainShare))} median`, dist: { ...dShare, marks: [boro.chainShare] } },
-        { label: 'Distinct Chains', values: [{ text: num(boro.chainBrands) }], note: `Of ${num(c.chainBrands)} citywide`, short: `of ${num(c.chainBrands)}`, bar: { parts: brandSplit(data.brands.filter((b) => b.tier !== 'independent' && b.boros[boro.key])), ends: ['mini', 'big'] } },
-        { label: 'Similarity Score', values: [{ text: score(boro.medianSim) }], delta: latest ? simDelta(boro.medianSim, prev?.boroByKey.get(boro.key)?.medianSim) : simVs(boro.medianSim, L?.boroByKey.get(boro.key)?.medianSim), note: `Median of its ${boro.ranked} ranked neighborhoods. ${vsSim(boro.medianSim)}`, short: `${signed(simPts(boro.medianSim))} median`, dist: { ...dSim, marks: [boro.medianSim] } },
-        { label: 'Chain Share Rank', values: [{ text: `#${boro.rank}` }], note: 'Of 5 boroughs. #1 has the most chains.', short: 'of 5 boroughs', dist: { min: 5, max: 1, median: 3, marks: [boro.rank], ends: ['#5', '#1'] } },
+        { label: 'Chain Share', values: [{ text: pct(boro.chainShare) }], delta: boroDelta(boro.chainShare, pb?.chainShare, 'pts', pct), note: `${ptsVs(boro.chainShare, c.medianShare)} the city's median neighborhood (${pct(c.medianShare)})`, short: `${signed(sharePts(boro.chainShare))} median`, dist: { ...dShare, marks: [boro.chainShare], was: [pb?.chainShare] } },
+        { label: 'Distinct Chains', values: [{ text: num(boro.chainBrands) }], delta: boroDelta(boro.chainBrands, pb?.chainBrands, 'count', num), note: `Of ${num(c.chainBrands)} citywide`, short: `of ${num(c.chainBrands)}`, dist: { ...dChains, marks: [boro.chainBrands], was: [pb?.chainBrands] } },
+        { label: 'Similarity Score', values: [{ text: score(boro.medianSim) }], delta: latest ? simDelta(boro.medianSim, prev?.boroByKey.get(boro.key)?.medianSim) : simVs(boro.medianSim, L?.boroByKey.get(boro.key)?.medianSim), note: `Median of its ${boro.ranked} ranked neighborhoods. ${vsSim(boro.medianSim)}`, short: `${signed(simPts(boro.medianSim))} median`, dist: { ...dSim, marks: [boro.medianSim], was: [prev?.boroByKey.get(boro.key)?.medianSim] } },
+        { label: 'Chain Share Rank', values: [{ text: `#${boro.rank}` }], delta: waitB ? undefined : pb ? `${sinceRank(boro.rank, pb.rank)} (#${pb.rank})` : latest ? NO_DELTA : undefined, note: 'Of 5 boroughs. #1 has the most chains.', short: 'of 5 boroughs', dist: { min: 5, max: 1, marks: [boro.rank], was: [pb?.rank], ends: ['#5', '#1'] } },
       ],
     };
   }
   const k = latest ? data.kpi.get('nyc:chain_penetration') : undefined;
   const kb = latest ? data.kpi.get('nyc:chain_brands') : undefined;
-  const ranked: Cell = { label: 'Ranked Neighborhoods', values: [{ text: num(R) }], delta: prev ? `${since(R, prev.ranked.length, 'count')} (${num(prev.ranked.length)})` : against(R, L?.ranked.length, 'count', num), note: `Of ${num(data.nbhds.length)} mapped. The rest have fewer than ${MIN_RESTAURANTS} restaurants.`, short: `of ${num(data.nbhds.length)} mapped`, bar: { parts: [{ v: R, token: 'var(--ink-3)' }, { v: Math.max(0, data.nbhds.length - R), token: 'var(--line)' }], ends: ['0', num(data.nbhds.length)] } };
+  const ranked: Cell = { label: 'Ranked Neighborhoods', values: [{ text: num(R) }], delta: prev ? `${since(R, prev.ranked.length, 'count')} (${num(prev.ranked.length)})` : against(R, L?.ranked.length, 'count', num), note: `Of ${num(data.nbhds.length)} mapped. The rest have fewer than ${MIN_RESTAURANTS} restaurants.`, short: `of ${num(data.nbhds.length)} mapped`, dist: { min: R, max: 1, marks: [], empty: true, ends: [`#${R}`, '#1'] } };
   return {
     scope: 'New York City',
     sub: `${plural(c.restaurants, 'restaurant')} in ${num(data.nbhds.length)} neighborhoods`,
     neutral: true,
     cells: [
-      { label: 'Chain Share', values: [{ text: pct(c.chainShare) }], delta: k ? `${since(k.v2026, k.v2022, 'pts')} (${pct(k.v2022)})` : against(c.chainShare, L?.city.chainShare, 'pts', pct), note: `The median neighborhood is ${pct(c.medianShare)}`, short: `median ${pct(c.medianShare)}`, dist: { ...dShare, marks: [c.chainShare] } },
-      { label: 'Distinct Chains', values: [{ text: num(c.chainBrands) }], delta: kb ? `${since(kb.v2026, kb.v2022, 'count')} (${num(kb.v2022)})` : against(c.chainBrands, L?.city.chainBrands, 'count', num), note: 'Brands with 3 or more locations', short: '3+ locations', bar: { parts: brandSplit(data.brands.filter((b) => b.tier !== 'independent')), ends: ['mini', 'big'] } },
-      { label: 'Similarity Score', values: [{ text: score(c.medianSim) }], delta: latest ? simDelta(c.medianSim, prev?.city.medianSim) : simVs(c.medianSim, L?.city.medianSim), note: `Median neighborhood. 0 means no chains in common, 100 means ${ctx.simKind === 'set' ? 'the same chains' : 'the same mix'}.`, short: 'median, 0 to 100', dist: { ...dSim, marks: [c.medianSim] } },
+      { label: 'Chain Share', values: [{ text: pct(c.chainShare) }], delta: k ? `${since(k.v2026, k.v2022, 'pts')} (${pct(k.v2022)})` : against(c.chainShare, L?.city.chainShare, 'pts', pct), note: TIP_SHARE, short: `median ${pct(c.medianShare)}`, dist: { ...dShare, marks: [c.chainShare], was: [k?.v2022] } },
+      { label: 'Distinct Chains', values: [{ text: num(c.chainBrands) }], delta: kb ? `${since(kb.v2026, kb.v2022, 'count')} (${num(kb.v2022)})` : against(c.chainBrands, L?.city.chainBrands, 'count', num), note: TIP_CHAINS, short: '3+ locations', dist: { ...dChains, marks: [c.chainBrands], was: [kb?.v2022] } },
+      { label: 'Similarity Score', values: [{ text: score(c.medianSim) }], delta: latest ? simDelta(c.medianSim, prev?.city.medianSim) : simVs(c.medianSim, L?.city.medianSim), note: TIP_SIM, short: 'median, 0 to 100', dist: { ...dSim, marks: [c.medianSim], was: [prev?.city.medianSim] } },
       ranked,
     ],
   };
@@ -514,6 +547,7 @@ export function KpiStrip({ ctx, yearControl }: { ctx: Ctx; yearControl?: ReactNo
               <span className="sf-kpi-tip" role="tooltip" id={`${uid}-${ci}`}>
                 {cell.note}
               </span>
+              {cell.label === 'Similarity Score' && <i className="sf-kpi-kind">{ctx.simKind === 'set' ? 'Chain Overlap' : 'Chain Mix'}</i>}
             </dt>
             <dd>
               <span className={`sf-kpi-values${cell.values.length > 2 ? ' is-three' : ''}`}>
@@ -525,8 +559,7 @@ export function KpiStrip({ ctx, yearControl }: { ctx: Ctx; yearControl?: ReactNo
                 ))}
               </span>
               {cell.dist && <Dist d={cell.dist} neutral={neutral} />}
-              {cell.bar && <SplitBar b={cell.bar} />}
-              {cell.delta && <span className={`sf-kpi-delta${ctx.year !== LATEST_YEAR ? ' is-vs' : ''}`}>{cell.delta}</span>}
+              {cell.delta && <span className={`sf-kpi-delta${ctx.year !== LATEST_YEAR ? ' is-vs' : ''}${deltaTone(cell.delta)}`}>{cell.delta}</span>}
               <span className="sf-kpi-short">{cell.short}</span>
             </dd>
           </div>
@@ -714,6 +747,13 @@ function TierTable({ cols }: { cols: { head: string; shares: Record<Tier, number
 }
 
 function BarRow({ label, meta, value, max, display, onClick, link, tag }: { label: string; meta?: string; value: number; max: number; display: string; onClick?: () => void; link?: { onEnter: () => void; onLeave: () => void }; tag?: ReactNode }) {
+  // A bar starts empty and slides out to its width, and slides again when its value changes, like the bars of the legend
+  const target = Math.max(0, Math.min(1, value / (max || 1))) * 100;
+  const [shown, setShown] = useState(0);
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setShown(target));
+    return () => cancelAnimationFrame(id);
+  }, [target]);
   const body = (
     <>
       <span className="sf-bar-label">
@@ -722,9 +762,11 @@ function BarRow({ label, meta, value, max, display, onClick, link, tag }: { labe
         {meta && <span className="sf-bar-meta">{meta}</span>}
       </span>
       <span className="sf-bar-track" aria-hidden="true">
-        <i style={{ width: `${Math.max(0, Math.min(1, value / (max || 1))) * 100}%` }} />
+        <i style={{ width: `${shown}%` }} />
       </span>
-      <span className="sf-bar-value">{display}</span>
+      <span className="sf-bar-value">
+        <RollNumber value={display} />
+      </span>
     </>
   );
   return onClick ? (
@@ -1017,9 +1059,14 @@ function CityView({ ctx }: { ctx: Ctx }) {
           <p>{boro ? `${boro.ranked} ranked neighborhoods` : `${data.ranked.length} ranked neighborhoods in five boroughs`}</p>
         </div>
         {boro && (
-          <button type="button" className="sf-btn" onClick={() => ctx.act.setBoro(null)}>
-            <Icon name="x" size={14} /> Whole city
-          </button>
+          <div className="sf-head-actions">
+            <button type="button" className="sf-btn" onClick={() => ctx.act.compareBoro(boro.key)}>
+              Compare
+            </button>
+            <button type="button" className="sf-btn" onClick={() => ctx.act.setBoro(null)}>
+              <Icon name="x" size={14} /> Whole city
+            </button>
+          </div>
         )}
       </header>
       <Tabs
@@ -1242,26 +1289,117 @@ function NbhdView({ ctx, n }: { ctx: Ctx; n: Nbhd }) {
   );
 }
 
+// Five buttons that put a borough in the slot being filled
+function BoroPicks({ ctx, picks }: { ctx: Ctx; picks: Nbhd[] }) {
+  return (
+    <div className="sf-boropicks" role="group" aria-label="Or compare with a borough or the whole city">
+      <span>Or a borough</span>
+      <button type="button" className="sf-chipbtn" disabled={picks.some((n) => n.id === CITY_ID)} onClick={() => ctx.act.pickBoro('city')}>
+        City-wide
+      </button>
+      {ctx.data.boros.map((bo) => (
+        <button key={bo.key} type="button" className="sf-chipbtn" disabled={picks.some((n) => n.id === `b:${bo.key}`)} onClick={() => ctx.act.pickBoro(bo.key)}>
+          {bo.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 function PairHead({ ctx, a, b }: { ctx: Ctx; a: Nbhd; b: Nbhd | null }) {
   const c = ctx.third;
-  const row = (tag: string, cls: string, n: Nbhd, remove: () => void) => (
-    <li>
-      <span className={`sf-tag ${cls}`}>{tag}</span>
-      <span className="sf-pair-name">
-        <b>{n.name}</b>
-        <span>{boroLabel(n.boro)}</span>
-      </span>
-      <button type="button" className="sf-iconbtn" onClick={remove} aria-label={`Remove ${n.name}`} title="Remove">
-        <Icon name="x" size={16} />
-      </button>
-    </li>
-  );
+  const picks = [a, b, c].filter((n): n is Nbhd => !!n);
+  const sortable = picks.length > 1;
+  // Drag a row onto another to change who is A, B and C. The keys on the handle do the same without a mouse.
+  const [drag, setDrag] = useState<{ from: number; over: number } | null>(null);
+  const [said, setSaid] = useState('');
+  const move = (from: number, to: number) => {
+    if (to < 0 || to >= picks.length || to === from) return;
+    const ids = picks.map((n) => n.id);
+    const [x] = ids.splice(from, 1);
+    ids.splice(to, 0, x);
+    ctx.act.setOrder(ids);
+    setSaid(`${picks[from].name} is now ${PICK_TAGS[to]}`);
+  };
+  const row = (i: number, tag: string, cls: string, n: Nbhd, remove: () => void) => {
+    const editing = ctx.replacing === i;
+    return (
+      <li
+        key={n.id}
+        className={`${editing ? 'is-replacing ' : ''}${drag?.from === i ? 'is-dragging ' : ''}${drag && drag.over === i && drag.from !== i ? (drag.over > drag.from ? 'is-over-after' : 'is-over-before') : ''}`}
+        draggable={sortable && !editing}
+        onDragStart={(e) => {
+          e.dataTransfer.effectAllowed = 'move';
+          e.dataTransfer.setData('text/plain', String(i));
+          setDrag({ from: i, over: i });
+        }}
+        onDragOver={(e) => {
+          if (!drag) return;
+          e.preventDefault();
+          e.dataTransfer.dropEffect = 'move';
+          if (drag.over !== i) setDrag({ ...drag, over: i });
+        }}
+        onDrop={(e) => {
+          e.preventDefault();
+          if (drag) move(drag.from, i);
+          setDrag(null);
+        }}
+        onDragEnd={() => setDrag(null)}
+      >
+        {sortable && (
+          <button
+            type="button"
+            className="sf-grip"
+            aria-label={`Move ${n.name}. Drag it, or press the up or down arrow key.`}
+            title="Drag to change the order"
+            onKeyDown={(e) => {
+              if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+                e.preventDefault();
+                move(i, i + (e.key === 'ArrowUp' ? -1 : 1));
+              }
+            }}
+          >
+            <Icon name="grip" size={16} />
+          </button>
+        )}
+        <span className={`sf-tag ${cls}`}>{tag}</span>
+        {editing ? (
+          <>
+            <span className="sf-pair-name">
+              <b>Choose a new {PICK_TAGS[i]}</b>
+              <span>Click a place on the map, search at the top right, or pick a borough</span>
+            </span>
+            <span className="sf-pair-tools">
+              <button type="button" className="sf-iconbtn" onClick={ctx.act.cancelReplace} aria-label={`Keep ${n.name} as ${PICK_TAGS[i]}`} title="Cancel">
+                <Icon name="x" size={16} />
+              </button>
+            </span>
+          </>
+        ) : (
+          <>
+            <span className="sf-pair-name">
+              <b>{n.name}</b>
+              <span>{n.id === CITY_ID ? `Citywide · ${plural(n.n, 'restaurant')}` : isBoroId(n.id) ? `Borough · ${plural(n.n, 'restaurant')}` : `${boroLabel(n.boro)} · ${plural(n.n, 'restaurant')}`}</span>
+            </span>
+            <span className="sf-pair-tools">
+              <button type="button" className="sf-iconbtn" onClick={() => ctx.act.startReplace(i)} aria-label={`Change ${PICK_TAGS[i]}, ${n.name}`} title="Change this pick">
+                <Icon name="edit" size={16} />
+              </button>
+              <button type="button" className="sf-iconbtn" onClick={remove} aria-label={`Remove ${n.name}`} title="Remove">
+                <Icon name="x" size={16} />
+              </button>
+            </span>
+          </>
+        )}
+      </li>
+    );
+  };
   const empty = (tag: string, cls: string, word: string) => (
     <li className="is-empty">
       <span className={`sf-tag ${cls}`}>{tag}</span>
       <span className="sf-pair-name">
-        <b>Pick a {word} neighborhood</b>
-        <span>Select one on the map or from the list below</span>
+        <b>Pick a {word} place</b>
+        <span>Select a neighborhood on the map, or a borough below</span>
       </span>
       <button type="button" className="sf-btn" onClick={ctx.act.cancelCompare}>
         Cancel
@@ -1270,23 +1408,20 @@ function PairHead({ ctx, a, b }: { ctx: Ctx; a: Nbhd; b: Nbhd | null }) {
   );
   return (
     <header className="sf-panel-head is-pair">
-      <ul className="sf-pair">
-        {row('A', 't0', a, ctx.act.deselectA)}
-        {b ? row('B', 't1', b, ctx.act.deselectB) : empty('B', 't1', 'second')}
-        {c ? row('C', 't2', c, ctx.act.deselectC) : ctx.pickingThird ? empty('C', 't2', 'third') : null}
+      <ul className={`sf-pair${sortable ? ' is-sortable' : ''}`}>
+        {row(0, 'A', 't0', a, ctx.act.deselectA)}
+        {b ? row(1, 'B', 't1', b, ctx.act.deselectB) : empty('B', 't1', 'second')}
+        {c ? row(2, 'C', 't2', c, ctx.act.deselectC) : ctx.pickingThird ? empty('C', 't2', 'third') : null}
       </ul>
-      {b && !ctx.pickingThird && (
+      <span className="sf-sr" role="status" aria-live="polite">
+        {said}
+      </span>
+      {(!b || ctx.pickingThird || ctx.replacing !== null) && <BoroPicks ctx={ctx} picks={picks} />}
+      {b && !c && !ctx.pickingThird && (
         <div className="sf-pair-actions">
-          {!c && (
-            <button type="button" className="sf-btn" onClick={ctx.act.startThird}>
-              Add a third
-            </button>
-          )}
-          {!c && (
-            <button type="button" className="sf-btn" onClick={ctx.act.swap}>
-              <Icon name="swap" size={14} /> Swap A and B
-            </button>
-          )}
+          <button type="button" className="sf-btn" onClick={ctx.act.startThird}>
+            Add a third
+          </button>
         </div>
       )}
     </header>
@@ -1298,7 +1433,11 @@ function PickView({ ctx, a }: { ctx: Ctx; a: Nbhd }) {
     <>
       <PairHead ctx={ctx} a={a} b={null} />
       <div className="sf-panel-body">
-        <SimilarLists ctx={ctx} a={a} action="Or select any neighborhood on the map." />
+        {isBoroId(a.id) ? (
+          <p className="sf-lede is-small">Select a neighborhood, a borough or the whole city to compare with {a.name}.</p>
+        ) : (
+          <SimilarLists ctx={ctx} a={a} action="Or select any neighborhood on the map." />
+        )}
       </div>
     </>
   );
@@ -1307,6 +1446,81 @@ function PickView({ ctx, a }: { ctx: Ctx; a: Nbhd }) {
 const PICK_TAGS = ['A', 'B', 'C'];
 const PICK_KEYS = ['a', 'b', 'c'];
 const tierToken = (t: Tier) => TIERS.find((x) => x.key === t)?.token ?? 'var(--ink-3)';
+
+// One strip per picked neighborhood, a column per chain (the most common first), darker for more locations. A line joins a chain that two strips share.
+const FP_COLS = 20;
+const FP_COLORS = ['var(--accent)', 'var(--accent-b)', 'var(--accent-c)'];
+function ChainFingerprint({ ctx, picks, rows }: { ctx: Ctx; picks: Nbhd[]; rows: { br: Brand; counts: number[]; inN: number }[] }) {
+  const N = picks.length;
+  const [hov, setHov] = useState<number | null>(null);
+  const cols = useMemo(() => [...rows].sort((x, y) => y.counts.reduce((p, q) => p + q, 0) - x.counts.reduce((p, q) => p + q, 0) || x.br.name.localeCompare(y.br.name)).slice(0, FP_COLS), [rows]);
+  const max = Math.max(1, ...cols.flatMap((c) => c.counts));
+  const W = 336;
+  const L = 22;
+  const cw = (W - L) / FP_COLS;
+  const sh = 34;
+  const gap = 14;
+  const H = N * sh + (N - 1) * gap;
+  const both = N === 3 ? 'all three' : 'both';
+  const inAll = rows.filter((r) => r.inN === N).length;
+  const shade = (v: number) => 0.28 + 0.72 * Math.sqrt(v / max);
+  const h = hov !== null ? cols[hov] : null;
+  const detail = (c: (typeof cols)[number]) => `${c.br.name}: ${c.counts.map((n, i) => `${PICK_TAGS[i]} ${n}`).join(', ')}`;
+  return (
+    <section className="sf-fpc">
+      <h3>Chain fingerprint</h3>
+      <p className="sf-lede is-small">
+        Each column is a chain, from the most common down. Darker means more locations, and a line joins a chain that two neighborhoods share. Click a column to show it on the map.
+      </p>
+      {rows.length === 0 ? (
+        <p className="sf-empty">None of these places has a chain location.</p>
+      ) : (
+        <>
+          <svg viewBox={`0 0 ${W} ${H}`} className="sf-fpc-svg" role="group" aria-label={`The ${cols.length} most common chains across ${picks.map((n, i) => `${PICK_TAGS[i]}, ${n.name}`).join(' and ')}. ${inAll} chains are in ${both}.`}>
+            {picks.map((n, i) => (
+              <text key={n.id} x={0} y={i * (sh + gap) + sh / 2 + 4} className="sf-fpc-tag" fill={FP_COLORS[i]} aria-hidden="true">
+                {PICK_TAGS[i]}
+              </text>
+            ))}
+            {cols.map((c, k) => {
+              const x = L + k * cw;
+              return (
+                <g
+                  key={c.br.name}
+                  className="sf-fpc-col"
+                  opacity={hov !== null && hov !== k ? 0.35 : 1}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`${detail(c)}. Show on the map`}
+                  onMouseEnter={() => setHov(k)}
+                  onMouseLeave={() => setHov(null)}
+                  onFocus={() => setHov(k)}
+                  onBlur={() => setHov(null)}
+                  onClick={() => ctx.act.addBrand(c.br.name)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      ctx.act.addBrand(c.br.name);
+                    }
+                  }}
+                >
+                  {picks.map((_, i) => i < N - 1 && c.counts[i] > 0 && c.counts[i + 1] > 0 && <line key={i} x1={x + cw / 2} x2={x + cw / 2} y1={i * (sh + gap) + sh} y2={(i + 1) * (sh + gap)} className="sf-fpc-tie" />)}
+                  {picks.map((_, i) => (
+                    <rect key={i} x={x + 0.75} y={i * (sh + gap)} width={cw - 1.5} height={sh} rx="2" className={c.counts[i] ? undefined : 'is-none'} fill={c.counts[i] ? FP_COLORS[i] : 'none'} fillOpacity={c.counts[i] ? shade(c.counts[i]) : undefined} />
+                  ))}
+                  <rect x={x} y={-4} width={cw} height={H + 8} fill="transparent" />
+                </g>
+              );
+            })}
+          </svg>
+          <p className="sf-fpc-read" key={h ? h.br.name : 'all'}>
+            {h ? detail(h) : 'Hover a column to see its counts.'}
+          </p>
+        </>
+      )}
+    </section>
+  );
+}
 
 function CompareView({ ctx, a, b }: { ctx: Ctx; a: Nbhd; b: Nbhd }) {
   const { data } = ctx;
@@ -1331,7 +1545,7 @@ function CompareView({ ctx, a, b }: { ctx: Ctx; a: Nbhd; b: Nbhd }) {
     const out: { br: Brand; counts: number[]; inN: number }[] = [];
     for (const br of data.brands) {
       if (br.tier === 'independent') continue;
-      const counts = ids.map((id) => br.nbhds.get(id) ?? 0);
+      const counts = ids.map((id) => brandCountIn(br, id));
       const inN = counts.filter(Boolean).length;
       if (inN) out.push({ br, counts, inN });
     }
@@ -1385,7 +1599,7 @@ function CompareView({ ctx, a, b }: { ctx: Ctx; a: Nbhd; b: Nbhd }) {
         {c ? (
           <p className="sf-lede is-small">
             {pairScores.some((p) => p.s === null)
-              ? `No similarity score for some of these pairs. ${picks.filter((n) => !n.simOk).map((n) => `${n.name}: ${noSimReason(n)!.toLowerCase()}.`).join(' ')}`
+              ? picks.some((n) => isBoroId(n.id)) ? 'Similarity scores are for neighborhoods, so a borough has none.' : `No similarity score for some of these pairs. ${picks.filter((n) => !n.simOk).map((n) => `${n.name}: ${noSimReason(n)!.toLowerCase()}.`).join(' ')}`
               : <>Their {ctx.simKind === 'set' ? 'chain lists overlap' : 'chain mixes score'}{' '}
                   {pairScores.map((p, k) => (
                     <span key={k}>
@@ -1400,8 +1614,8 @@ function CompareView({ ctx, a, b }: { ctx: Ctx; a: Nbhd; b: Nbhd }) {
             Their {ctx.simKind === 'set' ? 'chain lists overlap' : 'chain mixes score'} <b>{score(s)}</b> out of 100. {b.name} is the {ordinal(rankOf.rank)} closest match to {a.name} of {rankOf.total} neighborhoods.
           </p>
         ) : (
-          <p className="sf-notice">
-            No similarity score for this pair. {[a, b].filter((n) => !n.simOk).map((n) => `${n.name}: ${noSimReason(n)!.toLowerCase()}.`).join(' ')}
+          <p className={picks.some((n) => isBoroId(n.id)) ? 'sf-lede is-small' : 'sf-notice'}>
+            {picks.some((n) => isBoroId(n.id)) ? 'Similarity scores are for neighborhoods, so a borough has none.' : `No similarity score for this pair. ${[a, b].filter((n) => !n.simOk).map((n) => `${n.name}: ${noSimReason(n)!.toLowerCase()}.`).join(' ')}`}
           </p>
         )}
         {tab === 'tiers' && (
@@ -1451,14 +1665,15 @@ function CompareView({ ctx, a, b }: { ctx: Ctx; a: Nbhd; b: Nbhd }) {
         )}
         {tab === 'shared' && (
           <>
+            <ChainFingerprint ctx={ctx} picks={picks} rows={rows} />
             <section className="sf-shared">
               <h3>Chains in common</h3>
               {union === 0 ? (
-                <p className="sf-empty">None of these neighborhoods has a chain location.</p>
+                <p className="sf-empty">None of these places has a chain location.</p>
               ) : (
                 <>
                   <p className="sf-lede is-small">
-                    <b>{inAll.length}</b> of the {union} chains in these {N === 3 ? 'three' : 'two'} neighborhoods appear in {both} ({pct(inAll.length / union)}).
+                    <b>{inAll.length}</b> of the {union} chains in these {N === 3 ? 'three' : 'two'} places appear in {both} ({pct(inAll.length / union)}).
                   </p>
                   <div className="sf-venn" role="img" aria-label={segs.map((x) => `${x.label}: ${x.n}`).join(', ')}>
                     {segs.filter((x) => x.n > 0).map((x) => (
