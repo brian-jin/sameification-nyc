@@ -5,7 +5,6 @@ import { easeCubicOut, select, zoom as d3zoom, zoomIdentity } from 'd3';
 import type { D3ZoomEvent, ZoomBehavior, ZoomTransform } from 'd3';
 import {
   BOROS,
-  LATEST_YEAR,
   SNAPSHOT_YEARS,
   TIERS,
   YEARS,
@@ -804,9 +803,6 @@ function YearTotals({ ctx }: { ctx: Ctx }) {
   const X = (i: number) => M.l + (i + 0.5) * slot;
   const H = Math.max(10, box.h - M.t - M.b);
   const Y = (v: number) => box.h - M.b - (v / max) * H;
-  const i22 = YEARS.indexOf(2022);
-  const iNow = YEARS.indexOf(LATEST_YEAR);
-  const diff = open.length ? open[iNow] - open[i22] : 0;
   const k = (v: number) => `${Math.round(v / 1000)}k`;
   const slotAt = (e: React.MouseEvent<SVGSVGElement>) =>
     Math.floor((localPoint(e, e.currentTarget, box.w, box.h).x - M.l) / slot);
@@ -1037,7 +1033,6 @@ function YearLines({ ctx }: { ctx: Ctx }) {
   for (let i = 1; i < ends.length; i++)
     if (ends[i].y - ends[i - 1].y < 13) ends[i].y = ends[i - 1].y + 13;
   const ticks = [0, 0.5, 1].map((t) => min + t * (max - min));
-  const year = at === null ? null : YEARS[at];
   const shown = at ?? YEARS.length - 1; // with no pointer on the chart, the readout shows the latest year
   // Nearest year to the pointer
   const yearAt = (e: React.MouseEvent<SVGSVGElement>) => {
