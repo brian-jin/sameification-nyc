@@ -1,0 +1,210 @@
+/* The Tutorial tab: drawn like the section tabs in the top bar. Only the icon at rest, and the name unrolls beside it on hover
+   or focus, and stays out while the tutorial is open. */
+.sf-top .sf-tutab {
+  position: relative;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  padding: 0 11px;
+  color: var(--on-dark-2);
+  font-size: var(--t-base);
+  font-weight: 600;
+  white-space: nowrap;
+  transition: color 240ms ease, background-color 240ms ease;
+}
+.sf-tutab-label {
+  display: grid;
+  grid-template-columns: 0fr;
+  transition: grid-template-columns 420ms var(--ease);
+}
+.sf-tutab-label > span {
+  min-width: 0;
+  overflow: hidden;
+  padding-left: 8px;
+  opacity: 0;
+  transform: translateX(-8px);
+  transition: opacity 320ms ease, transform 420ms var(--ease);
+}
+.sf-top .sf-tutab:hover,
+.sf-top .sf-tutab:focus-visible,
+.sf-top .sf-tutab[aria-expanded='true'] {
+  color: var(--on-dark);
+}
+.sf-top .sf-tutab:hover,
+.sf-top .sf-tutab:focus-visible {
+  background: rgb(255 255 255 / 0.12);
+}
+.sf-top .sf-tutab:hover .sf-tutab-label,
+.sf-top .sf-tutab:focus-visible .sf-tutab-label,
+.sf-top .sf-tutab[aria-expanded='true'] .sf-tutab-label {
+  grid-template-columns: 1fr;
+}
+.sf-top .sf-tutab:hover .sf-tutab-label > span,
+.sf-top .sf-tutab:focus-visible .sf-tutab-label > span,
+.sf-top .sf-tutab[aria-expanded='true'] .sf-tutab-label > span {
+  opacity: 1;
+  transform: none;
+  transition-delay: 100ms;
+}
+.sf-top .sf-tutab::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 500ms var(--ease);
+}
+.sf-top .sf-tutab[aria-expanded='true']::after {
+  transform: none;
+}
+
+/* The tools column fills the bar's height, so the tab's highlight reaches the top and bottom edges. Its other items stay centered. */
+.sf-top .sf-top-tools {
+  align-self: stretch;
+}
+
+/* The walk-through: a spotlight on the real control and a card beside it */
+.sf-tour {
+  position: absolute;
+  inset: 0;
+  z-index: 200;
+  overflow: hidden;
+}
+.sf-tour-spot {
+  position: absolute;
+  border-radius: 10px;
+  box-shadow: 0 0 0 4000px rgb(21 36 43 / 0.56);
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  transition: left 500ms var(--ease), top 500ms var(--ease), width 500ms var(--ease), height 500ms var(--ease), opacity 300ms ease;
+}
+.sf-tour-card {
+  position: absolute;
+  width: 352px;
+  padding: var(--s-4) var(--s-4) var(--s-3);
+  border-radius: 12px;
+  background: var(--paper);
+  box-shadow: 0 2px 6px rgb(21 36 43 / 0.12), 0 14px 36px rgb(21 36 43 / 0.22);
+  transition: left 500ms var(--ease), top 500ms var(--ease);
+  animation: sf-tour-in 360ms var(--ease) both;
+}
+@keyframes sf-tour-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.sf-tour-card h3 {
+  margin: 0 0 6px;
+  padding-right: 26px;
+  color: var(--ink);
+  font-size: var(--t-md, 1.1rem);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.sf-tour-card p {
+  margin: 0;
+  font-size: var(--t-base);
+  line-height: 1.5;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+.sf-tour-card p + p {
+  margin-top: 8px;
+}
+.sf-tour-card b {
+  font-weight: 650;
+  color: var(--ink);
+}
+.sf-tour .sf-tour-x {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  color: var(--ink-2);
+}
+.sf-tour .sf-tour-x:hover {
+  background: var(--paper-3);
+  color: var(--ink);
+}
+.sf-tour-x svg {
+  width: 16px;
+  height: 16px;
+}
+.sf-tour-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  margin-top: var(--s-3);
+}
+/* The Findings plates, still, and without the fork and knife */
+.sf-tour-dots button[aria-current='step'] svg {
+  animation: none;
+}
+.sf-tour-dots button {
+  width: 26px;
+  height: 32px;
+}
+.sf-tour-dots button svg {
+  width: 18px;
+  height: 18px;
+}
+.sf-tour-dots {
+  gap: 0;
+}
+/* The Findings margins on the first and last items make room for the fork and knife, which are not here */
+.sf-tour-dots li:first-child,
+.sf-tour-dots li:last-child {
+  margin: 0;
+}
+.sf-tour-nav {
+  display: flex;
+  gap: 6px;
+}
+.sf-tour-nav button {
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: var(--t-sm);
+  font-weight: 600;
+}
+.sf-tour-nav button:hover:not(:disabled) {
+  background: var(--paper-3);
+}
+.sf-tour-nav button.is-go {
+  border-color: var(--ramp-5);
+  background: var(--ramp-5);
+  color: var(--on-dark);
+}
+.sf-tour-nav button.is-go:hover {
+  background: var(--ink);
+}
+.sf-tour-nav button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sf-top .sf-tutab,
+  .sf-tutab-label,
+  .sf-tutab-label > span,
+  .sf-top .sf-tutab::after,
+  .sf-tour-spot,
+  .sf-tour-card {
+    transition: none;
+    animation: none;
+  }
+}
