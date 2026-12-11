@@ -1143,7 +1143,6 @@ function CityView({ ctx }: { ctx: Ctx }) {
               <TierTable cols={boro ? [{ head: boro.label, shares: boro.shares }, { head: 'City', shares: c.shares }] : [{ head: 'City', shares: c.shares }]} />
             </section>
             <TopChains ctx={ctx} list={chains} title={boro ? `Largest chains in ${boro.label}` : 'Largest chains'} empty="No chains on record." />
-            <MethodLink />
           </>
         )}
         {tab === 'restaurants' && <RestaurantList key={boro?.key ?? 'city'} data={data} scope={{ name: boro ? boro.label : 'New York City', boro: boro?.key }} pin={ctx.pin} onPin={ctx.act.pinPlace} onList={ctx.act.listPlaces} />}
@@ -1290,7 +1289,6 @@ function NbhdView({ ctx, n }: { ctx: Ctx; n: Nbhd }) {
             )}
             <TopChains ctx={ctx} list={chains} title="Chains with the most locations here" empty="No chain has a location here." />
             {n.eligible && <StripPlot ctx={ctx} />}
-            <MethodLink />
           </>
         )}
         {tab === 'restaurants' && <RestaurantList key={n.id} data={data} scope={{ name: n.name, nbhdId: n.id }} pin={ctx.pin} onPin={ctx.act.pinPlace} onList={ctx.act.listPlaces} />}

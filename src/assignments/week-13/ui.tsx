@@ -33,7 +33,7 @@ const ICONS: Record<string, ReactNode> = {
   compare: <path d="M9 4v16M15 4v16M4 8h5M4 16h5M15 8h5M15 16h5" />,
   check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
   arrow: <path d="M5 12h14M13 6l6 6-6 6" />,
-  play: <path d="M8 5.5v13l11-6.5z" />,
+  play: <path d="M8 5.5v13l11-6.5z" fill="currentColor" />,
   pause: <path d="M8 5v14M16 5v14" />,
   sort: <path d="M8 5v14M8 19l-3-3M8 5l3 3M16 19V5M16 5l-3 3M16 19l3-3" />,
   pin: (

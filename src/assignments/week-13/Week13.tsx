@@ -37,6 +37,7 @@ import type { Lens } from './lenses';
 import { MapView } from './MapView';
 import type { Pad } from './MapView';
 import { Landing, Methodology } from './pages';
+import { Tutorial } from './tutorial';
 import { installBounce } from './bounce';
 import { Story } from './story';
 import { CtlLabel, Icon, LoadingMark, LogoMark, StateLink, useMedia, useUrl } from './ui';
@@ -1126,6 +1127,7 @@ function SameificationApp() {
         </StateLink>
         <SectionNav view={view} href={href} />
         <div className={`sf-top-tools${view === 'map' && toMap ? ' is-entering' : ''}`}>
+          {view === 'map' && <Tutorial />}
           {view === 'map' && (
             <Search
               data={data}
