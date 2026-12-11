@@ -1,0 +1,1325 @@
+/* Same-ification NYC, compact format (900px and under: phones and half-width windows).
+   Everything here is scoped under .sfm, which the app puts on its root while the compact shell is showing, so none of it can
+   reach the desktop layout. Markup is in mobile.tsx. The desktop's own styles stay in app.css. */
+
+/* ---------- Top bar: one row. Logo, then the tutorial and the search. The page links are in the tab bar below. ---------- */
+.sfm .sf-top {
+  gap: var(--s-2);
+  min-height: 44px;
+  padding: 0 var(--s-3);
+}
+.sfm .sf-top-tools {
+  flex: 1;
+  margin: 0;
+  justify-content: flex-end;
+}
+.sfm .sf-top-tools:empty {
+  display: none;
+}
+.sfm .sf-search {
+  flex: 1;
+  width: auto;
+}
+.sfm .sf-search input {
+  height: 32px;
+  font-size: var(--t-sm);
+}
+.sfm .sf-search > .sf-icon {
+  top: 8px;
+}
+/* The results open across the whole width, under the bar, whatever the search box's own width is */
+.sfm .sf-results {
+  position: fixed;
+  top: 48px;
+  left: var(--s-2);
+  right: var(--s-2);
+  width: auto;
+  max-height: min(60vh, 420px);
+}
+.sfm .sf-result {
+  padding: 11px var(--s-2);
+}
+@media (max-width: 560px) {
+  .sfm .sf-brand b {
+    display: none;
+  }
+}
+
+/* ---------- Tab bar ---------- */
+.sfm-tabs {
+  flex: none;
+  display: flex;
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.sfm-tabs a {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 56px;
+  color: var(--ink-3);
+  font-size: var(--t-xs);
+  font-weight: 600;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.sfm-tabs a[aria-current='page'] {
+  color: var(--ink);
+}
+.sfm-tabs a[aria-current='page']::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 28%;
+  right: 28%;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: var(--accent);
+}
+
+/* ---------- Shared pieces of both map layouts ---------- */
+.sfm .sf-ctl-label {
+  display: none;
+}
+.sfm .sf-seg button {
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 16px;
+  background: var(--paper);
+  box-shadow: 0 1px 2px var(--shadow), 0 2px 6px var(--shadow-soft);
+  font-size: var(--t-sm);
+  flex: none;
+}
+.sfm .sf-seg button[aria-pressed='true'] {
+  background: var(--ramp-5);
+}
+.sfm .sf-seg,
+.sfm .sf-seg.is-sub {
+  display: flex;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  width: max-content;
+  max-width: 100%;
+  background: none;
+}
+.sfm .sf-seg.is-sub button {
+  flex-direction: row;
+  gap: 5px;
+  height: 32px;
+  min-height: 0;
+  padding: 0 12px;
+}
+.sfm .sf-views,
+.sfm .sf-modes {
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+}
+.sfm .sf-modes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.sfm .sf-chipbtn {
+  height: 32px;
+  gap: 4px;
+  padding: 0 10px;
+  border-radius: 16px;
+  font-size: var(--t-xs);
+}
+.sfm .sf-chips {
+  position: static;
+}
+.sfm .sf-chips ul {
+  flex-wrap: wrap;
+  overflow: visible;
+  gap: 6px;
+}
+.sfm .sf-chips li {
+  max-width: 100%;
+}
+.sfm .sf-legend {
+  padding: 6px var(--s-2) 4px;
+}
+.sfm .sf-legend-title {
+  margin-bottom: 4px;
+  font-size: max(0.6875rem, var(--t-floor));
+}
+.sfm .sf-swatches {
+  flex-direction: row;
+  gap: 2px;
+  margin: 0;
+}
+.sfm .sf-swatches li {
+  flex: 1;
+  min-width: 0;
+}
+.sfm .sf-swatch {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3px;
+  height: auto;
+  min-height: 28px;
+  padding: 2px;
+  font-size: max(0.6875rem, var(--t-floor));
+  text-align: center;
+  align-content: center;
+}
+.sfm .sf-swatch .sf-chip {
+  width: 100%;
+  height: 8px;
+}
+.sfm .sf-swatch-short {
+  display: block;
+  white-space: nowrap;
+}
+.sfm .sf-swatch-range,
+.sfm .sf-swatch-bar,
+.sfm .sf-swatch-count,
+.sfm .sf-legend-note,
+.sfm .sf-legend-hint {
+  display: none;
+}
+.sfm .sf-tiergrid {
+  flex: none;
+  min-height: 0;
+  grid-template-rows: none;
+  grid-auto-rows: 230px;
+  gap: var(--s-2);
+}
+.sfm .sf-tiergrid figure {
+  padding: 6px;
+}
+.sfm .sf-tiergrid figcaption {
+  flex-direction: column;
+  gap: 0;
+  font-size: var(--t-xs);
+}
+.sfm .sf-minikey {
+  font-size: max(0.625rem, var(--t-floor));
+}
+.sfm .sf-plot {
+  flex: none;
+  height: 320px;
+}
+.sfm .sf-dot {
+  stroke-width: 3px;
+}
+.sfm .sf-dot-case {
+  stroke-width: 5px;
+}
+.sfm .sf-lens {
+  padding: var(--s-3);
+}
+/* The key figures are cards, in the rail. Only the short line under each is shown. */
+.sfm .sf-kpis {
+  display: block;
+  background: none;
+  border: 0;
+  min-height: 0;
+}
+.sfm .sf-kpi-row {
+  border: 0;
+}
+.sfm .sf-kpi,
+.sfm .sf-kpi:nth-child(odd),
+.sfm .sf-kpi:nth-child(n + 3) {
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+}
+.sfm .sf-kpi dt {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--t-xs);
+}
+.sfm .sf-kpi-values {
+  flex-wrap: wrap;
+  gap: 0 8px;
+}
+.sfm .sf-kpi-value {
+  font-size: 1.375rem;
+  gap: 3px;
+  white-space: nowrap;
+}
+.sfm .sf-kpi-value .sf-tag {
+  width: 14px;
+  height: 14px;
+  font-size: max(0.5625rem, var(--t-floor));
+}
+.sfm .sf-kpi-note,
+.sfm .sf-kpi-delta,
+.sfm .sf-dist {
+  display: none;
+}
+.sfm .sf-kpi-short {
+  display: block;
+  font-size: max(0.6875rem, var(--t-floor));
+  line-height: 1.25;
+  color: var(--ink-3);
+}
+/* The year: its number, then the slider on the same line */
+.sfm .sf-kpi-scope {
+  display: block;
+  padding: 0;
+}
+.sfm .sf-kpi-scope:empty {
+  display: none;
+}
+.sfm .sf-year {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--s-3);
+}
+.sfm .sf-year-label {
+  display: none;
+}
+.sfm .sf-kpi-scope .sf-yearhead {
+  margin: 0;
+  font-size: var(--t-xl);
+}
+.sfm .sf-year-row {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+.sfm .sf-year-track {
+  height: 46px;
+}
+.sfm .sf-year-track input {
+  height: 40px;
+}
+.sfm .sf-year-tick {
+  top: 32px;
+  width: 30px;
+  height: 18px;
+  margin-left: -15px;
+}
+.sfm .sf-year-tick::after {
+  left: 14px;
+}
+/* The map's zoom control: a rounded square of three buttons, as on the laptop. The ones inside the Tier and Makeup plots keep their own layout. */
+.sfm .sf-zoom:not(.is-corner):not(.is-inline) button {
+  width: 30px;
+  height: 30px;
+}
+.sfm .sf-zoom:not(.is-corner):not(.is-inline) .sf-icon {
+  width: 15px;
+  height: 15px;
+}
+
+/* ---------- Map page: a full-bleed map, a card rail of figures, and the dock at the thumb's reach ---------- */
+.sfm-dock .sfm-top-chips {
+  position: absolute;
+  top: var(--s-2);
+  left: var(--s-2);
+  right: 52px; /* leaves the corner for the zoom buttons */
+  z-index: 5;
+  pointer-events: none;
+}
+.sfm-dock .sf-chips {
+  pointer-events: none;
+}
+.sfm-dock .sf-zoom:not(.is-corner):not(.is-inline) {
+  top: var(--s-2) !important;
+  right: var(--s-2) !important;
+  bottom: auto !important;
+  flex-direction: column;
+}
+.sfm-stack {
+  position: absolute;
+  left: var(--s-2);
+  right: var(--s-2);
+  bottom: var(--s-2);
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+/* The up arrow slides the details up over the card, and the down arrow slides them back; the card eases out of the way and back */
+.sfm-stack {
+  transition: opacity var(--med) var(--ease), transform var(--med) var(--ease);
+}
+.sfm-stack[inert] {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity var(--med) var(--ease), transform var(--med) var(--ease), visibility 0s linear var(--med);
+}
+/* The control card: a headline, three tabs, and one panel at a time in a box of fixed height */
+.sfm-card {
+  background: var(--paper);
+  border-radius: 16px;
+  box-shadow: 0 1px 3px var(--shadow-soft), 0 8px 24px var(--shadow);
+  overflow: hidden;
+}
+.sfm-headline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  width: 100%;
+  min-height: 38px;
+  padding: 4px var(--s-4);
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  text-align: left;
+  font-size: var(--t-base);
+}
+.sfm-headline > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sfm-headline > span > span {
+  color: var(--ink-3);
+  font-size: var(--t-sm);
+}
+.sfm-headline > .sfm-up {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  background: none;
+  color: var(--ink-2);
+}
+.sfm-up .sf-icon {
+  transform: rotate(-90deg);
+}
+/* A small grip at the top edge of the card, like the sheet's. It adds no height of its own beyond the card's top padding. */
+.sfm-card {
+  position: relative;
+  padding-top: 10px;
+}
+.sfm-fold {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 1;
+  width: 72px;
+  height: 20px;
+  margin-left: -36px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.sfm-fold i {
+  position: absolute;
+  top: 7px;
+  left: 50%;
+  width: 32px;
+  height: 4px;
+  margin-left: -16px;
+  border-radius: 2px;
+  background: var(--line-strong);
+  transition: background var(--fast);
+}
+.sfm-fold:hover i,
+.sfm-fold:focus-visible i {
+  background: var(--ink-3);
+}
+.sfm-controls-body[hidden] {
+  display: none;
+}
+/* Folded, the card keeps only its grip, so the details row goes with the controls */
+.sfm-card.is-folded {
+  min-height: 22px;
+  padding-top: 0;
+}
+.sfm-card.is-folded .sfm-headline {
+  display: none;
+}
+.sfm-yearbar {
+  padding: 0 var(--s-4);
+}
+.sfm-yearbar .sf-kpi-scope {
+  padding: 0;
+}
+.sfm-yearbar .sf-year {
+  gap: var(--s-2);
+}
+.sfm-yearbar .sf-kpi-scope .sf-yearhead {
+  min-width: 3.1ch;
+  font-size: var(--t-lg);
+  font-weight: 700;
+}
+.sfm-yearbar .sf-year-track {
+  --thumb: 14px;
+  height: 32px; /* the same as the play button, so the slider's line sits level with its middle */
+}
+.sfm-yearbar .sf-year-track input {
+  height: 32px;
+}
+.sfm-yearbar .sf-year-track input::-webkit-slider-runnable-track {
+  height: 3px;
+}
+.sfm-yearbar .sf-year-track input::-moz-range-track {
+  height: 3px;
+}
+.sfm-yearbar .sf-year-track input::-webkit-slider-thumb {
+  margin-top: -5.5px;
+}
+.sfm-yearbar .sf-year-tick {
+  top: 22px;
+  height: 8px;
+}
+.sfm-yearbar .sf-year-tick::after {
+  top: 1px;
+  height: 4px;
+}
+.sfm-yearbar .sf-year-tick[data-on='1']::after {
+  height: 6px;
+}
+.sfm-yearbar .sf-iconbtn {
+  width: 32px;
+  min-height: 32px;
+  height: 32px;
+}
+.sfm-yearbar.is-sheet {
+  padding-bottom: var(--s-2);
+  border-bottom: 1px solid var(--line);
+  margin-bottom: var(--s-3);
+}
+.sfm-ut {
+  display: flex;
+  gap: var(--s-5);
+  padding: 0 var(--s-4);
+  border-bottom: 1px solid var(--line);
+}
+.sfm-ut button {
+  padding: 7px 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  background: none;
+  font-size: var(--t-sm);
+  font-weight: 600;
+  color: var(--ink-3);
+}
+.sfm-ut button[aria-selected='true'] {
+  color: var(--ink);
+  border-bottom-color: var(--accent);
+}
+.sfm-panels {
+  height: 96px; /* room for the tallest panel: the choice, its sub-choice, and the legend */
+  overflow: hidden;
+}
+.sfm-panel {
+  height: 100%;
+  padding: 6px var(--s-4) 4px; /* the legend's labels hang below its swatches, so a little less below keeps it optically centered */
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow: visible;
+}
+.sfm-panel[hidden] {
+  display: none;
+}
+.sfm-panel.is-year,
+.sfm-panel.is-view {
+  justify-content: center;
+}
+.sfm-panel .sf-views,
+.sfm-panel .sf-modes {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.sfm-panel .sf-seg {
+  width: 100%;
+  background: var(--paper-2);
+  border-radius: 20px;
+  padding: 3px;
+  gap: 2px;
+}
+.sfm-panel .sf-seg button {
+  flex: 1;
+  box-shadow: none;
+  background: none;
+  padding: 0 6px;
+}
+.sfm-panel .sf-seg button[aria-pressed='true'] {
+  background: var(--ramp-5);
+}
+.sfm-panel .sf-seg button {
+  height: 24px;
+  font-size: var(--t-xs);
+}
+.sfm-panel .sf-seg.is-sub {
+  width: 100%;
+  background: var(--paper-2);
+  margin-top: 0;
+  padding: 2px;
+  gap: 2px;
+  border-radius: 16px;
+}
+/* The choices share the width evenly and are centered, like the row above them */
+.sfm-panel .sf-seg.is-sub button {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 20px;
+  padding: 0 4px;
+  justify-content: center;
+  gap: 4px;
+  font-size: var(--t-xs);
+  white-space: nowrap;
+  background: none;
+}
+.sfm-panel .sf-seg.is-sub button[aria-pressed='true'] {
+  background: var(--ramp-5);
+}
+.sfm-panel .sf-seg.is-sub button span {
+  font-size: max(0.6875rem, var(--t-floor));
+}
+/* In the Tiers view the sub-row is a plain key (spans, not buttons): same cells as the other sub-rows, one line each */
+.sfm-panel .sf-seg.is-sub.is-static {
+  align-items: center;
+}
+.sfm-panel .sf-seg.is-sub.is-static > span {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 20px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 4px;
+  white-space: nowrap;
+  font-size: var(--t-xs);
+  line-height: 1;
+}
+.sfm-panel .sf-seg.is-sub.is-static > span > span {
+  font-size: max(0.6875rem, var(--t-floor));
+  color: var(--ink-2);
+}
+.sfm-panel.is-color .sf-swatch {
+  min-height: 22px;
+  gap: 2px;
+  padding: 0 2px;
+}
+/* The legend's numbers are set smaller than the app's usual 12px floor, at the owner's request */
+.sfm-panel.is-color .sf-swatch,
+.sfm-panel.is-color .sf-swatch-short {
+  font-size: 0.625rem;
+}
+.sfm-panel .sf-modes {
+  gap: 6px;
+}
+/* The Color by panel is a grid with three fixed rows: the choice, a second line, and the legend's swatches. Chain share has no
+   sub-choice, so the legend's title takes the second line. Every row sits at the same height in every mode, so nothing moves. */
+.sfm-panel.is-color {
+  display: grid;
+  grid-template-rows: 28px 24px 28px;
+  row-gap: 3px;
+  align-content: center;
+}
+.sfm-panel.is-color .sf-modes,
+.sfm-panel.is-color .sf-legend {
+  display: contents;
+}
+.sfm-panel.is-color .sf-legend-title {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0 var(--s-2);
+  color: var(--ink-2);
+}
+.sfm-panel.is-color:has(.sf-seg.is-sub) .sf-legend-title {
+  display: none;
+}
+.sfm-panel.is-color .sf-swatches {
+  align-self: center;
+}
+.sfm-panel.is-color .sf-legend {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+.sfm-panel .sf-kpi-scope {
+  padding: 0;
+}
+
+/* The sheet for details. Closed it is gone, so the dock has the bottom to itself. */
+.sfm-stage .sfm-sheet {
+  top: auto;
+  left: 0;
+  right: 0;
+  width: auto;
+  height: calc(100% - 8px);
+  border-left: 0;
+  border-radius: 14px 14px 0 0;
+  box-shadow: 0 -2px 8px var(--shadow-soft), 0 -10px 30px var(--shadow);
+  transform: translateY(100%);
+  z-index: 8;
+  transition: transform 340ms var(--ease);
+}
+.sfm-stage.sheet-half .sfm-sheet {
+  transform: translateY(48%);
+}
+.sfm-stage.sheet-full .sfm-sheet {
+  transform: translateY(0);
+}
+@keyframes sfm-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+.sfm .is-entering .sfm-sheet {
+  animation-name: sfm-sheet-in;
+}
+.sfm-sheet-handle {
+  position: relative;
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s-3);
+  width: 100%;
+  height: 56px;
+  padding: 12px 56px 0 var(--s-4);
+  text-align: left;
+  touch-action: none;
+}
+.sfm-sheet-handle i {
+  position: absolute;
+  top: 7px;
+  left: 50%;
+  width: 36px;
+  height: 4px;
+  margin-left: -18px;
+  border-radius: 2px;
+  background: var(--line-strong);
+}
+.sfm-sheet-handle span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--t-md);
+  font-weight: 700;
+}
+.sfm-sheet-handle .sfm-sheet-hint {
+  font-size: var(--t-sm);
+  font-weight: 600;
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.sfm-sheet-close {
+  position: absolute;
+  top: 10px;
+  right: var(--s-2);
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+}
+.sfm-sheet-close .sf-icon {
+  transform: rotate(90deg);
+}
+.sfm-sheet-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.sfm-stage.sheet-half .sfm-sheet-body {
+  flex: none;
+  height: calc(52% - 56px);
+}
+.sfm-sheet-body .sf-panel-body {
+  flex: none;
+  overflow: visible;
+}
+.sfm-sheet-body .sf-kpi-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-2);
+  padding: 0 var(--s-3);
+}
+/* The sheet's handle already names the place, so the panel's own heading is left out */
+.sfm-sheet-body .sf-panel-head > div:first-child h2,
+.sfm-sheet-body .sf-panel-head > div:first-child p {
+  display: none;
+}
+.sfm-sheet-body .sf-panel-head:not(.is-pair) {
+  justify-content: flex-end;
+  padding-bottom: 0;
+}
+.sfm-sheet-body .sf-panel-head:not(.is-pair):not(:has(button)) {
+  display: none;
+}
+
+
+/* ---------- Touch sizes ---------- */
+.sfm .sf-btn,
+.sfm .sf-iconbtn {
+  min-height: 40px;
+}
+.sfm .sf-iconbtn {
+  width: 40px;
+}
+.sfm .sf-tabs button {
+  padding: 13px 0;
+}
+.sfm .sf-bar.is-button,
+.sfm .sf-table tbody th button {
+  min-height: 40px;
+}
+.sfm .sf-disclosure summary {
+  padding: 14px 0;
+}
+.sfm .sf-ranking-tools {
+  flex-wrap: wrap;
+}
+.sfm .sf-ranking-tools select {
+  height: 40px;
+}
+.sfm .sf-ranking .sf-table th:nth-child(5),
+.sfm .sf-ranking .sf-table td:nth-child(5) {
+  display: none;
+}
+
+/* ---------- Landing page: the map comes first, filling the screen, with a cue that there is more below ---------- */
+.sf-landing-down {
+  display: none;
+}
+.sfm .sf-landing {
+  display: flex;
+  flex-direction: column;
+  container-type: size;
+}
+.sfm .sf-landing > * {
+  flex: none;
+}
+.sfm .sf-landing-map {
+  order: -1;
+  align-self: stretch;
+  position: relative;
+  top: auto;
+  height: calc(100cqh - 56px); /* leaves the start of the title below the map in view */
+  min-height: 0;
+  border: 0;
+}
+.sfm .sf-landing-text {
+  padding: var(--s-6) var(--s-4) var(--s-7);
+}
+/* Rests at the bottom of the screen, last in the page's flow, so it stays in view until the page is scrolled. It has no box of its own. */
+.sfm .sf-landing-down {
+  order: 99;
+  position: sticky;
+  bottom: var(--s-1);
+  z-index: 3;
+  align-self: flex-end;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin: -40px var(--s-2) 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-3);
+  opacity: 0.8;
+  transition: opacity 240ms var(--ease);
+}
+.sfm .sf-landing-down[data-gone] {
+  opacity: 0;
+  pointer-events: none;
+}
+.sfm .sf-landing-down .sf-icon {
+  width: 26px;
+  height: 26px;
+  animation: sfm-nudge 1.8s ease-in-out infinite;
+}
+@keyframes sfm-nudge {
+  0%, 60%, 100% { transform: translateY(0); }
+  30% { transform: translateY(4px); }
+}
+
+/* ---------- Findings: one column. The progress bar is pinned on top, and each picture follows its text. ---------- */
+.sfm .sf-story .sf-story-prog {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  justify-content: center;
+  padding: 0;
+  background: var(--paper);
+}
+/* No rule under the bar: the page fades out as it slides under it, and in again at the bottom edge */
+.sfm .sf-story .sf-story-prog::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 28px;
+  background: linear-gradient(var(--paper), transparent);
+  pointer-events: none;
+}
+.sfm .sf-story::after {
+  content: '';
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  display: block;
+  height: 40px;
+  margin-top: -40px;
+  background: linear-gradient(transparent, var(--paper) 90%);
+  pointer-events: none;
+}
+.sfm .sf-story .sf-story-dots {
+  gap: 0;
+}
+.sfm .sf-story .sf-cutlery {
+  height: 28px;
+}
+.sfm .sf-story .sf-story-dots button {
+  width: 26px;
+  height: 36px;
+}
+.sfm .sf-story .sf-story-dots button svg {
+  width: 20px;
+  height: 20px;
+}
+.sfm .sf-story .sf-story-grid {
+  display: block;
+}
+.sfm .sf-story .sf-story-text {
+  padding: 0 var(--s-4);
+}
+.sfm .sf-story .sf-story-intro {
+  padding: var(--s-5) 0 var(--s-3);
+}
+.sfm .sf-story .sf-story-intro h1 {
+  font-size: var(--t-2xl);
+}
+.sfm .sf-story .sf-step,
+.sfm .sf-story .sf-step:last-child {
+  min-height: 0;
+  justify-content: flex-start;
+  padding: var(--s-5) 0 var(--s-4);
+  opacity: 1;
+  background: none;
+  border-top: 1px solid var(--line);
+}
+.sfm .sf-story .sf-step:last-child {
+  padding-bottom: var(--s-7);
+}
+.sfm .sf-story .sf-step h2 {
+  max-width: none;
+  margin-bottom: var(--s-3);
+  font-size: 1.25rem;
+}
+.sfm .sf-story .sf-step p {
+  max-width: none;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+/* The picture sits under its text as a card, tall enough for its chart */
+.sfm .sf-story .sf-step > .sf-vis {
+  position: relative;
+  inset: auto;
+  box-sizing: border-box;
+  width: auto;
+  max-width: 100%;
+  height: min(112vw, 460px);
+  margin-top: var(--s-4);
+  padding: var(--s-3);
+  border-radius: 12px;
+  background: var(--paper-2);
+  opacity: 1;
+  visibility: visible;
+  transition: none;
+}
+
+/* ---------- Tutorial: a smaller card for the compact layout ---------- */
+.sfm .sf-tour-card {
+  width: 300px;
+  padding: var(--s-3) var(--s-3) var(--s-2);
+}
+.sfm .sf-tour-card h3 {
+  margin-bottom: 4px;
+  padding-right: 24px;
+  font-size: 0.9375rem;
+}
+.sfm .sf-tour-card p {
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+.sfm .sf-tour-card p + p {
+  margin-top: 6px;
+}
+.sfm .sf-tour .sf-tour-x {
+  top: 4px;
+  right: 4px;
+}
+.sfm .sf-tour-foot {
+  margin-top: var(--s-2);
+}
+.sfm .sf-tour-nav button {
+  height: 30px;
+  padding: 0 12px;
+}
+/* The picture's column is as wide as the card, never as wide as its widest label */
+.sfm .sf-story .sf-step > .sf-vis {
+  grid-template-columns: minmax(0, 1fr);
+  overflow: hidden;
+}
+.sfm .sf-story .sf-vis-head h3 {
+  font-size: 1rem;
+}
+.sfm .sf-story .sf-vis-head p {
+  font-size: var(--t-sm);
+}
+.sfm .sf-story .sf-vis > .sf-chart,
+.sfm .sf-story .sf-vis > .sf-close {
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+.sfm .sf-story .sf-keyseg {
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 100%;
+}
+/* Titles run to the edge of the page padding before they wrap, instead of being balanced into shorter lines */
+.sfm .sf-story .sf-step h2,
+.sfm .sf-story .sf-story-intro h1 {
+  text-wrap: wrap;
+}
+/* The Findings subtitle stays on one line: its size follows the width, up to a normal caption size */
+.sfm .sf-story .sf-story-intro .sf-landing-sub {
+  white-space: nowrap;
+  font-size: min(0.875rem, calc((100vw - 2rem) / 31));
+}
+
+/* ---------- Methodology: the same smaller text as Findings, with titles running to the edge of the page padding ---------- */
+.sfm .sf-method h1 {
+  font-size: var(--t-2xl);
+  text-wrap: wrap;
+}
+.sfm .sf-method h2 {
+  margin: var(--s-6) 0 var(--s-3);
+  font-size: 1.25rem;
+  text-wrap: wrap;
+}
+.sfm .sf-method h3 {
+  font-size: 1rem;
+  text-wrap: wrap;
+}
+.sfm .sf-method-lede,
+.sfm .sf-method p,
+.sfm .sf-method li {
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+.sfm .sf-method .sf-landing-sub {
+  white-space: nowrap;
+  font-size: min(0.875rem, calc((100vw - 2rem) / 31));
+}
+
+/* The tab bar already links to the Map and Methodology, so the buttons at the end of Findings are not needed here */
+.sfm .sf-story-actions {
+  display: none;
+}
+
+/* The closing receipt is as tall as its lines, so its card grows to fit instead of cutting it off */
+.sfm .sf-story .sf-step > .sf-vis:has(.sf-check-wrap) {
+  height: auto;
+  overflow: visible;
+  padding: var(--s-3) 0;
+  background: none;
+}
+/* A smaller slip, centered. Its lines keep their own type: the step's paragraph styles must not reach into it. */
+.sfm .sf-check-wrap {
+  width: 84%;
+  margin: 0 auto;
+}
+.sfm .sf-check {
+  padding: 22px var(--s-3) 24px;
+}
+.sfm .sf-check p {
+  max-width: none;
+  line-height: 1.3;
+}
+.sfm .sf-check table {
+  font-size: 0.75rem;
+}
+.sfm .sf-check td {
+  padding: 3px 0;
+}
+.sfm .sf-check .sf-check-name {
+  font-size: var(--t-md);
+  color: var(--ink);
+}
+.sfm .sf-check .sf-check-name img {
+  width: 32px;
+  height: 32px;
+}
+.sfm .sf-check .sf-check-sub {
+  font-size: 0.6875rem;
+  color: var(--ink-3);
+}
+.sfm .sf-check .sf-check-total {
+  margin-top: var(--s-3) !important;
+  font-size: var(--t-sm);
+  color: var(--white);
+  letter-spacing: 0.04em;
+}
+.sfm .sf-check .sf-check-sign {
+  margin-top: var(--s-5);
+}
+.sfm .sf-check-sign svg {
+  width: 7.5rem;
+}
+
+/* The pins sit in the middle of the city, so the empty land above them is cut off: the drawing moves up (the taller box keeps shapes
+   under the whole map), which leaves more of the south visible below the pins */
+.sfm .sf-landing-map .sf-loop-svg {
+  top: -60px;
+  /* The city's edge is a straight cut near the bottom, so the map fades out above it */
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 200px), transparent calc(100% - 70px));
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 200px), transparent calc(100% - 70px));
+}
+.sfm .sf-loop-line {
+  font-size: 1.375rem;
+}
+/* The subtitle stays on one line */
+.sfm .sf-landing-sub {
+  white-space: nowrap;
+  font-size: min(0.875rem, calc((100vw - 2rem) / 31));
+}
+/* The replay icon sits closer to the sentence */
+.sfm .sf-loop-replay {
+  margin-top: 0;
+}
+
+/* Landing text: the same sizes as Findings and Methodology */
+.sfm .sf-landing h1 {
+  /* Two lines: the size follows the width, up to a step above the Findings section titles */
+  font-size: min(1.5rem, calc((100vw - 2rem) / 16.5));
+  text-wrap: balance;
+}
+.sfm .sf-landing-lede {
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+.sfm .sf-starts h2 {
+  font-size: 1.25rem;
+  text-wrap: wrap;
+}
+.sfm .sf-starts p,
+.sfm .sf-starts span {
+  font-size: 0.9375rem;
+}
+/* The sentence and its replay icon sit lower, closer to the map's bottom edge */
+.sfm .sf-loop-card {
+  bottom: var(--s-1);
+}
+
+/* The Tutorial tab in the top bar: a smaller icon, and a smaller name when it unrolls on touch or while the tutorial is open */
+.sfm .sf-top .sf-tutab {
+  padding: 0 8px;
+  font-size: 0.8125rem;
+}
+.sfm .sf-top .sf-tutab svg {
+  width: 18px;
+  height: 18px;
+}
+.sfm .sf-tutab-label > span {
+  padding-left: 5px;
+}
+.sfm .sf-landing .sf-btn.is-large {
+  font-size: 0.9375rem;
+}
+
+/* Findings, the opening map: the headline is smaller. The key and map layout is shared with the wide layout (story.css). */
+.sfm .sf-story .sf-vis-hero {
+  left: var(--s-3);
+  top: var(--s-3);
+}
+.sfm .sf-story .sf-vis-hero b {
+  font-size: 2.5rem;
+}
+.sfm .sf-story .sf-vis-hero span {
+  margin-top: var(--s-1);
+  font-size: 0.875rem;
+  line-height: 1.25;
+}
+
+/* The filter panels in the pictures: smaller still, so they take less of the card */
+.sfm .sf-story .sf-close-key {
+  margin-top: var(--s-3);
+}
+.sfm .sf-story .sf-keyseg button,
+.sfm .sf-story .sf-keyseg.is-static span {
+  padding: 3px 7px;
+  font-size: 0.75rem;
+}
+
+/* Chain share in two neighborhoods: smaller names and change numbers, so the graph under them gets the room */
+.sfm .sf-story .sf-pick-field {
+  padding: 6px 26px 5px 10px;
+}
+.sfm .sf-story .sf-pick-field::after {
+  right: 10px;
+}
+.sfm .sf-story .sf-pick-field input {
+  font-size: 1.0625rem;
+}
+.sfm .sf-story .sf-pick-field small {
+  font-size: 0.75rem;
+}
+.sfm .sf-story .sf-close-pair {
+  gap: var(--s-2);
+}
+.sfm .sf-story .sf-close-kpi b {
+  font-size: 1.625rem;
+}
+.sfm .sf-story .sf-close-kpi span {
+  font-size: 0.75rem;
+  line-height: 1.25;
+}
+
+/* Drawings that sit straight in the card (not in a chart with its own key) are centered in it */
+.sfm .sf-story .sf-vis.has-head > .sf-vis-svg {
+  align-self: center;
+}
+
+/* The panels are all one size, so the drawings are given every spare pixel inside them */
+.sfm .sf-story .sf-step > .sf-vis.has-head {
+  padding: var(--s-2) var(--s-3) var(--s-2);
+}
+.sfm .sf-story .sf-vis.has-head > .sf-chart,
+.sfm .sf-story .sf-vis.has-head > .sf-close {
+  gap: var(--s-1);
+  padding-bottom: 0;
+}
+.sfm .sf-story .sf-vis-head p {
+  margin-top: 2px;
+  font-size: 0.75rem;
+  line-height: 1.3;
+}
+.sfm .sf-story .sf-chart .sf-close-key {
+  margin-top: var(--s-2);
+  min-height: 0;
+}
+
+/* ---------- Methodology: the contents sit behind an icon, and open over the page ---------- */
+.sf-toc-toggle,
+.sf-toc-scrim {
+  display: none;
+}
+.sfm .sf-toc-toggle {
+  /* Pinned inside the page's own scroll area (not to the window), so it sits clear of the page's scrollbar */
+  position: sticky;
+  top: var(--s-1);
+  z-index: 30;
+  margin: 0 var(--s-2) -32px auto;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  /* No ring or shadow: a faint wash of the page color keeps it readable over text, and the icon is quiet gray */
+  background: color-mix(in srgb, var(--paper) 78%, transparent);
+  color: var(--ink-3);
+}
+.sfm .sf-toc-toggle .sf-icon {
+  width: 17px;
+  height: 17px;
+}
+.sfm .sf-toc-toggle[aria-expanded='true'] {
+  color: var(--ink-2);
+}
+.sfm .sf-toc-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 28;
+  display: block;
+  background: rgb(21 36 43 / 0.28);
+}
+.sfm .sf-method .sf-toc {
+  display: none;
+}
+.sfm .sf-method .sf-toc.is-open {
+  position: fixed;
+  top: 88px;
+  right: var(--s-4);
+  z-index: 29;
+  display: block;
+  box-sizing: border-box;
+  width: min(300px, calc(100vw - 2 * var(--s-3)));
+  max-height: calc(100dvh - 96px - 72px);
+  overflow-y: auto;
+  padding: var(--s-2) var(--s-3);
+  border-radius: 12px;
+  background: var(--paper);
+  box-shadow: 0 2px 6px rgb(21 36 43 / 0.12), 0 14px 36px rgb(21 36 43 / 0.22);
+  transform: none;
+}
+.sfm .sf-method .sf-toc.is-open ol {
+  columns: 1;
+}
+.sfm .sf-method .sf-toc .sf-toc-cta {
+  display: none;
+}
+
+/* Methodology: the page fades out under the top of the screen and in at the bottom, as Findings does */
+.sfm .sf-method::before,
+.sfm .sf-method::after {
+  content: '';
+  position: sticky;
+  z-index: 20;
+  display: block;
+  height: 32px;
+  pointer-events: none;
+}
+.sfm .sf-method::before {
+  top: 0;
+  margin-bottom: -32px;
+  background: linear-gradient(var(--paper) 10%, transparent);
+}
+.sfm .sf-method::after {
+  bottom: 0;
+  margin-top: -32px;
+  background: linear-gradient(transparent, var(--paper) 90%);
+}
+
+/* The contents card keeps the plates: green for every section, and the one you are in is pink and larger */
+.sfm .sf-method .sf-toc.is-open ol::before {
+  display: block;
+}
+.sfm .sf-method .sf-toc.is-open ol a svg {
+  display: block;
+}
+.sfm .sf-method .sf-toc.is-open a:not(.sf-btn) {
+  padding: 9px var(--s-2) 9px 2.5rem;
+  font-size: var(--t-base);
+}
+.sfm .sf-method .sf-toc.is-open ol a:not([aria-current]) .sf-plate-ring {
+  fill: var(--ramp-1);
+  stroke: var(--ramp-5);
+}
+.sfm .sf-method .sf-toc.is-open ol a:not([aria-current]) .sf-plate-dish {
+  opacity: 1;
+  transform: none;
+  fill: var(--ramp-2);
+}
