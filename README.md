@@ -44,13 +44,13 @@ The data comes from the [DOHMH restaurant inspection file](https://data.cityofne
 
 | Week | What changed |
 | --- | --- |
-| [6](https://brian-jin.github.io/sameification-nyc/?example=6) | **First version.** Neighborhood map with restaurants drawn as points and filtered by chain tier. Writing this up showed me the data's limits: informal boundaries, approximate coordinates, and chains counted only within NYC. |
-| [7](https://brian-jin.github.io/sameification-nyc/?example=7) | **Second version.** Added hexbin aggregation and zoom to a selected neighborhood, based on two Observable examples by Mike Bostock. This is also where the teal color palette was defined using an online generator, [Coolors](https://coolors.co/)  |
-| [8](https://brian-jin.github.io/sameification-nyc/?example=8) | **Iteration.** Restaurant search, a ranking of neighborhoods, and comparing neighborhoods side by side. |
-| [10](https://brian-jin.github.io/sameification-nyc/?example=9) | **New interactions.** Linked highlighting between lists and the map, and more ways to explore a neighborhood. |
-| [11](https://brian-jin.github.io/sameification-nyc/?example=11) | **Next iteration.** Added a similarity score between neighborhoods and a panel that summarizes the selected one. New features inspired by tinkering on [VizHub](https://vizhub.com/) |
-| [12](https://brian-jin.github.io/sameification-nyc/?example=12) | Brought the pieces together in an explorer, with a cuisine breakdown, a written story and methodology, and an updated design. |
-| [13](https://brian-jin.github.io/sameification-nyc/?example=13) | Rebuilt as a full story: a landing page with a looping map animation, a Findings page, a Methodology page, and polished up views. |
+| 6 | **First version.** Neighborhood map with restaurants drawn as points and filtered by chain tier. Writing this up showed me the data's limits: informal boundaries, approximate coordinates, and chains counted only within NYC. |
+| 7 | **Second version.** Added hexbin aggregation and zoom to a selected neighborhood, based on two Observable examples by Mike Bostock. This is also where the teal color palette was defined using an online generator, [Coolors](https://coolors.co/)  |
+| 8 | **Iteration.** Restaurant search, a ranking of neighborhoods, and comparing neighborhoods side by side. |
+| 10 | **New interactions.** Linked highlighting between lists and the map, and more ways to explore a neighborhood. |
+| 11 | **Next iteration.** Added a similarity score between neighborhoods and a panel that summarizes the selected one. New features inspired by tinkering on [VizHub](https://vizhub.com/) |
+| 12 | Brought the pieces together in an explorer, with a cuisine breakdown, a written story and methodology, and an updated design. |
+| 13 | Rebuilt as a full story: a landing page with a looping map animation, a Findings page, a Methodology page, and polished up views. |
 
 Along the way, the biggest challenge was moving from my brain to a big pile of controls of what I wanted users to be able to accomplish to finally a guided story and an interactive way of exploration.
 
