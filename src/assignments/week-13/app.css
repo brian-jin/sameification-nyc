@@ -1119,10 +1119,34 @@
   background: var(--ramp-5);
   color: var(--on-dark);
 }
+/* The View buttons are as wide as their words, with the spare room shared out evenly */
+.sf-views .sf-seg {
+  display: flex;
+}
+.sf-views .sf-seg button {
+  flex: 1 1 auto;
+  padding: 0 10px;
+}
 .sf-seg.is-sub {
   border-top: 1px solid var(--line);
 }
-.sf-seg.is-sub button span {
+.sf-seg.is-static {
+  cursor: default;
+}
+.sf-seg.is-static > span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: 4px var(--s-1);
+  font-size: var(--t-sm);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink-2);
+}
+.sf-seg.is-sub button span,
+.sf-seg.is-static > span span {
   font-weight: 400;
   opacity: 0.8;
 }
@@ -2910,6 +2934,18 @@
   font-weight: 700;
   color: var(--ink-2);
 }
+.sf-ctl-label.is-help {
+  position: relative;
+}
+.sf-ctl-label.is-help .sf-kpi-tip {
+  left: 10px;
+  top: calc(100% + 4px);
+}
+.sf-tip-link {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .sf-nbhd-labels {
   opacity: 0;
   transition: opacity var(--med);
@@ -3904,13 +3940,35 @@
   position: relative;
 }
 .sf-kpi-name {
-  cursor: help;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 4px;
   outline: none;
 }
+.sf-kpi-name:hover,
 .sf-kpi-name:focus-visible {
-  text-decoration: underline;
   text-decoration-color: var(--accent);
-  text-underline-offset: 4px;
+}
+.sf-help {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 4px;
+  padding: 2px;
+  color: inherit;
+  cursor: help;
+  vertical-align: middle;
+}
+.sf-kpi-help {
+  flex: none;
+  width: 0.95em;
+  height: 0.95em;
+  opacity: 0.55;
+}
+.sf-help:hover .sf-kpi-help,
+.sf-help:focus-visible .sf-kpi-help,
+.sf-help-wrap.is-open .sf-kpi-help {
+  opacity: 1;
 }
 .sf-kpi-kind {
   margin-left: 6px;
@@ -3946,8 +4004,20 @@
   left: auto;
   right: 0;
 }
-.sf-kpi-name:hover + .sf-kpi-tip,
-.sf-kpi-name:focus-visible + .sf-kpi-tip {
+/* A thin bridge above the tooltip, so the pointer can travel from the icon to it without closing it */
+.sf-kpi-tip::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -10px;
+  height: 10px;
+}
+.sf-help:hover ~ .sf-kpi-tip,
+.sf-help:focus-visible ~ .sf-kpi-tip,
+.sf-help-wrap.is-open .sf-kpi-tip,
+.sf-help-wrap .sf-kpi-tip:hover {
+  pointer-events: auto;
   opacity: 1;
   visibility: visible;
   transform: none;
@@ -4679,4 +4749,67 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .sf-scrollhint.is-on svg { animation: none; }
+}
+
+.sf-tiergrid-share {
+  font-size: var(--t-sm);
+  font-weight: 400;
+  color: var(--ink-2);
+}
+.sf-tiergrid-share b {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* The scope chip's menu of boroughs */
+.sf-scope {
+  position: relative;
+}
+.sf-scope-caret {
+  width: 10px;
+  height: 10px;
+  color: var(--ink-3);
+}
+.sf-chips .sf-scope-menu {
+  display: block;
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 30;
+  min-width: 190px;
+  padding: 6px;
+  border-radius: var(--r-md);
+  background: var(--paper);
+  box-shadow: 0 1px 3px var(--shadow-soft), 0 6px 18px var(--shadow);
+  transform-origin: top left;
+  animation: sf-scope-out 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes sf-scope-out {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.96);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sf-scope-menu {
+    animation: none;
+  }
+}
+.sf-scope-menu button {
+  display: block;
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 5px;
+  font-size: var(--t-sm);
+  font-weight: 600;
+  text-align: left;
+  color: var(--ink-2);
+}
+.sf-scope-menu button:hover {
+  background: var(--paper-3);
+}
+.sf-scope-menu button[aria-checked='true'] {
+  background: var(--ramp-5);
+  color: var(--on-dark);
 }

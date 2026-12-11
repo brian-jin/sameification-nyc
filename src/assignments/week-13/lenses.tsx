@@ -15,6 +15,7 @@ import {
   modeValue,
   num,
   pct,
+  tierShare,
   useTimeline,
   yearKind,
 } from './data';
@@ -62,18 +63,20 @@ const special = (ctx: Ctx, id: string) =>
 
 const GRID: { mode: Mode; title: string }[] = [
   { mode: 'share', title: 'All chains' },
-  { mode: 'mini', title: 'Mini chains, 3 to 9 locations' },
-  { mode: 'mid', title: 'Mid-size chains, 10 to 49' },
-  { mode: 'big', title: 'Big chains, 50 or more' },
+  { mode: 'mini', title: 'Mini chains' },
+  { mode: 'mid', title: 'Mid-size chains' },
+  { mode: 'big', title: 'Big chains' },
 ];
 const GridShapes = memo(function GridShapes({
   nbhds,
   classes,
   focusBoro,
+  dimmed,
 }: {
   nbhds: Nbhd[];
   classes: Map<string, number>;
   focusBoro: string | null;
+  dimmed: Set<string> | null;
 }) {
   return (
     <>
@@ -84,7 +87,7 @@ const GridShapes = memo(function GridShapes({
             key={n.id}
             d={n.path}
             data-id={n.id}
-            className={`sf-shape ${c === undefined ? 'is-flat' : `c${c}`}${focusBoro && n.boro !== focusBoro ? ' is-out' : ''}`}
+            className={`sf-shape ${c === undefined ? 'is-flat' : `c${c}`}${focusBoro && n.boro !== focusBoro ? ' is-out' : ''}${dimmed?.has(n.id) ? ' is-dim' : ''}`}
           />
         );
       })}
@@ -92,7 +95,7 @@ const GridShapes = memo(function GridShapes({
   );
 });
 
-export function TierGrid({ ctx, onOpen }: { ctx: Ctx; onOpen: (m: Mode) => void }) {
+export function TierGrid({ ctx, active = null }: { ctx: Ctx; active?: Set<number> | null }) {
   const { data, sel, cmp, hoverId } = ctx;
   const third = ctx.third;
   const maps = useMemo(
@@ -103,7 +106,14 @@ export function TierGrid({ ctx, onOpen }: { ctx: Ctx; onOpen: (m: Mode) => void 
           const v = modeValue(data, n, g.mode, null);
           if (v !== null) vals.set(n.id, v);
         }
-        const breaks = makeBreaks([...vals.values()]);
+        // Cut from 2026 whichever year is showing, like the map's bands, so a color means the same thing in every year
+        const ref = data.latest ?? data;
+        const refVals: number[] = [];
+        for (const n of ref.ranked) {
+          const v = modeValue(ref, n, g.mode, null);
+          if (v !== null) refVals.push(v);
+        }
+        const breaks = makeBreaks(refVals);
         return {
           ...g,
           vals,
@@ -113,6 +123,16 @@ export function TierGrid({ ctx, onOpen }: { ctx: Ctx; onOpen: (m: Mode) => void 
       }),
     [data],
   );
+  // The legend's band filter: neighborhoods outside the chosen bands step back on all four maps
+  const dimmed = useMemo(() => {
+    if (!active) return null;
+    const out = new Set<string>();
+    for (const n of data.nbhds) {
+      const c = ctx.classes.get(n.id);
+      if (c === undefined || !active.has(c)) out.add(n.id);
+    }
+    return out;
+  }, [active, data, ctx.classes]);
   const b = data.bounds;
   const viewBox = `${b[0][0] - 10} ${b[0][1] - 10} ${b[1][0] - b[0][0] + 20} ${b[1][1] - b[0][1] + 20}`;
   const hover = hoverId ? data.byId.get(hoverId) : undefined;
@@ -183,7 +203,10 @@ export function TierGrid({ ctx, onOpen }: { ctx: Ctx; onOpen: (m: Mode) => void 
   return (
     <>
       <header className="sf-lens-head sf-tiergrid-head">
-        <h2>Four tiers side by side</h2>
+        <div>
+          <h2>Compare Tiers</h2>
+          <p>Each map splits its neighborhoods into five equal-sized bands, so the cut-offs differ from map to map. Check the key under each one.</p>
+        </div>
         <div className="sf-gridtools">
           <div className="sf-zoom is-inline" role="group" aria-label="Zoom all four maps">
             <button type="button" onClick={() => zoomBy(1.6)} aria-label="Zoom in" title="Zoom in">
@@ -210,9 +233,15 @@ export function TierGrid({ ctx, onOpen }: { ctx: Ctx; onOpen: (m: Mode) => void 
             <figure key={m.mode}>
               <figcaption>
                 <b>{m.title}</b>
-                <button type="button" className="sf-textbtn" onClick={() => onOpen(m.mode)}>
-                  Open on map
-                </button>
+                <span className="sf-tiergrid-share">
+                  {sel && sel.n > 0 ? (
+                    <>
+                      <b>{pct(tierShare(sel.shares, m.mode))}</b> in {sel.name}, {pct(tierShare(data.city.shares, m.mode))} citywide
+                    </>
+                  ) : (
+                    <>{pct(tierShare(data.city.shares, m.mode))} of restaurants citywide</>
+                  )}
+                </span>
               </figcaption>
               <svg
                 viewBox={viewBox}
@@ -242,6 +271,7 @@ export function TierGrid({ ctx, onOpen }: { ctx: Ctx; onOpen: (m: Mode) => void 
                     nbhds={data.nbhds}
                     classes={m.classes}
                     focusBoro={ctx.boro?.key ?? null}
+                    dimmed={dimmed}
                   />
                   {hover &&
                     hover.id !== sel?.id &&
@@ -277,20 +307,17 @@ export function TierGrid({ ctx, onOpen }: { ctx: Ctx; onOpen: (m: Mode) => void 
                   <b>{tip.name}</b>
                 </div>
               )}
-              <ol className="sf-minikey" aria-label={`Bands for ${m.title}`}>
-                {[
-                  `<${br[0]}%`,
-                  `${br[0]}–${br[1]}`,
-                  `${br[1]}–${br[2]}`,
-                  `${br[2]}–${br[3]}`,
-                  `${br[3]}%+`,
-                ].map((label, i) => (
-                  <li key={i} className={shown && m.classes.get(shown.id) === i ? 'is-here' : ''}>
-                    <i className={`sf-chip c${i}`} />
-                    {label}
-                  </li>
-                ))}
-              </ol>
+              {/* All chains uses the bands in the left-hand legend. The three tiers have their own, so each carries its key. */}
+              {m.mode !== 'share' && (
+                <ol className="sf-minikey" aria-label={`Bands for ${m.title}`}>
+                  {[`<${br[0]}%`, `${br[0]}–${br[1]}%`, `${br[1]}–${br[2]}%`, `${br[2]}–${br[3]}%`, `${br[3]}%+`].map((label, i) => (
+                    <li key={i} className={shown && m.classes.get(shown.id) === i ? 'is-here' : ''}>
+                      <i className={`sf-chip c${i}`} />
+                      {label}
+                    </li>
+                  ))}
+                </ol>
+              )}
             </figure>
           );
         })}
@@ -432,9 +459,7 @@ export function MakeupPlot({ ctx, active }: { ctx: Ctx; active: Set<number> | nu
   return (
     <>
       <header className="sf-lens-head">
-        <h2>
-          Neighborhoods by what their restaurants are
-        </h2>
+        <h2>Neighborhood Makeup</h2>
         <p>
           Each dot is a neighborhood, placed by its mix of independent shops, chain tiers, and its{' '}
           {emb.cuisines} most common cuisines. Dots near each other have a similar makeup. Dot size
@@ -654,11 +679,7 @@ export function ChangePlot({ ctx, active }: { ctx: Ctx; active: Set<number> | nu
   return (
     <>
       <header className="sf-lens-head">
-        <h2>How chain share has changed</h2>
-        <p>
-          The city and each borough year by year, the number of restaurants counted, and how far each
-          neighborhood moved between the 2022 and 2026 snapshots.
-        </p>
+        <h2>Change from 2019 to 2026</h2>
       </header>
       <YearLines ctx={ctx} />
       <YearTotals ctx={ctx} />
@@ -1047,7 +1068,7 @@ function YearLines({ ctx }: { ctx: Ctx }) {
   };
   return (
     <>
-      <h3 className="sf-lens-sub">Chain share from 2019 to 2026</h3>
+      <h3 className="sf-lens-sub">Chain share from 2019 - 2026</h3>
       <div className="sf-plot is-short is-tall" ref={ref}>
         {status === 'loading' && (
           <span

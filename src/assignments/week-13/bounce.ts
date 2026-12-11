@@ -6,10 +6,11 @@
 const TARGET = 'button, .sf-btn, [role="button"]';
 // chart marks and table headers are controls too, but squashing them would shake the graphic
 // the map's zoom and reset buttons stay still too
-const SKIP = '.sf-bar, .sf-table, .sf-zoom, svg, [aria-disabled="true"]';
+// the borough chip and its menu animate by opening, not by bouncing
+const SKIP = '.sf-bar, .sf-table, .sf-zoom, .sf-scope, svg, [aria-disabled="true"]';
 // remover button -> the element that should pop away
 const REMOVERS: Array<[string, string]> = [
-  ['.sf-chips .sf-chipbtn:not(.is-fixed)', 'li'],
+  ['.sf-chips li > .sf-chipbtn:not(.is-fixed)', 'li'],
   ['.sf-iconbtn[aria-label^="Remove "]', 'li'],
   ['.sf-panel .sf-iconbtn[aria-label^="Deselect "]', '.sf-panel-inner'],
 ];

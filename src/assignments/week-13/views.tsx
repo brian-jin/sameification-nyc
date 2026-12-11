@@ -3,7 +3,7 @@ import { Fragment, useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { BOROS, LATEST_YEAR, MIN_CHAIN_RESTAURANTS, MIN_RESTAURANTS, TIERS, YEARS, boroLabel, yearKind, flat, num, pct, plural, ptsVs, score, simBetween, tierShare, brandCountIn, isBoroId, CITY_ID } from './data';
 import type { BoroStat, Brand, Data, Mode, Nbhd, Place, SimKind, Tier } from './data';
-import { RollNumber, Icon, StateLink, Tabs, useUrl, useWidth } from './ui';
+import { CtlLabel, HelpTip, RollNumber, Icon, StateLink, Tabs, useUrl, useWidth } from './ui';
 import { RestaurantList } from './restaurants';
 
 export interface Actions {
@@ -91,22 +91,46 @@ export function modeMeta(mode: Mode, sel: Nbhd | null, simKind: SimKind) {
   return { title, noun, fmt, isSim, simTo, axis };
 }
 
-export function ModeSwitch({ mode, onChange, simKind, onSimKind }: { mode: Mode; onChange: (m: Mode) => void; simKind: SimKind; onSimKind: (k: SimKind) => void }) {
+export function ModeSwitch({ mode, onChange, simKind, onSimKind, shareOnly = false }: { mode: Mode; onChange: (m: Mode) => void; simKind: SimKind; onSimKind: (k: SimKind) => void; shareOnly?: boolean }) {
   const tier = mode === 'mini' || mode === 'mid' || mode === 'big';
   return (
     <div className="sf-modes">
-      <span className="sf-ctl-label">Color by</span>
+      <CtlLabel
+        label="Color by"
+        section="share"
+        tip="This control allows you to change the map shading. Chain share is the percentage of restaurants in a given neighborhood that are chains, Tier shows how chains are split into mini, mid-size, or big chains, and Similarity shows how alike each neighborhood's chains are to each other."
+      />
       <div className="sf-seg" role="group" aria-label="Color the map by">
         <button type="button" aria-pressed={mode === 'share'} onClick={() => onChange('share')}>
           Chain share
         </button>
-        <button type="button" aria-pressed={tier} onClick={() => onChange(tier ? mode : 'big')}>
-          Tier
-        </button>
-        <button type="button" aria-pressed={mode === 'sim'} onClick={() => onChange('sim')}>
-          Similarity
-        </button>
+        {!shareOnly && (
+          <>
+            <button type="button" aria-pressed={tier} onClick={() => onChange(tier ? mode : 'big')}>
+              Tier
+            </button>
+            <button type="button" aria-pressed={mode === 'sim'} onClick={() => onChange('sim')}>
+              Similarity
+            </button>
+          </>
+        )}
       </div>
+      {/* On the Tier page the tiers are only named, with the locations that define them: they are what the four maps show */}
+      {shareOnly && (
+        <div className="sf-seg is-sub is-static" role="group" aria-label="Chain tiers">
+          {(
+            [
+              ['Mini', '3 to 9'],
+              ['Mid-size', '10 to 49'],
+              ['Big', '50+'],
+            ] as const
+          ).map(([l, r]) => (
+            <span key={l}>
+              {l} <span>{r}</span>
+            </span>
+          ))}
+        </div>
+      )}
       {tier && (
         <div className="sf-seg is-sub" role="group" aria-label="Chain tier">
           {(
@@ -122,7 +146,7 @@ export function ModeSwitch({ mode, onChange, simKind, onSimKind }: { mode: Mode;
           ))}
         </div>
       )}
-      {mode === 'sim' && (
+      {mode === 'sim' && !shareOnly && (
         <div className="sf-seg is-sub" role="group" aria-label="Similarity measure">
           {(
             [
@@ -220,6 +244,14 @@ export function Legend({ ctx, filter, onFilter, onPreview }: { ctx: Ctx; filter:
 /* ---------- KPI strip ---------- */
 
 // The explanations under the key figures. A neighborhood, a comparison and the whole city all use the same words.
+// Where each key figure is explained on the Methodology page
+const KPI_SECTION: Record<string, string> = {
+  'Chain Share': 'share',
+  'Distinct Chains': 'chain',
+  'Similarity Score': 'similarity',
+  'Chain Share Rank': 'rank',
+  'Ranked Neighborhoods': 'rank',
+};
 const TIP_SHARE = 'Share of restaurants that belong to a chain. The figures are pooled: averaged across boundaries.';
 const TIP_CHAINS = 'Brands with 3 or more locations';
 const TIP_SIM = "How alike a neighborhood's chains are to every other neighborhood's, from 0 to 100. A high score means the same chains show up in many places.";
@@ -532,21 +564,19 @@ export function YearControl({ year, status, playing, onYear, onPlay }: { year: n
 
 export function KpiStrip({ ctx, yearControl }: { ctx: Ctx; yearControl?: ReactNode }) {
   const { scope, neutral, cells } = kpiCells(ctx);
-  const uid = useId();
+  const { href } = useUrl();
   return (
     <section className="sf-kpis" aria-label={`Key figures for ${scope}`}>
       <div className="sf-kpi-scope">{yearControl}</div>
       <dl className="sf-kpi-row">
-        {cells.map((cell, ci) => (
+        {cells.map((cell) => (
           <div className="sf-kpi" key={cell.label}>
             <dt>
-              {/* The explanation sits in a tooltip on the name: hover, or focus it with the keyboard */}
-              <span className="sf-kpi-name" tabIndex={0} aria-describedby={`${uid}-${ci}`}>
+              {/* The name links to its Methodology section. The explanation sits in a tooltip on the question mark. */}
+              <StateLink to={`${href({ v: 'method' })}#${KPI_SECTION[cell.label] ?? ''}`} className="sf-kpi-name">
                 {cell.label}
-              </span>
-              <span className="sf-kpi-tip" role="tooltip" id={`${uid}-${ci}`}>
-                {cell.note}
-              </span>
+              </StateLink>
+              <HelpTip label={cell.label}>{cell.note}</HelpTip>
               {cell.label === 'Similarity Score' && <i className="sf-kpi-kind">{ctx.simKind === 'set' ? 'Chain Overlap' : 'Chain Mix'}</i>}
             </dt>
             <dd>
@@ -1293,7 +1323,6 @@ function NbhdView({ ctx, n }: { ctx: Ctx; n: Nbhd }) {
 function BoroPicks({ ctx, picks }: { ctx: Ctx; picks: Nbhd[] }) {
   return (
     <div className="sf-boropicks" role="group" aria-label="Or compare with a borough or the whole city">
-      <span>Or a borough</span>
       <button type="button" className="sf-chipbtn" disabled={picks.some((n) => n.id === CITY_ID)} onClick={() => ctx.act.pickBoro('city')}>
         City-wide
       </button>

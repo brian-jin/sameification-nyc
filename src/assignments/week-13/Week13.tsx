@@ -5,6 +5,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -16,8 +17,10 @@ import './app.css';
 import './story.css';
 import {
   LATEST_YEAR,
+  BOROS,
   MIN_CHAIN_RESTAURANTS,
   YEARS,
+  boroLabel,
   classOf,
   isBoroId,
   makeBreaks,
@@ -36,7 +39,7 @@ import type { Pad } from './MapView';
 import { Landing, Methodology } from './pages';
 import { installBounce } from './bounce';
 import { Story } from './story';
-import { Icon, LoadingMark, LogoMark, StateLink, useMedia, useUrl } from './ui';
+import { CtlLabel, Icon, LoadingMark, LogoMark, StateLink, useMedia, useUrl } from './ui';
 import type { Patch } from './ui';
 import {
   KpiSkeleton,
@@ -119,6 +122,71 @@ function ChipsRow({ className, children }: { className: string; children: ReactN
         {children}
       </div>
     </ChipsLive.Provider>
+  );
+}
+// The scope chip as a menu: the whole city, or one borough. It names what the page is showing and is also how to change it.
+function ScopeMenu({ boroKey, label, onPick }: { boroKey: string | null; label: string; onPick: (key: string | null) => void }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const menuId = useId();
+  const chipRef = useRef<HTMLButtonElement>(null);
+  // The chip bounces when the place it names changes, not when it is clicked open
+  const was = useRef(label);
+  useEffect(() => {
+    if (was.current === label) return;
+    was.current = label;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    chipRef.current?.animate(
+      [{ scale: '1' }, { scale: '0.92', offset: 0.25 }, { scale: '1.05', offset: 0.6 }, { scale: '0.99', offset: 0.82 }, { scale: '1' }],
+      { duration: 380, easing: 'ease-out' },
+    );
+  }, [label]);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: PointerEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener('pointerdown', away);
+    return () => document.removeEventListener('pointerdown', away);
+  }, [open]);
+  const options: [string | null, string][] = [[null, 'All of NYC'], ...BOROS.map((k): [string, string] => [k, boroLabel(k)])];
+  return (
+    <div
+      className="sf-scope"
+      ref={ref}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape' && open) {
+          e.stopPropagation();
+          setOpen(false);
+        }
+      }}
+    >
+      <button type="button" ref={chipRef} className="sf-chipbtn" aria-haspopup="true" aria-expanded={open} aria-controls={menuId} onClick={() => setOpen((o) => !o)}>
+        {label}
+        <svg className="sf-scope-caret" viewBox="0 0 10 10" aria-hidden="true">
+          <path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
+      {open && (
+        <ul className="sf-scope-menu" id={menuId} role="menu" aria-label="Show">
+          {options.map(([k, name]) => (
+            <li key={name} role="none">
+              <button
+                type="button"
+                role="menuitemradio"
+                aria-checked={k === boroKey}
+                onClick={() => {
+                  onPick(k);
+                  setOpen(false);
+                }}
+              >
+                {name}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }
 function ChipItem({ children }: { children: ReactNode }) {
@@ -615,6 +683,10 @@ function Explorer({
   const order: Sheet[] = ['peek', 'half', 'full'];
   const stepSheet = (d: number) =>
     setSheet((s) => order[Math.max(0, Math.min(2, order.indexOf(s) + d))]);
+  // The Tier page only has chain share, so a map left on another shading falls back to it
+  useEffect(() => {
+    if (lens === 'tiers' && mode !== 'share') act.setMode('share');
+  }, [lens, mode, act]);
   const title = panelTitle(ctx);
   const activeClasses = preview !== null ? new Set([preview]) : filter.size ? filter : null;
 
@@ -649,20 +721,14 @@ function Explorer({
               {year === null ? `${LATEST_YEAR} snapshot` : `${year} ${yearKind(year)}`}
             </button>
           </ChipItem>
-          {/* The scope chip: the whole city until a borough or neighborhood is picked, then that place takes its spot */}
-          {!boro && !sel && (
-            <ChipItem>
-              <button
-                type="button"
-                className="sf-chipbtn is-fixed"
-                aria-label="Showing all of New York City"
-                aria-disabled="true"
-              >
-                All of NYC
-              </button>
+          {/* The scope chip: the whole city until a borough or neighborhood is picked, then that place takes its spot. With no
+              neighborhood picked it is a menu, so a borough can be chosen from any view. */}
+          {!sel && (
+            <ChipItem key="scope">
+              <ScopeMenu boroKey={boro?.key ?? null} label={boro ? boro.label : 'All of NYC'} onPick={act.setBoro} />
             </ChipItem>
           )}
-          {boro && (
+          {sel && boro && (
             <ChipItem>
               <button
                 type="button"
@@ -763,7 +829,11 @@ function Explorer({
       >
         <div className="sf-controls">
           <div className="sf-views">
-            <span className="sf-ctl-label">View</span>
+            <CtlLabel
+              label="View"
+              section="views"
+              tip="Map shades neighborhoods on the map. Tier compares the chain tiers side by side, Makeup places neighborhoods by what their restaurants are, and Change shows how chain share moved from 2022 to 2026."
+            />
             <div className="sf-seg" role="group" aria-label="View">
               {LENSES.map((l) => (
                 <button
@@ -777,21 +847,23 @@ function Explorer({
               ))}
             </div>
           </div>
-          {lens !== 'tiers' && (
-            <ModeSwitch
-              mode={mode}
-              onChange={act.setMode}
-              simKind={simKind}
-              onSimKind={act.setSimKind}
-            />
-          )}
-          {lens !== 'tiers' && (
-            <Legend
-              ctx={ctx}
-              filter={filter}
-              onFilter={(next) => set({ f: [...next].sort().join(',') || null }, true)}
-              onPreview={setPreview}
-            />
+          {/* The Change view colors by rise and fall, not by the map's shading, so it has nothing to choose or filter */}
+          {lens !== 'change' && (
+            <>
+              <ModeSwitch
+                shareOnly={lens === 'tiers'}
+                mode={mode}
+                onChange={act.setMode}
+                simKind={simKind}
+                onSimKind={act.setSimKind}
+              />
+              <Legend
+                ctx={ctx}
+                filter={filter}
+                onFilter={(next) => set({ f: [...next].sort().join(',') || null }, true)}
+                onPreview={setPreview}
+              />
+            </>
           )}
         </div>
         {lens ? (
@@ -810,11 +882,11 @@ function Explorer({
               {lens === 'tiers' && (
                 <TierGrid
                   ctx={ctx}
-                  onOpen={(next) => set({ lens: null, m: next === 'share' ? null : next, f: null })}
+                  active={activeClasses}
                 />
               )}
               {lens === 'makeup' && <MakeupPlot ctx={ctx} active={activeClasses} />}
-              {lens === 'change' && <ChangePlot ctx={ctx} active={activeClasses} />}
+              {lens === 'change' && <ChangePlot ctx={ctx} active={null} />}
             </section>
             <ScrollHint key={lens} />
           </>

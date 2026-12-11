@@ -241,7 +241,9 @@ export function MapView({ data, classes, activeClasses, describe, selId, cmpId, 
     const k = Math.min((aw * (wholeCity ? 1 : 0.88)) / dx, (ah * (wholeCity ? 1.05 : 0.88)) / dy);
     // Centered in the free room. A whole city taller than that room is lifted so its bottom edge keeps a margin inside the window.
     const midY = wholeCity ? Math.min(p.top + freeH / 2, h - 14 - (k * dy) / 2) : p.top + freeH / 2;
-    const t = zoomIdentity.translate(p.left + freeW / 2 - (k * (b[0][0] + b[1][0])) / 2, midY - (k * (b[0][1] + b[1][1])) / 2).scale(k);
+    // Only the whole-city view sits a little left of center, to use the empty sea on its left
+    const nudge = wholeCity ? -32 : 0;
+    const t = zoomIdentity.translate(p.left + freeW / 2 + nudge - (k * (b[0][0] + b[1][0])) / 2, midY - (k * (b[0][1] + b[1][1])) / 2).scale(k);
     const s = select(svg);
     if (animate && !reducedMotion()) s.transition().duration(650).ease(easeCubicOut).call(z.transform, t);
     else s.call(z.transform, t);

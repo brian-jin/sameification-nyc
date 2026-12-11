@@ -1,5 +1,5 @@
 // Small shared pieces: icons, URL state, disclosure, size hook.
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useHref, useLocation, useNavigate, useSearchParams } from 'react-router';
 
@@ -340,5 +340,64 @@ export function LogoMark({ className }: { className?: string }) {
         </g>
       </g>
     </svg>
+  );
+}
+
+/* The small question mark that says a label has an explanation */
+export function HelpIcon() {
+  return (
+    <svg className="sf-kpi-help" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+      <circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.3" />
+      <path d="M6.2 6.3a1.9 1.9 0 1 1 2.7 1.7c-.6.3-.9.7-.9 1.3" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+      <circle cx="8" cy="11.5" r=".85" fill="currentColor" />
+    </svg>
+  );
+}
+
+/* The question mark and its tooltip. The tooltip opens while the pointer is on the icon (or the tooltip, so a link inside can be
+   clicked) and stays open after a click or tap until the next click elsewhere or Escape. It is positioned against the nearest
+   positioned ancestor, so the caller decides where it sits. */
+export function HelpTip({ children, label }: { children: ReactNode; label: string }) {
+  const id = useId();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: PointerEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    document.addEventListener('pointerdown', away);
+    document.addEventListener('keydown', esc);
+    return () => {
+      document.removeEventListener('pointerdown', away);
+      document.removeEventListener('keydown', esc);
+    };
+  }, [open]);
+  return (
+    <span className={`sf-help-wrap${open ? ' is-open' : ''}`} ref={ref}>
+      <button type="button" className="sf-help" aria-label={`About ${label}`} aria-expanded={open} aria-describedby={id} onClick={() => setOpen((o) => !o)}>
+        <HelpIcon />
+      </button>
+      <span className="sf-kpi-tip" role="tooltip" id={id}>
+        {children}
+      </span>
+    </span>
+  );
+}
+
+/* A control's label with the question mark beside it */
+export function CtlLabel({ label, tip, section }: { label: string; tip: string; section: string }) {
+  const { href } = useUrl();
+  return (
+    <span className="sf-ctl-label is-help">
+      {label}
+      <HelpTip label={label}>
+        {tip}{' '}
+        <StateLink to={`${href({ v: 'method' })}#${section}`} className="sf-tip-link">
+          Learn more in the methodology section.
+        </StateLink>
+      </HelpTip>
+    </span>
   );
 }

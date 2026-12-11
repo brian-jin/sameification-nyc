@@ -45,6 +45,7 @@
   min-height: 100vh;
   justify-content: flex-start;
   padding-top: 18vh;
+  padding-bottom: 28vh;
 }
 .sf-step.is-active {
   opacity: 1;
@@ -398,6 +399,7 @@
   .sf-step:last-child {
     min-height: 70vh;
     padding-top: var(--s-5);
+    padding-bottom: 18vh;
   }
 }
 

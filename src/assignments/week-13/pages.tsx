@@ -1,5 +1,6 @@
 // Landing and Methodology pages.
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useLocation } from 'react-router';
 import { MIN_CHAIN_RESTAURANTS, MIN_RESTAURANTS, boroLabel, changeSummary, makeupEmbedding, num, pct, score, warmYear } from './data';
 import type { Data } from './data';
 import { LandingLoop } from './landing-loop';
@@ -123,6 +124,14 @@ export function Methodology({ data, mapHref, entering = false }: { data: Data | 
     pageRef.current?.querySelectorAll<HTMLElement>('.sf-sources.is-cutlery li').forEach((li, i) => (li.dataset.cut = String(i % 3)));
   }, []);
   const [current, setCurrent] = useState<string>(SECTIONS[0][0]);
+  // A link from another page can name a section (#similarity); open the page there
+  const { hash } = useLocation();
+  useEffect(() => {
+    const id = hash.slice(1);
+    if (!id) return;
+    const t = window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ block: 'start' }), 60);
+    return () => window.clearTimeout(t);
+  }, [hash]);
   // A rail link marks its own section even when the sections after it are short enough to share the screen. The mark follows the
   // scroll again as soon as the reader scrolls or types something themselves.
   const picked = useRef<string | null>(null);
@@ -229,11 +238,11 @@ export function Methodology({ data, mapHref, entering = false }: { data: Data | 
         </p>
         <ul className="sf-sources is-numbered">
           <li>
-            <b>Chain mix</b> (the default) counts locations. 100 means the same chains in the same proportions. A chain with five locations in a neighborhood counts for much more than a chain with one.
+            <b id="similarity-mix">Chain mix</b> (the default) counts locations. 100 means the same chains in the same proportions. A chain with five locations in a neighborhood counts for much more than a chain with one.
             {data ? ` The median neighborhood scores ${score(data.sims.mix.median)}.` : ''}
           </li>
           <li>
-            <b>Chain overlap</b> records each chain as present or absent. 100 means exactly the same chains, however many locations each has. The score is the number of chains the two neighborhoods share, divided by the square root of their two chain counts multiplied together.
+            <b id="similarity-overlap">Chain overlap</b> records each chain as present or absent. 100 means exactly the same chains, however many locations each has. The score is the number of chains the two neighborhoods share, divided by the square root of their two chain counts multiplied together.
             {data ? ` The median neighborhood scores ${score(data.sims.set.median)}.` : ''}
           </li>
         </ul>
@@ -259,19 +268,19 @@ export function Methodology({ data, mapHref, entering = false }: { data: Data | 
         <BandsFigure data={data} />
 
         <h2 id="views">The other views</h2>
-        <h3 className="has-cutlery">
+        <h3 id="views-tier" className="has-cutlery">
           <StateLink to={href({ v: 'map', lens: 'tiers' })}>Tier</StateLink>
         </h3>
         <p>
-          The Tier view draws the map four times, once for all chains and once for each tier: mini, mid-size, and big. Each map is still split into five bands in a choropleth format. This shows where each kind of chain concentrates.
+          The Tier view draws the map four times, once for all chains and once for each tier: mini, mid-size, and big. Each map is split into five bands in a choropleth format, cut at the 20th, 40th, 60th, and 80th percentiles of that tier's shares across ranked neighborhoods in 2026, so each band holds about a fifth of them. Because the cut-offs are set separately for each map, they differ from one map to the next, and the same shade does not mean the same share on every map. The band edges are printed under the Mini, Mid-size, and Big maps, and the All chains map uses the key beside it. This shows where each kind of chain concentrates.
         </p>
-        <h3 className="has-cutlery is-knife">
+        <h3 id="views-makeup" className="has-cutlery is-knife">
           <StateLink to={href({ v: 'map', lens: 'makeup' })}>Makeup</StateLink>
         </h3>
         <p>
           The Makeup view places every ranked neighborhood by what its restaurants are: the share that are independent and in each chain tier, the shares of the 12 most common cuisines, and one share for all other cuisines combined. It uses principal component analysis (PCA) to flatten these 17 measurements onto two axes. Dots near each other have a similar makeup. Each axis is a blend of many measurements, so the axes name the strongest ones. The two axes hold {held} of the differences between neighborhoods, so distance on the plot is a rough guide and dots that look close can still differ.
         </p>
-        <h3 className="has-cutlery is-spoon">
+        <h3 id="views-change" className="has-cutlery is-spoon">
           <StateLink to={href({ v: 'map', lens: 'change' })}>Change</StateLink>
         </h3>
         <p>
@@ -312,7 +321,7 @@ export function Methodology({ data, mapHref, entering = false }: { data: Data | 
         </ul>
 
         <h2 id="limits">Limitations</h2>
-        <h3>What the data can show</h3>
+        <h3 id="limits-data">What the data can show</h3>
         <ul className="sf-sources is-cutlery">
           <li>The NYC OpenData inspection file lists restaurants that are active on the day it is pulled, and is updated daily. It is a snapshot and past snapshots cannot be directly downloaded. </li>
           <li>This tool relies on comparing two snapshots, March 2022 and September 2026. Every other year, including the years before 2022, is an estimate. Restaurants are expected to be inspected at least once a year, and each snapshot holds up to three years of inspection history, which is why the data dates back to 2019. </li>
@@ -320,7 +329,7 @@ export function Methodology({ data, mapHref, entering = false }: { data: Data | 
           <li> Locations outside New York City are not currently accounted for in calculations, so a national brand with only two stores in NYC would be treated as independent. This also impacts the segmentation of chains with fewer locations in New York City than internationally. </li>
           <li>This project focuses on mapping restaurants. However, restaurants are only one kind of business. Storefronts of other business types may have different characteristics and behaviors and may contribute to the overall understanding of how NYC is changing. </li>
         </ul>
-        <h3>How brands and places are matched</h3>
+        <h3 id="limits-matching">How brands and places are matched</h3>
         <ul className="sf-sources is-cutlery">
           <li>Brand names are matched after cleaning (case, punctuation, store numbers, legal suffixes) and a manual alias list. Some variants will be missed and some unrelated shops merged.</li>
           <li>Zillow's boundaries are informal. NYC does not have a publicly available set of neighborhood boundaries. The city's official Neighborhood Tabulation Areas merge several neighborhoods and leave out many smaller ones that people use in everyday conversation.</li>

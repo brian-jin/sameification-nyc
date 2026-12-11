@@ -80,6 +80,8 @@ function ChainMap({ data }: { data: Data }) {
           of New York City
           <br />
           restaurants are chains.
+          <br />
+          (2026)
         </span>
       </p>
       <figcaption className="sf-landing-key is-low">
@@ -1028,10 +1030,25 @@ export function Story({ data, href, entering = false }: { data: Data | null; hre
         title: 'Have the same restaurants been popping up around NYC?',
         body: (
           <>
-            <p>As a NYC native who grew up in Queens, I can't help but notice how different the restaurant landscape has become over the years. Much of my childhood was spent in Flushing. In fact, one of my first memories is 4 year old me asking my mom for my very own adult-sized bowl of noodle soup at this mom & pop shop in the Golden Mall food court, back before its modernization rennovations. When I started high school in Manhattan, I gained new-found freedom through my commute from Flushing on the 7 train and loved to explore different neighborhoods and find some good eats. So, when I left home for college in Massachusetts and returned home every now and then, I was surprised by how fast restaurants had changed and how many of my favorite spots had closed down. Although, I've memorized much of the geography of NYC by heart, as I walk down those same streets, it's hard to recognize many of the stores that have since turned into well-known chains. Alongside my personal experiences, the word "same-ification" has recently kept popping up on my social media feed, inspiring this project and finding a concrete answer. </p>
+            <p>As a NYC native who grew up in Queens, I can't help but notice how different the restaurant landscape has become over the years. Much of my childhood was spent in Flushing. In fact, one of my first memories is 4 year old me asking my mom for my very own adult-sized bowl of noodle soup at this mom & pop shop in the Golden Mall food court, back before its modernization rennovations. When I started high school in Manhattan, I gained new-found freedom through my commute from Flushing on the 7 train and loved to explore different neighborhoods and find some good eats. </p>
             <p>
-               A quick overview (read more in the methodology section!): To break down the trends, this project maps every restaurant in the city's health inspection records to one of {num(data.nbhds.length)} neighborhoods. A restaurant with three or more locations in the five boroughs counts as a chain. The map shades each neighborhood by the share of its restaurants that are chains. Chains are further grouped by tier: mini chains have 3 to 9 locations, mid-size chains have 10 to 49, and big chains have 50 or more, allowing us to differentiate between well-established chains, think Dunkin or McDonald's, against smaller chains, such as Sweetgreen or Blank Street.
+              So, when I left home for college in Massachusetts and returned home every now and then, I was surprised by how fast restaurants had changed and how many of my favorite spots had closed down. Although, I've memorized much of the geography of NYC by heart, as I walk down those same streets, it's hard to recognize many of the stores that have since turned into well-known chains. Alongside my personal experiences, the word "same-ification" has recently kept popping up on my social media feed, inspiring this project and finding a concrete answer.
             </p>
+          </>
+        ),
+      },
+      {
+        id: 'limits',
+        title: 'Overview of the data',
+        body: (
+          <>
+          <p>
+               A quick overview (read more in the <StateLink to={href({ v: 'method' })} className="sf-inline">methodology section</StateLink>!): to break down the trends, this project maps every restaurant in the city's health inspection records to one of {num(data.nbhds.length)} neighborhoods. A restaurant with three or more locations in the five boroughs counts as a chain. The map shades each neighborhood by the share of its restaurants that are chains. Chains are further grouped by tier: mini chains have 3 to 9 locations, mid-size chains have 10 to 49, and big chains have 50 or more, allowing us to differentiate between well-established chains, think Dunkin or McDonald's, against smaller chains, such as Sweetgreen or Blank Street.
+            </p>
+            <p>
+              Chain share refers to the amount of restaurants in a neighborhood that are chains. For example, if a neighborhood has 100 restaurants and 20 of them are chains, then the chain share is 20%. The same applies to boroughs and the city as a whole.
+            </p>
+            <p>The data comes from the city's restaurant inspection records. There are two snapshots, one from March 2022 and one from 2026. The years between are estimated from inspection dates. A restaurant that closed between the two files drops, and the year it closed is not known. Additionally, a chain is a count of locations city-wide, not internationally. </p>
           </>
         ),
       },
@@ -1118,6 +1135,9 @@ export function Story({ data, href, entering = false }: { data: Data | null; hre
                 <p>
                   In Williamsburg, mini and mid-size chain restaurants went from {smallChains(wb.y22.counts)} to {smallChains(wb.y26.counts)}, while big chains went from {wb.y22.counts.big_chain} to {wb.y26.counts.big_chain}. SoHo's mini and mid-size chains went from {smallChains(so.y22.counts)} to {smallChains(so.y26.counts)}, and its independents from {so.y22.counts.independent} to {so.y26.counts.independent}.
                 </p>
+                <p>
+                  Use the tool to explore other neighborhoods!
+                </p>
               </>
             )}
           </>
@@ -1128,9 +1148,9 @@ export function Story({ data, href, entering = false }: { data: Data | null; hre
         title: 'Similarity between neighborhoods',
         body: (
           <>
-            <p>Chain share tells you how many chains a neighborhood has. The similarity score covers what chains a neighborhood has. It compares the chains in two neighborhoods on a scale from 0 to 100. A score of 100 means they have the same chains in the same proportions, and 0 means they share none.{closest ? ` The closest pair in the city, ${closest.a.name} and ${closest.b.name}, scores ${score(closest.s)}.` : ''}</p>
+            <p>The similarity score covers what chains a neighborhood has. It compares the chains in two neighborhoods on a scale from 0 to 100 and is either based on overlap or mix (accounting for the amount of locations in a neighborhood). A score of 100 means they have the same chains in the same proportions, and 0 means they share none. Learn more in the <StateLink to={`${href({ v: 'method' })}#similarity`} className="sf-inline">methodology section</StateLink>.</p>
             <p>
-              A neighborhood's own score is its average against every other neighborhood. The median is {score(data.city.medianSim)} in 2026
+              {closest ? ` The closest pair in the city, ${closest.a.name} and ${closest.b.name}, scores ${score(closest.s)}.` : ''} Another way of comparison is looking at individual neighborhoods. In this view, a neighborhood's own score is its average against every other neighborhood. The median is {score(data.city.medianSim)} in 2026
               {was === null ? '.' : data.city.medianSim < was ? `, down from ${score(was)} in 2022. Neighborhoods are a little less alike than before, even though chain share went up.` : `, up from ${score(was)} in 2022.`} No neighborhood averages above {Math.round(Math.max(0, ...data.ranked.map((n) => (n.simScore ?? 0) * 100)))}.
             </p>
           </>
@@ -1145,16 +1165,6 @@ export function Story({ data, href, entering = false }: { data: Data | null; hre
                Although more of the city's restaurants are chains, the growth is spread across many smaller brands and is uneven from one neighborhood to the next, rather than one chain taking over. Do note the rise of chains such as Blank Street and 7th Street Burger, which are not the biggest chains but are growing quickly.
               {was !== null ? ` Despite this, neighborhoods remain distinct from each other: the median similarity score is ${score(data.city.medianSim)}, ${data.city.medianSim < was ? `down from ${score(was)} in 2022` : `compared with ${score(was)} in 2022`}.` : ''} Although chains are growing, currently, restaurants alone will not settle whether a neighborhood has lost its individuality. Perhaps, not enough time has passed yet for the story to fully unfold.
             </p>
-          </>
-        ),
-      },
-      {
-        id: 'limits',
-        title: 'Limits of the data',
-        body: (
-          <>
-            <p>The data comes from the city's restaurant inspection records. There are two snapshots, one from March 2022 and one from 2026. The years between are estimated from inspection dates. A restaurant that closed between the two files drops, and the year it closed is not known.</p>
-            <p>A chain is a count of locations city-wide, not internationally. </p>
             <p className="sf-story-actions">
               <StateLink to={href({ v: 'map' })} className="sf-btn is-primary is-large">
                 Explore the Map
