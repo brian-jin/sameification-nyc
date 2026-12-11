@@ -1,5 +1,4 @@
 // Same-ification NYC: root component, top bar, and the map explorer.
-// Rebuilt from an earlier Week 13 prototype, which this app replaced. See README.md, PLAN.md and NOTES.md in this folder.
 import {
   createContext,
   useCallback,
@@ -58,14 +57,14 @@ import type { Actions, Ctx } from './views';
 
 const MODES: Mode[] = ['share', 'mini', 'mid', 'big', 'sim'];
 type Sheet = 'peek' | 'half' | 'full';
-// Playing used to hold each year for 1500ms after it had finished loading. It is now 1.5x faster. Loading a year takes time too, and
-// it counts toward the step, so the whole step (loading plus the hold) is the old step divided by 1.5, on any machine.
+// Playing holds each year for PLAY_HOLD_MS / PLAY_SPEEDUP after it has loaded. Loading a year takes time too and counts toward the step,
+// so the whole step (loading plus the hold) lasts the same on any machine.
 const PLAY_HOLD_MS = 1500;
 const PLAY_SPEEDUP = 1.5;
 
+let prevWanted = false; // set once the 2022 comparison has been asked for, so a later visit to the map does not wait again
 // The chip row tells its chips whether it is already on screen. A chip that arrives into a row that is showing pops in; the chips a freshly
 // mounted row starts with (a view switch mounts the row again) just appear, so buttons that stay the same do not animate again.
-let prevWanted = false; // set once the 2022 comparison has been asked for, so a later visit to the map does not wait again
 const ChipsLive = createContext(false);
 // A small down arrow at the bottom of a scrolling view, shown while there is more below. It sits over the section just before it.
 function ScrollHint() {

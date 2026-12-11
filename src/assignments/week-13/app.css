@@ -2768,7 +2768,7 @@
   visibility: hidden;
   font-weight: 700;
 }
-.sf-toc a svg {
+.sf-toc ol a svg {
   position: absolute;
   left: 3px;
   top: 50%;
@@ -2789,7 +2789,7 @@
 .sf-toc a:hover:not([aria-current='location']) .sf-plate-ring {
   stroke: var(--ink);
 }
-.sf-toc a[aria-current='location'] svg {
+.sf-toc ol a[aria-current='location'] svg {
   transform: scale(1.2);
 }
 .sf-toc a[aria-current='location'] .sf-plate-ring {
@@ -2820,7 +2820,7 @@
     columns: 2;
   }
   .sf-toc ol::before,
-  .sf-toc a svg {
+  .sf-toc ol a svg {
     display: none;
   }
   .sf-method .sf-toc a:not(.sf-btn) {
@@ -2917,7 +2917,7 @@
   margin-top: var(--s-5);
 }
 
-/* ---------- Critique fixes ---------- */
+/* ---------- Banner, tooltips, control labels, neighborhood labels ---------- */
 .sf-banner .sf-btn {
   color: var(--ink);
 }
@@ -3429,7 +3429,7 @@
   }
 }
 
-/* Phone: critique fixes */
+/* Phone: key figures, compact layout */
 @media (max-width: 760px) {
   .sf-kpis {
     min-height: 0;

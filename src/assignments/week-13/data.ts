@@ -557,7 +557,7 @@ function build(geo: FeatureCollection<Geometry, RawProps>, rows: Record<string, 
   };
 }
 
-/* ---------- Makeup plot: principal component analysis of tier and cuisine mix (ported from the Week 13 prototype) ---------- */
+/* ---------- Makeup plot: principal component analysis of tier and cuisine mix ---------- */
 
 const PLOT_CUISINES = 12; // most common cuisines that get their own dimension; the rest are pooled
 const SKIP_CUISINES = new Set(['Unknown', 'Other', 'Not Listed/Not Applicable']); // these describe the inspection data, not the neighborhood
@@ -781,7 +781,7 @@ export function useData(): [LoadState, () => void] {
   return [state, retry];
 }
 
-/* ---------- Other years, 2019 to 2026, estimated from restaurants_timeline.csv (method from the Week 13 prototype) ---------- */
+/* ---------- Other years, 2019 to 2026, estimated from restaurants_timeline.csv ---------- */
 
 // The timeline file pools the March 2022 and September 2026 snapshots. A restaurant counts as open from the year of its
 // first inspection on record until its last listing: 2026 if it is in the latest file, otherwise the year it was last seen.
