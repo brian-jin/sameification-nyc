@@ -1142,8 +1142,8 @@ export function Story({ data, href, entering = false }: { data: Data | null; hre
         body: (
           <>
             <p>
-               Although more of the city's restaurants are chains, the growth is spread across many smaller brands and is uneven from one neighborhood to the next, rather than one chain taking over. Do note the rise of chains such as Blank Street and 7th Street Burger, which are not the biggest chains but are growing quickly. Perhaps, not enough time has passed yet for the story to fully unfold.
-              {was !== null ? ` Despite this, neighborhoods remain distinct from each other: the median similarity score is ${score(data.city.medianSim)}, ${data.city.medianSim < was ? `down from ${score(was)} in 2022` : `compared with ${score(was)} in 2022`}.` : ''} Chains are growing, but restaurants alone will not settle whether a neighborhood has lost its individuality.
+               Although more of the city's restaurants are chains, the growth is spread across many smaller brands and is uneven from one neighborhood to the next, rather than one chain taking over. Do note the rise of chains such as Blank Street and 7th Street Burger, which are not the biggest chains but are growing quickly.
+              {was !== null ? ` Despite this, neighborhoods remain distinct from each other: the median similarity score is ${score(data.city.medianSim)}, ${data.city.medianSim < was ? `down from ${score(was)} in 2022` : `compared with ${score(was)} in 2022`}.` : ''} Although chains are growing, currently, restaurants alone will not settle whether a neighborhood has lost its individuality. Perhaps, not enough time has passed yet for the story to fully unfold.
             </p>
           </>
         ),
