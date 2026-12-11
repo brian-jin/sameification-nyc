@@ -562,6 +562,11 @@ export function YearControl({ year, status, playing, onYear, onPlay }: { year: n
   );
 }
 
+// The first key figure in a line, for the compact layout's headline: its name, its value, and the comparison in a few words
+export function headlineOf(ctx: Ctx): { label: string; value: string; short: string } {
+  const c = kpiCells(ctx).cells[0];
+  return { label: c.label, value: c.values.map((v) => v.text).join(' \u00b7 '), short: c.short };
+}
 export function KpiStrip({ ctx, yearControl }: { ctx: Ctx; yearControl?: ReactNode }) {
   const { scope, neutral, cells } = kpiCells(ctx);
   const { href } = useUrl();
@@ -1088,16 +1093,16 @@ function CityView({ ctx }: { ctx: Ctx }) {
           <h2>{boro ? boro.label : 'All of New York City'}</h2>
           <p>{boro ? `${boro.ranked} ranked neighborhoods` : `${data.ranked.length} ranked neighborhoods in five boroughs`}</p>
         </div>
-        {boro && (
-          <div className="sf-head-actions">
-            <button type="button" className="sf-btn" onClick={() => ctx.act.compareBoro(boro.key)}>
-              Compare
+        <div className="sf-head-actions">
+          <button type="button" className="sf-btn is-primary" onClick={() => ctx.act.compareBoro(boro ? boro.key : 'city')}>
+            Compare
+          </button>
+          {boro && (
+            <button type="button" className="sf-iconbtn" onClick={() => ctx.act.setBoro(null)} aria-label="Back to the whole city" title="Whole city">
+              <Icon name="x" />
             </button>
-            <button type="button" className="sf-btn" onClick={() => ctx.act.setBoro(null)}>
-              <Icon name="x" size={14} /> Whole city
-            </button>
-          </div>
-        )}
+          )}
+        </div>
       </header>
       <Tabs
         label="City views"
@@ -1428,9 +1433,11 @@ function PairHead({ ctx, a, b }: { ctx: Ctx; a: Nbhd; b: Nbhd | null }) {
         <b>Pick a {word} place</b>
         <span>Select a neighborhood on the map, or a borough below</span>
       </span>
-      <button type="button" className="sf-btn" onClick={ctx.act.cancelCompare}>
-        Cancel
-      </button>
+      <span className="sf-pair-tools">
+        <button type="button" className="sf-iconbtn" onClick={ctx.act.cancelCompare} aria-label="Cancel comparing" title="Cancel">
+          <Icon name="x" size={16} />
+        </button>
+      </span>
     </li>
   );
   return (

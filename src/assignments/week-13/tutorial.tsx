@@ -2,9 +2,11 @@
 // while a card explains it. It opens only when the tab is clicked, never by itself.
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
+import { COMPACT_QUERY } from './mobile';
+import { useMedia } from './ui';
 import './tutorial.css';
 
-type Place = 'below' | 'right' | 'left' | 'inside' | 'below-end';
+type Place = 'below' | 'above' | 'right' | 'left' | 'inside' | 'below-end';
 interface Step {
   title: string;
   body: ReactNode[];
@@ -12,6 +14,8 @@ interface Step {
   // closed, a view without Color by) shows its card in the middle with no spotlight.
   targets: string[];
   place: Place;
+  show?: string; // a control to press first, so the step points at the right panel (a tab that is not the open one)
+  hide?: string; // pressed when the step ends, to put back what `show` opened
   inset?: { left?: number }; // trims the target, in layout pixels
 }
 
@@ -68,9 +72,11 @@ const STEPS: Step[] = [
       <>
         The <b>Restaurants</b> tab lists every restaurant on record for the area you are looking at, with its cuisine and chain tier.
       </>,
-      <>Filter by cuisine, sort a column, or click a row to find it on the map.</>,
+      <>Every restaurant listed is also drawn on the map. Filter by cuisine, sort a column, or click a row to find it there.</>,
     ],
     targets: ['.sf-panel [data-tab="restaurants"]'],
+    show: '.sf-panel [data-tab="restaurants"]', // opens the tab, so the restaurants are listed and drawn on the map
+    hide: '.sf-panel [data-tab="overview"]',
     place: 'left',
   },
   {
@@ -78,6 +84,80 @@ const STEPS: Step[] = [
     body: [
       <>
         Type a neighborhood or a restaurant. Choosing a <b>chain</b> shows every one of its locations on the map. You can also compare two or three chains side by side, similarly to neighborhoods.
+      </>,
+    ],
+    targets: ['.sf-search'],
+    place: 'below-end',
+  },
+];
+
+// The same walk-through for the compact layout: the controls sit in the card at the bottom, the details open from its last row,
+// and the map is touched rather than hovered.
+const MOBILE_STEPS: Step[] = [
+  {
+    title: 'See how the data changes over time',
+    body: [
+      <>
+        Drag the <b>year slider</b>, or press play, to change the year. Everything on the map updates with it.
+      </>,
+    ],
+    targets: ['.sfm-yearbar'],
+    place: 'above',
+  },
+  {
+    title: 'Choose a view',
+    body: [
+      <>
+        The <b>View</b> tab switches between the <b>Map</b>, <b>Tier</b> (mini, mid-size and big chains side by side), <b>Makeup</b> (neighborhoods placed by what their restaurants are) and <b>Change</b> (how things moved over time).
+      </>,
+    ],
+    targets: ['.sfm-ut', '.sfm-panels'],
+    show: '#sfm-tab-view',
+    place: 'above',
+  },
+  {
+    title: 'Pick what the colors show',
+    body: [
+      <>
+        Open <b>Color by</b> to shade by chain share, one tier of chain, or how similar a neighborhood is to the others.
+      </>,
+      <>In the legend, tap a band to show only those neighborhoods.</>,
+    ],
+    show: '#sfm-tab-color',
+    targets: ['.sfm-ut', '.sfm-panels'],
+    place: 'above',
+  },
+  {
+    title: 'Explore the map',
+    body: [
+      <>
+        Tap a neighborhood to open its details. Pinch or use + and − to zoom, and drag to pan. The chips at the top set the year and jump to a borough.
+      </>,
+      <>
+        The small bar at the top of the controls hides them to give the map more room.
+      </>,
+    ],
+    targets: ['.sf-stage'],
+    place: 'inside',
+  },
+  {
+    title: 'Open the details',
+    body: [
+      <>
+        The <b>details bar</b> slides up the full details when tapped. Its <b>Restaurants</b> tab lists every restaurant for the area you are looking at, and <b>Compare</b> sets a neighborhood beside a second or third.
+      </>,
+      <>Tap the down arrow to lower it again.</>,
+    ],
+    targets: ['.sfm-sheet'],
+    show: '.sfm-headline',
+    hide: '.sfm-sheet-close',
+    place: 'above',
+  },
+  {
+    title: 'Search for a place',
+    body: [
+      <>
+        Type a neighborhood or a restaurant. Choosing a <b>chain</b> shows every one of its locations on the map. You can also compare two or three chains side by side.
       </>,
     ],
     targets: ['.sf-search'],
@@ -101,7 +181,9 @@ export function Tutorial() {
   const cardRef = useRef<HTMLDivElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
   const id = useId();
-  const last = STEPS.length - 1;
+  const compact = useMedia(COMPACT_QUERY);
+  const steps = compact ? MOBILE_STEPS : STEPS;
+  const last = steps.length - 1;
 
   const close = useCallback(() => {
     setOpen(false);
@@ -116,7 +198,7 @@ export function Tutorial() {
     if (!root || !card) return;
     const rr = root.getBoundingClientRect();
     const k = root.clientWidth ? rr.width / root.clientWidth : 1;
-    const step = STEPS[i];
+    const step = steps[Math.min(i, steps.length - 1)];
     let box: { l: number; t: number; r: number; b: number } | null = null;
     for (const sel of step.targets) {
       const el = root.querySelector<HTMLElement>(sel);
@@ -141,6 +223,9 @@ export function Tutorial() {
       if (side === 'below') {
         x = box.l + 250;
         y = box.b + GAP;
+      } else if (side === 'above') {
+        x = box.l;
+        y = box.t - h - GAP;
       } else if (side === 'below-end') {
         x = box.r - w;
         y = box.b + GAP;
@@ -151,8 +236,8 @@ export function Tutorial() {
         x = box.l - w - GAP;
         y = box.t;
       } else {
-        x = box.l + 32;
-        y = box.t + 56;
+        x = box.l + (compact ? EDGE : 32);
+        y = box.t + (compact ? 96 : 56);
       }
       // A side with no room falls back to the other one
       if (side === 'right' && x + w > vw - EDGE) x = box.l - w - GAP;
@@ -164,12 +249,27 @@ export function Tutorial() {
       spot: box ? { left: box.l, top: box.t, width: box.r - box.l, height: box.b - box.t } : null,
       card: { left: x, top: y },
     });
-  }, [i]);
+  }, [i, steps, compact]);
 
   useLayoutEffect(() => {
     if (!open) return;
     measure();
   }, [open, i, measure]);
+
+  // A step can press a control first (a tab, the details bar), so the panel it explains is showing, and put it back when it ends
+  useEffect(() => {
+    if (!open) return;
+    const step = steps[Math.min(i, steps.length - 1)];
+    const root = tabRef.current?.closest<HTMLElement>('.sf');
+    const el = step.show ? root?.querySelector<HTMLElement>(step.show) : null;
+    if (!root || !el || el.getAttribute('aria-selected') === 'true' || el.closest('[inert]')) return;
+    el.click();
+    const f = requestAnimationFrame(() => measure());
+    return () => {
+      cancelAnimationFrame(f);
+      if (step.hide) root.querySelector<HTMLElement>(step.hide)?.click();
+    };
+  }, [open, i, steps, measure]);
 
   useEffect(() => {
     if (!open) return;
@@ -197,7 +297,7 @@ export function Tutorial() {
     return () => window.removeEventListener('keydown', onKey, true);
   }, [open, close, last]);
 
-  const step = STEPS[i];
+  const step = steps[Math.min(i, last)];
   return (
     <>
       <button
@@ -246,7 +346,7 @@ export function Tutorial() {
             <div className="sf-tour-foot">
               {/* The Findings page's plates, without the fork and knife and without the lift */}
               <ol className="sf-story-dots sf-tour-dots" aria-label="Steps">
-                {STEPS.map((s, n) => (
+                {steps.map((s, n) => (
                   <li key={s.title}>
                     <button type="button" className={n < i ? 'is-done' : undefined} aria-current={i === n ? 'step' : undefined} aria-label={`Step ${n + 1}: ${s.title}`} onClick={() => setI(n)}>
                       <svg viewBox="0 0 24 24" aria-hidden="true">

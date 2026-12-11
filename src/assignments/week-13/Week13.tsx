@@ -37,6 +37,7 @@ import { MapView } from './MapView';
 import type { Pad } from './MapView';
 import { Landing, Methodology } from './pages';
 import { Tutorial } from './tutorial';
+import { COMPACT_QUERY, MobileExplorer, MobileTabs } from './mobile';
 import { installBounce } from './bounce';
 import { Story } from './story';
 import { CtlLabel, Icon, LoadingMark, LogoMark, StateLink, useMedia, useUrl } from './ui';
@@ -56,7 +57,6 @@ import {
 import type { Actions, Ctx } from './views';
 
 const MODES: Mode[] = ['share', 'mini', 'mid', 'big', 'sim'];
-type Sheet = 'peek' | 'half' | 'full';
 // Playing holds each year for PLAY_HOLD_MS / PLAY_SPEEDUP after it has loaded. Loading a year takes time too and counts toward the step,
 // so the whole step (loading plus the hold) lasts the same on any machine.
 const PLAY_HOLD_MS = 1500;
@@ -258,22 +258,13 @@ function Explorer({
     if (shownYear === LATEST_YEAR) setYear(YEARS[0]);
     setPlaying(true);
   };
-  const mobile = useMedia('(max-width: 760px)');
+  const compact = useMedia(COMPACT_QUERY); // phones and half-width windows get the separate compact shell (mobile.tsx)
   const [hoverId, setHover] = useState<string | null>(null);
   const [panelOpen, setPanelOpen] = useState(true);
-  const [sheet, setSheet] = useState<Sheet>('peek');
   const [preview, setPreview] = useState<number | null>(null);
   const [zoomTo, setZoomTo] = useState<string | null>(null); // neighborhood picked while a brand search is on
   const [pin, setPin] = useState<Place | null>(null); // a restaurant picked from the neighborhood's list
   const [listed, setListed] = useState<Place[]>([]); // the restaurants the Restaurants tab is listing, all drawn on the map
-  const stageRef = useRef<HTMLDivElement>(null);
-  const [stageH, setStageH] = useState(600);
-  useEffect(() => {
-    if (!stageRef.current) return;
-    const ro = new ResizeObserver(([e]) => setStageH(Math.round(e.contentRect.height)));
-    ro.observe(stageRef.current);
-    return () => ro.disconnect();
-  }, []);
 
   // ---- State read from the URL ----
   // A borough can fill a slot beside neighborhoods. Alone, it is just the borough view.
@@ -641,26 +632,7 @@ function Explorer({
   }, [sel?.id, tabNow, shownYear]);
 
   // The row for the chips is always there (it always holds the year button), so adding or removing a filter never moves or rescales the view
-  const pad: Pad = mobile
-    ? {
-        top: 152,
-        left: 12,
-        right: 12,
-        bottom: sheet === 'peek' ? 192 : Math.round(stageH * 0.52) + 104,
-      }
-    : { top: 64, left: 304, right: panelOpen ? 424 : 20, bottom: 20 };
-
-  // On a phone, open the sheet when something is selected and get out of the way while picking
-  const selKey = `${sel?.id ?? ''}|${cmp?.id ?? ''}|${third?.id ?? ''}|${q}`;
-  const firstSel = useRef(true);
-  useEffect(() => {
-    if (firstSel.current) {
-      firstSel.current = false;
-      if (selKey !== '|||') setSheet('half');
-      return;
-    }
-    setSheet(selKey === '|||' || picking || pickingThird ? 'peek' : 'half');
-  }, [selKey, picking, pickingThird]);
+  const pad: Pad = { top: 64, left: 304, right: panelOpen ? 424 : 20, bottom: 20 };
 
   // Escape steps back one level at a time
   const onKeyDown = (e: React.KeyboardEvent) => {
@@ -679,10 +651,6 @@ function Explorer({
     if (done) e.stopPropagation(); // keep the course shell's own Escape shortcut from firing too
   };
 
-  const drag = useRef<number | null>(null);
-  const order: Sheet[] = ['peek', 'half', 'full'];
-  const stepSheet = (d: number) =>
-    setSheet((s) => order[Math.max(0, Math.min(2, order.indexOf(s) + d))]);
   // The Tier page only has chain share, so a map left on another shading falls back to it
   useEffect(() => {
     if (lens === 'tiers' && mode !== 'share') act.setMode('share');
@@ -699,8 +667,8 @@ function Explorer({
             ? 'Pick a third neighborhood or borough to compare with'
             : 'Pick a second neighborhood or borough to compare with'}{' '}
           <b>{pickingThird && cmp ? `${sel.name} and ${cmp.name}` : sel.name}</b>
-          <button type="button" className="sf-btn" onClick={act.cancelCompare}>
-            Cancel
+          <button type="button" className="sf-iconbtn" onClick={act.cancelCompare} aria-label="Cancel comparing" title="Cancel">
+            <Icon name="x" size={16} />
           </button>
         </p>
       ) : (
@@ -809,23 +777,67 @@ function Explorer({
     </ChipsRow>
   );
 
+  const yearControl = (
+    <YearControl
+      year={shownYear}
+      status={yearStatus}
+      playing={playing}
+      onYear={act.setYear}
+      onPlay={togglePlay}
+    />
+  );
+  // What the map is given, the same in both shells; each adds its own padding and sizing
+  const mapProps = {
+    data,
+    classes,
+    activeClasses,
+    describe,
+    selId: sel?.id ?? null,
+    cmpId: cmp?.id ?? null,
+    thirdId: third?.id ?? null,
+    hoverId,
+    onHover: setHover,
+    onSelect: act.select,
+    brands,
+    focusKey: focus.key,
+    focusBounds: focus.bounds,
+    places: tabNow === 'restaurants' && !cmp ? listed : undefined,
+    thin: !sel,
+    pin: tabNow === 'restaurants' && !cmp ? pin : null,
+    focusBoro: boro?.key ?? null,
+    onBoro: (key: string) =>
+      replacing !== null || picking || pickingThird || cmp
+        ? act.pickBoro(key)
+        : act.setBoro(boro?.key === key ? null : key),
+  };
+  const onFilter = (next: Set<number>) => set({ f: [...next].sort().join(',') || null }, true);
+
+  if (compact)
+    return (
+      <MobileExplorer
+        ctx={ctx}
+        title={title}
+        lens={lens}
+        onLens={(l) => set({ lens: l })}
+        chips={chips}
+        yearControl={yearControl}
+        filter={filter}
+        onFilter={onFilter}
+        onPreview={setPreview}
+        activeClasses={activeClasses}
+        mapProps={mapProps}
+        entering={entering}
+      />
+    );
+
   return (
     <main className={`sf-explorer${entering ? ' is-entering' : ''}`} onKeyDown={onKeyDown}>
       <KpiStrip
         ctx={ctx}
-        yearControl={
-          <YearControl
-            year={shownYear}
-            status={yearStatus}
-            playing={playing}
-            onYear={act.setYear}
-            onPlay={togglePlay}
-          />
-        }
+        yearControl={yearControl}
       />
       <div
-        className={`sf-stage${panelOpen ? '' : ' is-wide'}${lens ? ` is-lens lens-${lens}` : ''} sheet-${sheet}`}
-        ref={stageRef}
+        className={`sf-stage${panelOpen ? '' : ' is-wide'}${lens ? ` is-lens lens-${lens}` : ''} `}
       >
         <div className="sf-controls">
           <div className="sf-views">
@@ -860,7 +872,7 @@ function Explorer({
               <Legend
                 ctx={ctx}
                 filter={filter}
-                onFilter={(next) => set({ f: [...next].sort().join(',') || null }, true)}
+                onFilter={onFilter}
                 onPreview={setPreview}
               />
             </>
@@ -872,9 +884,9 @@ function Explorer({
               className="sf-lens"
               aria-label={LENSES.find((l) => l.key === lens)?.label}
               style={{
-                paddingTop: mobile ? 106 : 16,
-                paddingRight: pad.right - (mobile ? 0 : 4),
-                paddingBottom: mobile ? 72 : 16,
+                paddingTop: 16,
+                paddingRight: pad.right - 4,
+                paddingBottom: 16,
                 paddingLeft: pad.left,
               }}
             >
@@ -891,32 +903,7 @@ function Explorer({
             <ScrollHint key={lens} />
           </>
         ) : (
-          <MapView
-            data={data}
-            classes={classes}
-            activeClasses={activeClasses}
-            describe={describe}
-            selId={sel?.id ?? null}
-            cmpId={cmp?.id ?? null}
-            thirdId={third?.id ?? null}
-            hoverId={hoverId}
-            onHover={setHover}
-            onSelect={act.select}
-            brands={brands}
-            focusKey={focus.key}
-            focusBounds={focus.bounds}
-            pad={pad}
-            roomy={!mobile}
-            places={tabNow === 'restaurants' && !cmp ? listed : undefined}
-            thin={!sel}
-            pin={tabNow === 'restaurants' && !cmp ? pin : null}
-            focusBoro={boro?.key ?? null}
-            onBoro={(key) =>
-              replacing !== null || picking || pickingThird || cmp
-                ? act.pickBoro(key)
-                : act.setBoro(boro?.key === key ? null : key)
-            }
-          />
+          <MapView {...mapProps} pad={pad} roomy />
         )}
         {!lens && chips}
         <aside
@@ -933,35 +920,7 @@ function Explorer({
           >
             <Icon name="chevron" size={16} />
           </button>
-          <button
-            type="button"
-            className="sf-sheet-handle"
-            aria-expanded={sheet !== 'peek'}
-            aria-label={
-              sheet === 'full' ? `Lower the details for ${title}` : `Raise the details for ${title}`
-            }
-            onPointerDown={(e) => (drag.current = e.clientY)}
-            onPointerUp={(e) => {
-              const dy = drag.current === null ? 0 : e.clientY - drag.current;
-              drag.current = null;
-              if (dy < -30) stepSheet(1);
-              else if (dy > 30) stepSheet(-1);
-              else setSheet((s) => (s === 'peek' ? 'half' : s === 'half' ? 'full' : 'peek'));
-            }}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                setSheet((s) => (s === 'peek' ? 'half' : s === 'half' ? 'full' : 'peek'));
-              }
-            }}
-          >
-            <i aria-hidden="true" />
-            <span>{title}</span>
-            <span className="sf-sheet-hint">
-              {sheet === 'peek' ? 'Show details' : sheet === 'half' ? 'Expand' : 'Show map'}
-            </span>
-          </button>
-          <div className="sf-panel-inner" inert={mobile ? false : !panelOpen}>
+          <div className="sf-panel-inner" inert={!panelOpen}>
             <PanelContent ctx={ctx} />
           </div>
         </aside>
@@ -1037,6 +996,7 @@ function SectionNav({ view, href }: { view: string; href: (p: Patch) => string }
 function SameificationApp() {
   const [state, retry] = useData();
   const [wave, setWave] = useState(0); // counts clicks on the logo
+  const compact = useMedia(COMPACT_QUERY);
   const { sp, set, href, view, oldView } = useUrl();
   const navigate = useNavigate();
   // A link from before the pages had their own paths (?v=map) is moved to the matching path, keeping the rest of its query
@@ -1107,7 +1067,7 @@ function SameificationApp() {
   useEffect(() => installBounce(), []);
 
   return (
-    <div className="sf">
+    <div className={compact ? 'sf sfm' : 'sf'}>
       <a className="sf-skip" href="#sf-main">
         Skip to content
       </a>
@@ -1124,7 +1084,7 @@ function SameificationApp() {
             Same-ification <span>NYC</span>
           </b>
         </StateLink>
-        <SectionNav view={view} href={href} />
+        {!compact && <SectionNav view={view} href={href} />}
         <div className={`sf-top-tools${view === 'map' && toMap ? ' is-entering' : ''}`}>
           {view === 'map' && <Tutorial />}
           {view === 'map' && (
@@ -1202,6 +1162,7 @@ function SameificationApp() {
           )
         ) : null}
       </div>
+      {compact && <MobileTabs view={view} href={href} />}
     </div>
   );
 }

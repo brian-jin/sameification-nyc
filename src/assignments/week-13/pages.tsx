@@ -9,6 +9,15 @@ import { Cutlery, Icon, LoadingMark, StateLink, useUrl } from './ui';
 import type { Patch } from './ui';
 
 export function Landing({ data, href }: { data: Data | null; href: (p: Patch) => string }) {
+  const downRef = useRef<HTMLButtonElement>(null);
+  // The arrow is for the first screen only: it goes once the page has moved
+  useEffect(() => {
+    const page = downRef.current?.closest('.sf-landing');
+    if (!page) return;
+    const onScroll = () => downRef.current?.toggleAttribute('data-gone', page.scrollTop > 40);
+    page.addEventListener('scroll', onScroll, { passive: true });
+    return () => page.removeEventListener('scroll', onScroll);
+  }, []);
   // The map's "since 2022" lines need the 2022 recount, which is a big file. Start it once the landing page has settled, so it is
   // ready before anyone opens the map.
   useEffect(() => {
@@ -93,6 +102,19 @@ export function Landing({ data, href }: { data: Data | null; href: (p: Patch) =>
           </div>
         )}
       </div>
+      {/* Compact screens put the map first, so this says there is more below. It rests at the bottom of the screen and goes once you scroll. Desktop hides it. */}
+      <button
+        type="button"
+        ref={downRef}
+        className="sf-landing-down"
+        aria-label="Scroll down to read more"
+        onClick={(e) => {
+          const page = e.currentTarget.closest('.sf-landing');
+          page?.scrollTo({ top: page.clientHeight, behavior: 'smooth' });
+        }}
+      >
+        <Icon name="down" size={26} />
+      </button>
     </main>
   );
 }
@@ -170,8 +192,17 @@ export function Methodology({ data, mapHref, entering = false }: { data: Data | 
       window.removeEventListener('resize', update);
     };
   }, []);
+  // In the compact layout the contents are behind an icon; they open over the page and close when a section is chosen
+  const [tocOpen, setTocOpen] = useState(false);
+  useEffect(() => {
+    if (!tocOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setTocOpen(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [tocOpen]);
   const jump = (id: string) => (e: React.MouseEvent) => {
     e.preventDefault();
+    setTocOpen(false);
     picked.current = id;
     setCurrent(id);
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -179,8 +210,12 @@ export function Methodology({ data, mapHref, entering = false }: { data: Data | 
   };
   return (
     <main ref={pageRef} className={`sf-page sf-method${entering ? ' is-entering' : ''}`}>
+      <button type="button" className="sf-toc-toggle" aria-expanded={tocOpen} aria-controls="sf-toc-nav" aria-label={tocOpen ? 'Close the table of contents' : 'Open the table of contents'} onClick={() => setTocOpen((o) => !o)}>
+        <Icon name={tocOpen ? 'x' : 'list'} size={20} />
+      </button>
+      {tocOpen && <div className="sf-toc-scrim" onClick={() => setTocOpen(false)} aria-hidden="true" />}
       <div className="sf-method-wrap">
-      <nav className="sf-toc" aria-label="On this page">
+      <nav className={`sf-toc${tocOpen ? ' is-open' : ''}`} id="sf-toc-nav" aria-label="On this page">
         <ol>
           {SECTIONS.map(([id, label], i) => (
             <li key={id}>

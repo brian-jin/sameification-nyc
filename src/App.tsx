@@ -42,7 +42,7 @@ function App() {
   }, [toggleSidebar]);
 
   return (
-    <div className="w-screen h-screen flex bg-white">
+    <div className="app-root w-screen flex bg-white">
       {/* Left Sidebar - Navigation */}
       {!hideSidebar && (
         <div className="w-[250px] border-r border-gray-300 p-4 overflow-y-auto">

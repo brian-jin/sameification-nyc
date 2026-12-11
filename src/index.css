@@ -1,6 +1,13 @@
 @import 'tailwindcss';
 @import url('https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap');
 
+/* The app fills the screen. On iPhone Safari, 100vh is the height with the toolbars tucked away, so anything pinned to the bottom (the tab bar)
+   sits under the toolbar. 100dvh follows the toolbars as they show and hide; 100vh stays as the fallback for browsers without it. */
+.app-root {
+  height: 100vh;
+  height: 100dvh;
+}
+
 body {
   font-family: 'Figtree', sans-serif;
 }

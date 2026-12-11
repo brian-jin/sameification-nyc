@@ -8,10 +8,11 @@ import { BOROS, MIN_RESTAURANTS, TIERS, YEARS, SNAPSHOT_YEARS, boroLabel, change
 import { SIG_STEPS, SIG_VIEWBOX } from './signature';
 import type { Data, Nbhd, Tier, Timeline } from './data';
 import { MapView } from './MapView';
-import { Cutlery, StateLink, useUrl } from './ui';
+import { Cutlery, StateLink, useMedia, useUrl } from './ui';
+import { COMPACT_QUERY } from './mobile';
 import type { Patch } from './ui';
 
-const NO_PAD = { top: 24, right: 24, bottom: 24, left: 24 };
+const TIGHT_PAD = { top: 0, right: 0, bottom: 0, left: 0 }; // the map fills its card
 const noop = () => {};
 const pts = (x: number, digits = 1) => `${(x * 100).toFixed(digits)}%`;
 const BRANDS_URL = `${import.meta.env.BASE_URL}data/stats/temporal_brand_change.csv`;
@@ -73,7 +74,7 @@ function ChainMap({ data }: { data: Data }) {
   const b = map.breaks.map((x) => Math.round(x * 100));
   return (
     <figure className="sf-vis-map" aria-label="Map of New York City neighborhoods shaded by the share of restaurants that are chains">
-      <MapView data={data} classes={map.classes} activeClasses={null} describe={() => ''} selId={null} cmpId={null} hoverId={null} onHover={noop} onSelect={noop} brands={[]} focusKey="story" focusBounds={data.bounds} pad={NO_PAD} interactive={false} />
+      <MapView data={data} classes={map.classes} activeClasses={null} describe={() => ''} selId={null} cmpId={null} hoverId={null} onHover={noop} onSelect={noop} brands={[]} focusKey="story" focusBounds={data.bounds} pad={TIGHT_PAD} interactive={false} />
       <p className="sf-vis-hero">
         <b>{pts(data.city.chainShare)}</b>
         <span>
@@ -98,6 +99,19 @@ function ChainMap({ data }: { data: Data }) {
             Under {MIN_RESTAURANTS} restaurants
           </li>
         </ol>
+        {/* The compact layout's key: the same bands in a row, as in the map's own legend */}
+        <ol className="sf-key-short" aria-hidden="true">
+          {[`<${b[0]}%`, `${b[0]}\u2013${b[1]}%`, `${b[1]}\u2013${b[2]}%`, `${b[2]}\u2013${b[3]}%`, `${b[3]}%+`].map((label, i) => (
+            <li key={label}>
+              <i className={`sf-chip c${i}`} />
+              {label}
+            </li>
+          ))}
+        </ol>
+        <p className="sf-key-nodata" aria-hidden="true">
+          <i className="sf-chip is-nodata" />
+          Under {MIN_RESTAURANTS} restaurants
+        </p>
       </figcaption>
     </figure>
   );
@@ -200,8 +214,12 @@ function ShareByYear({ data, timeline, on }: { data: Data; timeline: Timeline | 
   );
 }
 
-// Title and one line on how to use each graph. The map, the receipt and the source timeline have none.
-const VIS_HEADS: Record<string, { title: string; sub: string }> = {
+// Title and one line on how to use each graph. The map and the receipt have none.
+// In the compact layout the three bar charts trim the empty margins of their drawing, so the bars and labels come out larger
+const cropBox = (compact: boolean, h: number, l = 16, r = 28) => (compact ? `${l} 0 ${VW - l - r} ${h}` : `0 0 ${VW} ${h}`);
+
+const VIS_HEADS: Record<string, { title: string; sub?: string }> = {
+  limits: { title: 'Where the numbers come from' },
   share: { title: 'Chain share of restaurants by year', sub: 'Hover or click a size of chain, in the bars or the legend, to compare it across years.' },
   boroughs: { title: 'Chain share by borough, 2022 and 2026', sub: 'Hover a circle to see its share.' },
   inside: { title: 'Neighborhoods that gained, lost or held chain share', sub: 'Hover or click a bar or a legend item to see each borough’s percentages.' },
@@ -211,6 +229,7 @@ const VIS_HEADS: Record<string, { title: string; sub: string }> = {
 };
 
 function BrandGrowth({ rows, on }: { rows: BrandRow[] | null; on: boolean }) {
+  const compact = useMedia(COMPACT_QUERY);
   type Pick = 'mini' | 'mid' | 'big';
   // Click a legend item to show only that size of chain. The rows of the other sizes slide away and more of the chosen size slide in.
   // The first view has no mini chains in it, because they add few locations; they are one click away.
@@ -241,14 +260,14 @@ function BrandGrowth({ rows, on }: { rows: BrandRow[] | null; on: boolean }) {
   const smaller = current.filter((r) => !isBig(r)).length;
   const tierWord = (r: BrandRow) => (r.tier === 'big' ? 'big chain' : r.tier === 'mid' ? 'mid-size' : r.tier === 'mini' ? 'mini chain' : '');
   return (
-    <div className="sf-chart">
+    <div className="sf-chart is-roomy">
       <ChartKey
         label="Size of chain"
         value={pick}
         items={sizeKey('size')}
         onPick={(k) => setPick(k === null || pick === k ? null : (k as Pick))}
       />
-      <svg className="sf-vis-svg" preserveAspectRatio="xMidYMin meet" viewBox={`0 0 ${VW} ${CH}`} role="img" aria-label={`Chains that added the most locations between 2022 and 2026. ${smaller} of the ${current.length} are mini or mid-size chains: ${current.map((r) => `${r.label}, ${tierWord(r)}, from ${r.was} to ${r.now}`).join('; ')}.`}>
+      <svg className="sf-vis-svg" preserveAspectRatio="xMidYMin meet" viewBox={cropBox(compact, CH, 30, 4)} role="img" aria-label={`Chains that added the most locations between 2022 and 2026. ${smaller} of the ${current.length} are mini or mid-size chains: ${current.map((r) => `${r.label}, ${tierWord(r)}, from ${r.was} to ${r.now}`).join('; ')}.`}>
       {all.map((r, i) => {
         const idx = current.findIndex((c) => c.key === r.key);
         const shown = idx >= 0;
@@ -294,6 +313,7 @@ function VisTip({ tip }: { tip: Tip | null }) {
 
 // Chain share by borough, 2022 and 2026: a dot for each year and the gain between them
 function BoroughShare({ data, on }: { data: Data; on: boolean }) {
+  const compact = useMedia(COMPACT_QUERY);
   const rows = BOROS.map((key) => {
     const k = data.kpi.get(`${key}:chain_penetration`);
     return k ? { key, label: boroLabel(key), was: k.v2022, now: k.v2026 } : null;
@@ -306,16 +326,15 @@ function BoroughShare({ data, on }: { data: Data; on: boolean }) {
   const R = 74;
   const T = 60;
   const rowH = 84;
-  const CH = 520;
   const lo = Math.floor(Math.min(...rows.map((r) => r.was), city ?? 1, 0.15) * 20) / 20;
   const hi = Math.ceil(Math.max(...rows.map((r) => r.now), 0.3) * 20) / 20;
   const x = (v: number) => L + ((v - lo) / (hi - lo)) * (VW - L - R);
   const ticks: number[] = [];
   for (let t = lo; t <= hi + 1e-9; t += 0.05) ticks.push(Math.round(t * 100) / 100);
   return (
-    <div className="sf-chart">
+    <div className="sf-chart is-roomy">
       <ChartKey label="Year" items={[{ k: '2022', text: '2022', ring: 'open' }, { k: '2026', text: '2026', ring: 'filled' }]} />
-      <svg className="sf-vis-svg" preserveAspectRatio="xMidYMin meet" viewBox={`0 0 ${VW} ${CH}`} role="img" aria-label={`Share of restaurants that are chains in each borough, 2022 and 2026. ${rows.map((r) => `${r.label}, ${pts(r.was)} to ${pts(r.now)}`).join('; ')}.`}>
+      <svg className="sf-vis-svg" preserveAspectRatio="xMidYMin meet" viewBox={cropBox(compact, compact ? 492 : 520, 18, 30)} role="img" aria-label={`Share of restaurants that are chains in each borough, 2022 and 2026. ${rows.map((r) => `${r.label}, ${pts(r.was)} to ${pts(r.now)}`).join('; ')}.`}>
       {ticks.map((t) => (
         <g key={t}>
           <line x1={x(t)} x2={x(t)} y1={T - 8} y2={T + rows.length * rowH - 20} className="sf-vis-grid" />
@@ -377,6 +396,7 @@ function boroughSplit(data: Data) {
 }
 
 function BoroughSplit({ data, on }: { data: Data; on: boolean }) {
+  const compact = useMedia(COMPACT_QUERY);
   // Fell to the left of a shared zero, rose to the right, and a separate small column for those that stayed the same, all in neighborhood counts.
   const rows = useMemo(() => {
     const by = new Map<string, number[]>(BOROS.map((k) => [k, []]));
@@ -407,7 +427,7 @@ function BoroughSplit({ data, on }: { data: Data; on: boolean }) {
   const sc = (sameX - cx - 62) / maxUp;
   const shown = (r: (typeof rows)[number], k: Kind) => (act === k ? `${Math.round((r[k] / r.total) * 100)}%` : String(r[k]));
   return (
-    <div className="sf-chart">
+    <div className="sf-chart is-roomy">
       <ChartKey
         label="Change in chain share"
         value={pin}
@@ -420,7 +440,7 @@ function BoroughSplit({ data, on }: { data: Data; on: boolean }) {
         onPick={(k) => setPin(k === null || pin === k ? null : (k as Kind))}
         onHover={(k) => setHovKind(k as Kind | null)}
       />
-      <svg className="sf-vis-svg" preserveAspectRatio="xMidYMin meet" viewBox={`0 0 ${VW} ${CH}`} role="img" aria-label={`Neighborhoods where chain share rose or fell between 2022 and 2026, by borough. ${rows.map((r) => `${r.label}, ${r.up} rose, ${r.down} fell and ${r.same} stayed the same of ${r.total}`).join('; ')}.`}>
+      <svg className="sf-vis-svg" preserveAspectRatio="xMidYMin meet" viewBox={cropBox(compact, CH, 16, 26)} role="img" aria-label={`Neighborhoods where chain share rose or fell between 2022 and 2026, by borough. ${rows.map((r) => `${r.label}, ${r.up} rose, ${r.down} fell and ${r.same} stayed the same of ${r.total}`).join('; ')}.`}>
       <line x1={sameX - 12} x2={sameX - 12} y1={T - 14} y2={T + rows.length * rowH - 20} className="sf-vis-axis" />
       <line x1={cx} x2={cx} y1={T - 14} y2={T + rows.length * rowH - 20} className="sf-vis-axis" />
       {rows.map((r, i) => {
@@ -922,9 +942,6 @@ function SourceTimeline({ on }: { on: boolean }) {
   const slot = (VW - L - R) / (YEARS.length - 1);
   return (
     <svg className="sf-vis-svg" viewBox={`0 0 ${VW} ${VH}`} role="img" aria-label="Timeline from 2019 to 2026. 2022 and 2026 are measured from inspection files. The years between are estimated.">
-      <text x={0} y={22} className="sf-vis-title">
-        Where the numbers come from
-      </text>
       <line x1={L} x2={VW - R} y1={y} y2={y} className="sf-vis-axis" />
       {YEARS.map((year, i) => {
         const real = SNAPSHOT_YEARS.has(year);
@@ -960,11 +977,26 @@ interface Step {
   body: ReactNode;
 }
 
+// Tells its child whether it is on screen, so an inline picture can wait until it is seen before it plays
+function OnView({ children }: { children: (on: boolean, ref: React.Ref<HTMLDivElement>) => ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setOn(e.isIntersecting), { threshold: 0.5, rootMargin: '0px 0px -8% 0px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return <>{children(on, ref)}</>;
+}
+
 export function Story({ data, href, entering = false }: { data: Data | null; href: (p: Patch) => string; entering?: boolean }) {
   const { timeline } = useTimeline();
   const brands = useBrandChange();
   const y22 = useYearData(data as Data, data ? 2022 : null);
   const was = data && y22.status === 'ready' && y22.data !== data ? y22.data.city.medianSim : null;
+  const compact = useMedia(COMPACT_QUERY);
   const [active, setActive] = useState(0);
   const pageRef = useRef<HTMLElement>(null);
   const stepRefs = useRef<(HTMLElement | null)[]>([]);
@@ -1198,35 +1230,16 @@ export function Story({ data, href, entering = false }: { data: Data | null; hre
     stepRefs.current[i]?.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
   };
 
-  return (
-    <main ref={pageRef} className={`sf-page sf-story${entering ? ' is-entering' : ''}`} style={stageH ? ({ ['--stage-h' as string]: `${stageH}px` } as React.CSSProperties) : undefined}>
-      <div className="sf-story-grid">
-        <div className="sf-story-text">
-          <header className="sf-story-intro">
-            <p className="sf-landing-sub">Mapping the Same-ification of NYC, From Blank Street to 7th Street</p>
-            <h1>Findings</h1>
-          </header>
-          {steps.length === 0 ? (
-            <p className="sf-story-wait" aria-hidden="true">
-              <span className="sf-skel" style={{ width: '100%', height: 18 }} />
-              <span className="sf-skel" style={{ width: '80%', height: 18 }} />
-            </p>
-          ) : (
-            steps.map((s, i) => (
-              <section key={s.id} ref={(el) => {
-                  stepRefs.current[i] = el;
-                }} data-step={i} className={`sf-step${active === i ? ' is-active' : ''}`} aria-labelledby={`sf-step-${s.id}`}>
-                <h2 id={`sf-step-${s.id}`}>{s.title}</h2>
-                {s.body}
-              </section>
-            ))
-          )}
-        </div>
-        <div className="sf-story-stage">
-          {data && (
-            <>
-              {steps.map((st, i) => {
-                const on = active === i;
+  // One step's picture. On the stage (wide layouts) it is stacked with the others and shown by `data-on`; in the compact layout it
+  // sits inline, right after its text.
+  const visFor = (st: (typeof steps)[number], i: number, inline: boolean) => {
+    if (!data) return null;
+    // Inline, a picture plays when it is itself on screen, not when its step's text is
+    if (inline) return <OnView key={st.id}>{(on, ref) => renderVis(st, on, true, ref)}</OnView>;
+    return renderVis(st, active === i, false);
+  };
+  const renderVis = (st: (typeof steps)[number], on: boolean, inline: boolean, ref?: React.Ref<HTMLDivElement>) => {
+    if (!data) return null;
                 const pic =
                   st.id === 'question' ? (
                     <ChainMap data={data} />
@@ -1249,20 +1262,19 @@ export function Story({ data, href, entering = false }: { data: Data | null; hre
                   );
                 const head = VIS_HEADS[st.id];
                 return (
-                  <div key={st.id} className={`sf-vis${head ? ' has-head' : ''}`} data-on={on ? '1' : '0'} aria-hidden={!on}>
+                  <div key={st.id} ref={ref} className={`sf-vis${head ? ' has-head' : ''}`} data-on={on ? '1' : '0'} aria-hidden={inline ? undefined : !on}>
                     {head && (
                       <div className="sf-vis-head">
                         <h3>{head.title}</h3>
-                        <p>{head.sub}</p>
+                        {head.sub && <p>{head.sub}</p>}
                       </div>
                     )}
                     {pic}
                   </div>
                 );
-              })}
-            </>
-          )}
-          {steps.length > 0 && (
+  };
+
+  const prog = steps.length > 0 && (
             <div className="sf-story-prog">
               {/* A place setting: the logo's fork and knife with one plate per step. Finished plates are full, the current one is larger. */}
               <ol className="sf-story-dots" aria-label="Steps">
@@ -1284,8 +1296,44 @@ export function Story({ data, href, entering = false }: { data: Data | null; hre
                 </li>
               </ol>
             </div>
+  );
+
+  return (
+    <main ref={pageRef} className={`sf-page sf-story${entering ? ' is-entering' : ''}`} style={stageH ? ({ ['--stage-h' as string]: `${stageH}px` } as React.CSSProperties) : undefined}>
+      {compact && prog}
+      <div className="sf-story-grid">
+        <div className="sf-story-text">
+          <header className="sf-story-intro">
+            <p className="sf-landing-sub">Mapping the Same-ification of NYC, From Blank Street to 7th Street</p>
+            <h1>Findings</h1>
+          </header>
+          {steps.length === 0 ? (
+            <p className="sf-story-wait" aria-hidden="true">
+              <span className="sf-skel" style={{ width: '100%', height: 18 }} />
+              <span className="sf-skel" style={{ width: '80%', height: 18 }} />
+            </p>
+          ) : (
+            steps.map((s, i) => (
+              <section key={s.id} ref={(el) => {
+                  stepRefs.current[i] = el;
+                }} data-step={i} className={`sf-step${active === i ? ' is-active' : ''}`} aria-labelledby={`sf-step-${s.id}`}>
+                <h2 id={`sf-step-${s.id}`}>{s.title}</h2>
+                {s.body}
+                {compact && visFor(s, i, true)}
+              </section>
+            ))
           )}
         </div>
+        {!compact && (
+        <div className="sf-story-stage">
+          {data && (
+            <>
+              {steps.map((st, i) => visFor(st, i, false))}
+            </>
+          )}
+          {!compact && prog}
+        </div>
+        )}
       </div>
     </main>
   );
