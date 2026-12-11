@@ -54,7 +54,13 @@ const ICONS: Record<string, ReactNode> = {
       <path d="M19.1 11.1l2.9 3.2" />
     </>
   ),
-  method: <path d="M7 3h7l4 4v14H7V3zM14 3v4h4M10 12h5M10 16h5" />,
+  method: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 11v5.5" />
+      <circle cx="12" cy="7.6" r="0.6" fill="currentColor" />
+    </>
+  ),
 };
 export function Icon({ name, size = 18 }: { name: keyof typeof ICONS | string; size?: number }) {
   return (

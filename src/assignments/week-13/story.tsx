@@ -767,7 +767,6 @@ function ConclusionCheck({ data, was, brands }: { data: Data; was: number | null
   const pen = kpi('chain_penetration');
   const top = kpi('top_brand_share');
   const bc = kpi('chain_brands');
-  const ch = changeSummary(data);
   const brand = (key: string) => brands?.find((r) => r.key === key);
   const rows: { label: string; a: string; b: string }[] = [];
   // The same order as the page: the city, the chains, then how alike neighborhoods are
@@ -776,7 +775,7 @@ function ConclusionCheck({ data, was, brands }: { data: Data; was: number | null
   if (top) rows.push({ label: `${data.brands[0]?.name ?? 'Largest chain'}’s share`, a: pts(top.v2022), b: pts(top.v2026) });
   for (const key of ['BLANK STREET', '7TH STREET BURGER']) {
     const r = brand(key);
-    if (r) rows.push({ label: r.label, a: num(r.was), b: num(r.now) });
+    if (r) rows.push({ label: `${r.label} locations`, a: num(r.was), b: num(r.now) });
   }
   if (was !== null) rows.push({ label: 'Median similarity', a: String(score(was)), b: String(score(data.city.medianSim)) });
   return (
@@ -807,14 +806,6 @@ function ConclusionCheck({ data, was, brands }: { data: Data; was: number | null
               </td>
             </tr>
           ))}
-          {ch.total > 0 && (
-            <tr>
-              <td>Share rose in</td>
-              <td colSpan={2} className="sf-check-wide">
-                <b>{ch.up}</b> of {ch.total} neighborhoods
-              </td>
-            </tr>
-          )}
         </tbody>
       </table>
       <p className="sf-check-total" aria-hidden="true">

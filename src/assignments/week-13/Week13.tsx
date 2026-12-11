@@ -1024,7 +1024,7 @@ function SectionNav({ view, href }: { view: string; href: (p: Patch) => string }
           to={href({ v: s.view })}
           aria-current={view === s.view ? 'page' : undefined}
         >
-          <Icon name={s.icon} size={24} />
+          <Icon name={s.icon} size={s.view === 'method' ? 21.6 : 24} />
           <span className="sf-nav-label">
             <span>{s.label}</span>
           </span>
