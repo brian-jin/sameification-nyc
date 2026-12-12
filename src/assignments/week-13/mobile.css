@@ -240,6 +240,19 @@
   white-space: nowrap;
   font-size: var(--t-xs);
 }
+.sfm .sf-kpi:nth-child(even) .sf-kpi-tip {
+  left: auto;
+  right: 0;
+}
+.sfm .sf-kpi-name,
+.sfm .sf-kpi-name:hover,
+.sfm .sf-kpi-name:focus-visible {
+  /* The metric names are plain text here: no link to the methodology */
+  pointer-events: none;
+  color: inherit;
+  text-decoration: none;
+  cursor: default;
+}
 .sfm .sf-kpi-tip {
   white-space: normal;
   max-width: min(260px, calc(100vw - 48px));
@@ -781,7 +794,10 @@
   -webkit-user-select: none;
   flex: 1;
   min-height: 0;
+  overflow-x: hidden;
   overflow-y: auto;
+  overscroll-behavior-x: none;
+  touch-action: pan-y;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
 }

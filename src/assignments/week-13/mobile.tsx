@@ -343,7 +343,7 @@ export function MobileExplorer({ ctx, title, lens, onLens, chips, yearControl, f
             </button>
             <span>{title}</span>
           </div>
-          <div className="sfm-sheet-body" style={{ paddingBottom: sheet === 'full' ? 0 : Math.round(sheetH * 0.48) }} inert={sheet === 'closed' || sheet === 'peek'} >
+          <div className="sfm-sheet-body" style={{ paddingBottom: sheet === 'full' ? 0 : Math.round(sheetH * 0.48) }} inert={sheet === 'closed' || sheet === 'peek'} onScroll={(e) => { if (e.currentTarget.scrollLeft) e.currentTarget.scrollLeft = 0; }}>
             {/* The year stays in reach while the details are open */}
             <div className="sfm-yearbar is-sheet">{yearControl}</div>
             <KpiStrip ctx={ctx} />
