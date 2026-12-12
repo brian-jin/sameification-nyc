@@ -3,7 +3,7 @@ import { Fragment, useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { BOROS, LATEST_YEAR, MIN_CHAIN_RESTAURANTS, MIN_RESTAURANTS, TIERS, YEARS, boroLabel, yearKind, flat, num, pct, plural, ptsVs, score, simBetween, tierShare, brandCountIn, isBoroId, CITY_ID } from './data';
 import type { BoroStat, Brand, Data, Mode, Nbhd, Place, SimKind, Tier } from './data';
-import { CtlLabel, HelpTip, RollNumber, Icon, StateLink, Tabs, useUrl, useWidth } from './ui';
+import { CtlLabel, HelpTip, RollNumber, Icon, StateLink, Tabs, useMedia, useUrl, useWidth } from './ui';
 import { RestaurantList } from './restaurants';
 
 export interface Actions {
@@ -570,6 +570,7 @@ export function headlineOf(ctx: Ctx): { label: string; value: string; short: str
 export function KpiStrip({ ctx, yearControl }: { ctx: Ctx; yearControl?: ReactNode }) {
   const { scope, neutral, cells } = kpiCells(ctx);
   const { href } = useUrl();
+  const compact = useMedia('(max-width: 900px)'); // the compact layout shows the names as plain text
   return (
     <section className="sf-kpis" aria-label={`Key figures for ${scope}`}>
       <div className="sf-kpi-scope">{yearControl}</div>
@@ -578,9 +579,13 @@ export function KpiStrip({ ctx, yearControl }: { ctx: Ctx; yearControl?: ReactNo
           <div className="sf-kpi" key={cell.label}>
             <dt>
               {/* The name links to its Methodology section. The explanation sits in a tooltip on the question mark. */}
-              <StateLink to={`${href({ v: 'method' })}#${KPI_SECTION[cell.label] ?? ''}`} className="sf-kpi-name">
-                {cell.label}
-              </StateLink>
+              {compact ? (
+                <span className="sf-kpi-name">{cell.label}</span>
+              ) : (
+                <StateLink to={`${href({ v: 'method' })}#${KPI_SECTION[cell.label] ?? ''}`} className="sf-kpi-name">
+                  {cell.label}
+                </StateLink>
+              )}
               <HelpTip label={cell.label}>{cell.note}</HelpTip>
               {cell.label === 'Similarity Score' && <i className="sf-kpi-kind">{ctx.simKind === 'set' ? 'Chain Overlap' : 'Chain Mix'}</i>}
             </dt>
