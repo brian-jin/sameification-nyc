@@ -903,7 +903,7 @@ function Explorer({
             <ScrollHint key={lens} />
           </>
         ) : (
-          <MapView {...mapProps} pad={pad} roomy />
+          <MapView {...mapProps} pad={pad} roomy cityZoom={1.25} />
         )}
         {!lens && chips}
         <aside

@@ -33,6 +33,7 @@ interface Props {
   // The explorer's fit: the whole city fills nearly all of the free height, with a little more air at the sides, and the map keeps
   // the on-screen size it has at 100% browser zoom, so zooming the page out shrinks it with the interface.
   roomy?: boolean;
+  cityZoom?: number; // scales the whole-city fit (1 is the fit to the free room)
   places?: Place[]; // every restaurant of a list, drawn as small dots
   thin?: boolean; // a long list (a borough, the city): fewer dots when zoomed out, more as you zoom in
   pin?: Place | null; // one of them picked from the list, highlighted
@@ -93,7 +94,7 @@ const Dots = memo(function Dots({ brands }: { brands: Brand[] }) {
   );
 });
 
-export function MapView({ data, classes, activeClasses, describe, selId, cmpId, thirdId = null, hoverId, onHover, onSelect, brands, focusKey, focusBounds, pad, focusBoro = null, onBoro, interactive = true, roomy = false, places, thin = false, pin = null }: Props) {
+export function MapView({ data, classes, activeClasses, describe, selId, cmpId, thirdId = null, hoverId, onHover, onSelect, brands, focusKey, focusBounds, pad, focusBoro = null, onBoro, interactive = true, roomy = false, cityZoom = 1, places, thin = false, pin = null }: Props) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const gRef = useRef<SVGGElement>(null);
@@ -102,6 +103,8 @@ export function MapView({ data, classes, activeClasses, describe, selId, cmpId, 
   padRef.current = pad;
   const roomyRef = useRef(roomy);
   roomyRef.current = roomy;
+  const cityZoomRef = useRef(cityZoom);
+  cityZoomRef.current = cityZoom;
   const boundsRef = useRef(focusBounds);
   boundsRef.current = focusBounds;
   const fitted = useRef(false);
@@ -238,7 +241,7 @@ export function MapView({ data, classes, activeClasses, describe, selId, cmpId, 
     // The whole city is drawn a little taller than the free height. The margins around the free area are mostly sea, so the shapes still
     // end inside the window, and the map is as large as the room allows.
     const wholeCity = roomyFit && b === cityRef.current;
-    const k = Math.min((aw * (wholeCity ? 1 : 0.88)) / dx, (ah * (wholeCity ? 1.05 : 0.88)) / dy);
+    const k = Math.min((aw * (wholeCity ? 1 : 0.88)) / dx, (ah * (wholeCity ? 1.05 : 0.88)) / dy) * (wholeCity ? cityZoomRef.current : 1);
     // Centered in the free room. A whole city taller than that room is lifted so its bottom edge keeps a margin inside the window.
     const midY = wholeCity ? Math.min(p.top + freeH / 2, h - 14 - (k * dy) / 2) : p.top + freeH / 2;
     // Only the whole-city view sits a little left of center, to use the empty sea on its left

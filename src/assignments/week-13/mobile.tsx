@@ -151,17 +151,15 @@ export function MobileExplorer({ ctx, title, lens, onLens, chips, yearControl, f
 
   const stageRef = useRef<HTMLDivElement>(null);
   const stackRef = useRef<HTMLDivElement>(null);
-  const [stageH, setStageH] = useState(600);
   const [stackH, setStackH] = useState(180);
   useEffect(() => {
     const ro = new ResizeObserver(() => {
-      if (stageRef.current) setStageH(Math.round(stageRef.current.clientHeight));
-      if (stackRef.current) setStackH(Math.round(stackRef.current.offsetHeight));
+      // Folding the controls lays them over the map: the map keeps the room it had for the open card
+      if (stackRef.current && !folded) setStackH(Math.round(stackRef.current.offsetHeight));
     });
-    if (stageRef.current) ro.observe(stageRef.current);
     if (stackRef.current) ro.observe(stackRef.current);
     return () => ro.disconnect();
-  }, []);
+  }, [folded]);
 
   const drag = useRef<number | null>(null);
   const moved = useRef(false);
@@ -182,8 +180,8 @@ export function MobileExplorer({ ctx, title, lens, onLens, chips, yearControl, f
     44,
     () => setSheet((s) => (s === 'half' ? 'full' : s)),
   );
-  // The map is fitted into what the chips, the rail and the dock leave clear
-  const pad = { top: 56, left: 12, right: 12, bottom: sheet === 'closed' ? stackH + 20 : sheet === 'peek' ? 76 : Math.round(stageH * 0.52) + 24 };
+  // The map is fitted once, into what the chips and the open controls card leave clear. The card, the details and their dragging all lie over it and never move it
+  const pad = { top: 44, left: 4, right: 4, bottom: stackH + 24 };
 
   return (
     <main className={`sf-explorer sfm-explorer sfm-dock${entering ? ' is-entering' : ''}`}>
@@ -199,7 +197,7 @@ export function MobileExplorer({ ctx, title, lens, onLens, chips, yearControl, f
           </section>
         ) : (
           <>
-            <MapView {...mapProps} pad={pad} roomy />
+            <MapView {...mapProps} pad={pad} roomy cityZoom={1.3} />
             <div className="sfm-top-chips">{chips}</div>
           </>
         )}
