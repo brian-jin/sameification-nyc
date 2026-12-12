@@ -386,7 +386,7 @@ function kpiCells(ctx: Ctx): { scope: string; pair?: string[]; sub: string; neut
     const simDeltaSel = wait ? undefined : sel.simScore !== null && w?.simScore != null ? `${since(sel.simScore, w.simScore, 'pts')} (${score(w.simScore)})` : latest ? NO_DELTA : undefined;
     return {
       scope: sel.name,
-      sub: `${boroLabel(sel.boro)} · ${plural(sel.n, 'restaurant')}`,
+      sub: `${boroLabel(sel.boro)}, ${plural(sel.n, 'restaurant')}`,
       neutral: false,
       cells: [
         { label: 'Chain Share', values: [{ text: sel.n ? pct(sel.chainShare) : 'n/a' }], delta: was ? `${since(sel.chainShare, was.s22, 'pts')} (${pct(was.s22)})` : latest ? NO_DELTA : against(sel.n ? sel.chainShare : null, L?.byId.get(sel.id)?.chainShare, 'pts', pct), note: sel.n ? TIP_SHARE : 'No restaurants on record here', short: sel.n ? `${signed(sharePts(sel.chainShare))} median` : 'no restaurants', dist: sel.n ? { ...dShare, marks: [sel.chainShare], was: [was?.s22] } : { ...dShare, marks: [], empty: true } },
@@ -402,7 +402,7 @@ function kpiCells(ctx: Ctx): { scope: string; pair?: string[]; sub: string; neut
     const boroDelta = (now: number, then: number | undefined, unit: 'pts' | 'count', fmt: (v: number) => string) => (waitB ? undefined : then != null ? `${since(now, then, unit)} (${fmt(then)})` : latest ? NO_DELTA : undefined);
     return {
       scope: boro.label,
-      sub: `Borough · ${plural(boro.restaurants, 'restaurant')}`,
+      sub: `Borough, ${plural(boro.restaurants, 'restaurant')}`,
       neutral: true,
       cells: [
         { label: 'Chain Share', values: [{ text: pct(boro.chainShare) }], delta: boroDelta(boro.chainShare, pb?.chainShare, 'pts', pct), note: `${ptsVs(boro.chainShare, c.medianShare)} the city's median neighborhood (${pct(c.medianShare)})`, short: `${signed(sharePts(boro.chainShare))} median`, dist: { ...dShare, marks: [boro.chainShare], was: [pb?.chainShare] } },
@@ -565,7 +565,7 @@ export function YearControl({ year, status, playing, onYear, onPlay }: { year: n
 // The first key figure in a line, for the compact layout's headline: its name, its value, and the comparison in a few words
 export function headlineOf(ctx: Ctx): { label: string; value: string; short: string } {
   const c = kpiCells(ctx).cells[0];
-  return { label: c.label, value: c.values.map((v) => v.text).join(' \u00b7 '), short: c.short };
+  return { label: c.label, value: c.values.map((v) => v.text).join(', '), short: c.short };
 }
 export function KpiStrip({ ctx, yearControl }: { ctx: Ctx; yearControl?: ReactNode }) {
   const { scope, neutral, cells } = kpiCells(ctx);
@@ -1255,7 +1255,7 @@ function NbhdView({ ctx, n }: { ctx: Ctx; n: Nbhd }) {
         <div>
           <h2>{n.name}</h2>
           <p>
-            {boroLabel(n.boro)} · {plural(n.n, 'restaurant')}
+            {boroLabel(n.boro)}, {plural(n.n, 'restaurant')}
           </p>
         </div>
         <div className="sf-head-actions">
@@ -1411,7 +1411,7 @@ function PairHead({ ctx, a, b }: { ctx: Ctx; a: Nbhd; b: Nbhd | null }) {
           <>
             <span className="sf-pair-name">
               <b>{n.name}</b>
-              <span>{n.id === CITY_ID ? `Citywide · ${plural(n.n, 'restaurant')}` : isBoroId(n.id) ? `Borough · ${plural(n.n, 'restaurant')}` : `${boroLabel(n.boro)} · ${plural(n.n, 'restaurant')}`}</span>
+              <span>{n.id === CITY_ID ? `Citywide, ${plural(n.n, 'restaurant')}` : isBoroId(n.id) ? `Borough, ${plural(n.n, 'restaurant')}` : `${boroLabel(n.boro)}, ${plural(n.n, 'restaurant')}`}</span>
             </span>
             <span className="sf-pair-tools">
               <button type="button" className="sf-iconbtn" onClick={() => ctx.act.startReplace(i)} aria-label={`Change ${PICK_TAGS[i]}, ${n.name}`} title="Change this pick">
@@ -1837,7 +1837,7 @@ function BrandView({ ctx }: { ctx: Ctx }) {
               <span className="sf-pair-name">
                 <b>{br.name}</b>
                 <span>
-                  {br.tier === 'independent' ? (br.total > 1 ? 'Not counted as a chain' : 'Independent') : tierName(br.tier)} · {plural(br.total, 'location')}
+                  {br.tier === 'independent' ? (br.total > 1 ? 'Not counted as a chain' : 'Independent') : tierName(br.tier)}, {plural(br.total, 'location')}
                 </span>
               </span>
               <button type="button" className="sf-iconbtn" onClick={() => ctx.act.removeBrand(br.name)} aria-label={`Remove ${br.name} from the map`} title="Remove">

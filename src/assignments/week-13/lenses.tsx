@@ -331,7 +331,7 @@ export function TierGrid({ ctx, active = null }: { ctx: Ctx; active?: Set<number
                 .map(
                   (m) => `${m.title.split(',')[0].toLowerCase()} ${pct(m.vals.get(shown.id) ?? 0)}`,
                 )
-                .join(' · ')}
+                .join(', ')}
             </>
           ) : (
             <>
@@ -1166,7 +1166,7 @@ function YearLines({ ctx }: { ctx: Ctx }) {
               .filter((s) => !s.cls.includes('is-out') && s.values[shown] !== null)
               .reverse()
               .map((s) => `${s.label} ${pct(s.values[shown]!)}`)
-              .join(' · ')}
+              .join(', ')}
             .
           </>
         ) : null}

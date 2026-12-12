@@ -903,7 +903,7 @@ function Explorer({
             <ScrollHint key={lens} />
           </>
         ) : (
-          <MapView {...mapProps} pad={pad} roomy cityZoom={1.25} />
+          <MapView {...mapProps} pad={pad} roomy />
         )}
         {!lens && chips}
         <aside
@@ -1033,9 +1033,9 @@ function SameificationApp() {
   useEffect(() => {
     const names: Record<string, string> = {
       home: 'Same-ification NYC',
-      map: 'Map · Same-ification NYC',
-      method: 'Methodology · Same-ification NYC',
-      story: 'Findings · Same-ification NYC',
+      map: 'Map, Same-ification NYC',
+      method: 'Methodology, Same-ification NYC',
+      story: 'Findings, Same-ification NYC',
     };
     const before = document.title;
     document.title = names[view];

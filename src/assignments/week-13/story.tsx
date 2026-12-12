@@ -623,7 +623,7 @@ function NbhdPicker({ options, value, taken, label, align, change, onChange }: {
                   <b>{mark(o.name)}</b>
                   <small>
                     {boroLabel(o.boro)}
-                    {blocked(o) ? ' · already shown' : ''}
+                    {blocked(o) ? ', already shown' : ''}
                   </small>
                 </span>
                 <span className="sf-pick-sh">{pts(o.chainShare)}</span>

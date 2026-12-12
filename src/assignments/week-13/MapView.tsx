@@ -516,7 +516,7 @@ export function MapView({ data, classes, activeClasses, describe, selId, cmpId, 
                 <div key={i} className="sf-tip-row">
                   <b>{p.name}</b>
                   <span>
-                    {p.cuisine} · {data.byId.get(p.nbhd)?.name ?? ''}
+                    {p.cuisine}, {data.byId.get(p.nbhd)?.name ?? ''}
                   </span>
                   <span className="sf-tip-meta">
                     {p.tier && p.tier !== 'independent' ? `${tierName(p.tier)}${p.brand && !p.name.toLowerCase().startsWith(p.brand.toLowerCase()) ? `, ${p.brand}` : ''}` : 'Independent'}
@@ -529,7 +529,7 @@ export function MapView({ data, classes, activeClasses, describe, selId, cmpId, 
             <>
               <b>{tip.place.name}</b>
               <span>
-                {tip.place.cuisine} · {data.byId.get(tip.place.nbhd)?.name ?? ''}
+                {tip.place.cuisine}, {data.byId.get(tip.place.nbhd)?.name ?? ''}
               </span>
               {tip.brand && !tip.place.name.toLowerCase().startsWith(tip.brand.toLowerCase()) && <span className="sf-tip-meta">{tip.brand}</span>}
             </>
@@ -538,7 +538,7 @@ export function MapView({ data, classes, activeClasses, describe, selId, cmpId, 
               <b>{tip.nbhd.name}</b>
               <span>{describe(tip.nbhd)}</span>
               <span className="sf-tip-meta">
-                {boroLabel(tip.nbhd.boro)} · {tip.nbhd.n.toLocaleString('en-US')} restaurants
+                {boroLabel(tip.nbhd.boro)}, {tip.nbhd.n.toLocaleString('en-US')} restaurants
               </span>
             </>
           ) : null}

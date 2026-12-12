@@ -248,7 +248,7 @@ export function SimilarityFigure({ data }: { data: Data | null }) {
                 <tspan className="sf-fp-ink-b">{p.b.name}</tspan>
               </text>
               <text x={50} y={y + 32} className="sf-vis-sub">
-                {i === 0 ? 'The closest pair in the city' : 'The pair furthest apart'} · {st.shared}{' '}
+                {i === 0 ? 'The closest pair in the city' : 'The pair furthest apart'}, {st.shared}{' '}
                 {st.shared === 1 ? 'chain' : 'chains'} in both
               </text>
               {st.top.map((c, k) => {

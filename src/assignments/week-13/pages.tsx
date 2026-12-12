@@ -39,10 +39,10 @@ export function Landing({ data, href }: { data: Data | null; href: (p: Patch) =>
     const chain = data.brands.find((x) => x.tier !== 'independent');
     const ch = changeSummary(data);
     return [
-      ...(ch.total ? [{ to: href({ v: 'map', lens: 'change' }), title: 'What changed since 2022', text: 'Find out where chain share rose and fell.' }] : []),
-      { to: href({ v: 'map', n: most.id }), title: `${most.name}, ${boroLabel(most.boro)}`, text: 'The highest chain share of any ranked neighborhood.' },
-      ...(a && b && best.s >= 0 ? [{ to: href({ v: 'map', n: a.id, c: b.id, tab: 'shared' }), title: `${a.name} and ${b.name}`, text: 'The closest pair of neighborhoods in terms of chain similarity.' }] : []),
-      ...(chain ? [{ to: href({ v: 'map', q: chain.name }), title: chain.name, text: 'The largest chain in NYC.' }] : []),
+      ...(ch.total ? [{ to: href({ v: 'map', lens: 'change' }), title: 'What changed since 2022', text: 'Find out where chain share rose and fell' }] : []),
+      { to: href({ v: 'map', n: most.id }), title: `${most.name}, ${boroLabel(most.boro)}`, text: 'The highest chain share of any ranked neighborhood' },
+      ...(a && b && best.s >= 0 ? [{ to: href({ v: 'map', n: a.id, c: b.id, tab: 'shared' }), title: `${a.name} and ${b.name}`, text: 'The closest pair of neighborhoods in terms of chain similarity' }] : []),
+      ...(chain ? [{ to: href({ v: 'map', q: chain.name }), title: chain.name, text: 'The largest chain in NYC' }] : []),
     ];
   }, [data, href]);
   return (

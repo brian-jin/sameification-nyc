@@ -8,7 +8,7 @@ import type { Lens } from './lenses';
 import { MapView } from './MapView';
 import { Icon, StateLink } from './ui';
 import type { Patch } from './ui';
-import { KpiStrip, Legend, ModeSwitch, PanelContent, headlineOf } from './views';
+import { KpiStrip, Legend, ModeSwitch, PanelContent } from './views';
 import type { Ctx } from './views';
 import './mobile.css';
 
@@ -138,7 +138,6 @@ export function MobileExplorer({ ctx, title, lens, onLens, chips, yearControl, f
     ...(lens === 'change' ? [] : ([['color', 'Color by']] as ['color', string][])),
   ];
   const tab = tabs.some(([k]) => k === tabRaw) ? tabRaw : 'view';
-  const head = headlineOf(ctx);
   const [folded, setFolded] = useState(false); // the controls card can be folded away, leaving only the headline row
   // The sheet follows what is picked. Adjusted while rendering, not in an effect, so no frame shows the old size.
   const now = `${key}|${picking || pickingThird}`;
@@ -155,23 +154,40 @@ export function MobileExplorer({ ctx, title, lens, onLens, chips, yearControl, f
   useEffect(() => {
     const ro = new ResizeObserver(() => {
       // Folding the controls lays them over the map: the map keeps the room it had for the open card
-      if (stackRef.current && !folded) setStackH(Math.round(stackRef.current.offsetHeight));
+      if (stackRef.current) setStackH(Math.round(stackRef.current.offsetHeight));
     });
     if (stackRef.current) ro.observe(stackRef.current);
     return () => ro.disconnect();
-  }, [folded]);
+  }, []);
 
   const drag = useRef<number | null>(null);
   const moved = useRef(false);
   const cardDrag = useRef<number | null>(null);
   const cardMoved = useRef(false);
-  const [cardY, setCardY] = useState(0);
+  const [cardY, setCardY] = useState<number | null>(null); // the card's own offset while it is held, null otherwise
   const sheetEl = useRef<HTMLElement>(null);
-  const [dragY, setDragY] = useState(0); // how far the handle has been pulled while it is held
+  const [sheetH, setSheetH] = useState(0);
+  useEffect(() => {
+    const el = sheetEl.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setSheetH(el.offsetHeight));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  // The sheet can be pulled up to full and down to condensed, and no further, so it never leaves a gap
+  const clampPull = (dy: number) => {
+    const h = sheetEl.current?.offsetHeight ?? 0;
+    const from = ({ peek: h - 56, half: h * 0.48, full: 0 } as Record<string, number>)[sheet] ?? h - 56;
+    return Math.max(-from, Math.min(h - 56 - from, dy));
+  };
+  const [dragY, setDragY] = useState(0); // how far the sheet sits from where its height puts it
+  const [dragging, setDragging] = useState(false); // true while held, and for the frame a release is set up
   const step = (d: number) => setSheet((s) => ORDER[Math.max(0, Math.min(3, ORDER.indexOf(s) + d))]);
   const open = sheet !== 'closed';
   // Swiping down on the controls card folds it; swiping down on the details, from the top of them, lowers them a step
   // (From anywhere on the card, the year slider included: it only counts when the drag is far and mostly straight down)
+  // How far the card drops to leave only its grip showing
+  const hideBy = Math.max(0, stackH - 22);
   const cardSwipe = useSwipeDown(() => setFolded(true), () => true);
   const sheetBody = useRef<HTMLDivElement>(null);
   const sheetSwipe = useSwipeDown(
@@ -203,7 +219,7 @@ export function MobileExplorer({ ctx, title, lens, onLens, chips, yearControl, f
         )}
 
         <div className="sfm-stack" ref={stackRef} inert={open}>
-          <div className={`sfm-card${folded ? ' is-folded' : ''}`} {...cardSwipe} style={cardY ? { translate: `0 ${cardY}px` } : undefined}>
+          <div className={`sfm-card${folded ? ' is-folded' : ''}`} {...cardSwipe} style={{ translate: `0 ${cardY ?? (folded ? hideBy : 0)}px`, transition: cardY === null ? 'translate 300ms var(--ease)' : 'none' }}>
             <button
               type="button"
               className="sfm-fold"
@@ -222,26 +238,25 @@ export function MobileExplorer({ ctx, title, lens, onLens, chips, yearControl, f
                 if (cardDrag.current === null) return;
                 const dy = e.clientY - cardDrag.current;
                 if (Math.abs(dy) > 6) cardMoved.current = true;
-                // The card follows the pointer down; pulled up it only gives a little
-                if (cardMoved.current) setCardY(folded ? Math.min(0, dy) / 4 : Math.max(0, dy));
+                // The whole card follows the pointer, so it opens and closes along with the finger
+                if (cardMoved.current) setCardY(Math.max(0, Math.min(hideBy, (folded ? hideBy : 0) + dy)));
               }}
-              onPointerUp={(e) => {
-                const dy = cardDrag.current === null ? 0 : e.clientY - cardDrag.current;
+              onPointerUp={() => {
+                const at = cardY;
                 cardDrag.current = null;
-                setCardY(0);
-                if (!cardMoved.current) return;
-                // Past a short pull it settles folded (down) or open (up); otherwise it springs back
-                if (dy > 40) setFolded(true);
-                else if (dy < -40) setFolded(false);
+                setCardY(null);
+                if (!cardMoved.current || at === null) return;
+                // Settles on whichever end is nearer, and slides there from where it was let go
+                setFolded(at > hideBy / 2);
               }}
               onPointerCancel={() => {
                 cardDrag.current = null;
-                setCardY(0);
+                setCardY(null);
               }}
             >
               <i aria-hidden="true" />
             </button>
-            <div className="sfm-controls-body" hidden={folded}>
+            <div className="sfm-controls-body" inert={folded}>
               {/* The year is its own strip above the tabs, always in view */}
               <div className="sfm-yearbar">{yearControl}</div>
               <div className="sfm-ut" role="tablist" aria-label="Map controls">
@@ -263,9 +278,7 @@ export function MobileExplorer({ ctx, title, lens, onLens, chips, yearControl, f
               </div>
             </div>
             <button type="button" className="sfm-headline" onClick={() => setSheet('half')} aria-label={`Show details for ${title}`}>
-              <span>
-                <b>{head.value}</b> <span>{head.label} &middot; {head.short}</span>
-              </span>
+              <span className="sfm-more">See More</span>
               <span className="sfm-up" aria-hidden="true">
                 <Icon name="chevron" size={20} />
               </span>
@@ -273,7 +286,7 @@ export function MobileExplorer({ ctx, title, lens, onLens, chips, yearControl, f
           </div>
         </div>
 
-        <aside className="sf-panel sfm-sheet" ref={sheetEl} aria-label={`Details: ${title}`} style={dragY ? { translate: `0 ${dragY}px`, transition: 'none' } : undefined}>
+        <aside className="sf-panel sfm-sheet" ref={sheetEl} aria-label={`Details: ${title}`} style={dragY || dragging ? { translate: `0 ${dragY}px`, transition: dragging ? 'none' : 'translate 280ms var(--ease)' } : undefined}>
           <div
             className="sfm-sheet-handle"
             onPointerDown={(e) => {
@@ -284,24 +297,35 @@ export function MobileExplorer({ ctx, title, lens, onLens, chips, yearControl, f
             }}
             onPointerMove={(e) => {
               if (drag.current === null) return;
-              const dy = e.clientY - drag.current;
+              const dy = clampPull(e.clientY - drag.current);
               if (Math.abs(dy) > 6) moved.current = true;
-              if (moved.current) setDragY(dy);
+              if (moved.current) {
+                setDragging(true);
+                setDragY(dy);
+              }
             }}
             onPointerUp={(e) => {
-              const dy = drag.current === null ? 0 : e.clientY - drag.current;
+              const dy = drag.current === null ? 0 : clampPull(e.clientY - drag.current);
               drag.current = null;
-              setDragY(0);
               if (!moved.current) return;
               // Settle on whichever of the three heights is nearest to where the handle was let go
               const h = sheetEl.current?.offsetHeight ?? 0;
               const at: Record<string, number> = { peek: h - 56, half: h * 0.48, full: 0 };
               const y = (at[sheet] ?? h) + dy;
               const best = (['peek', 'half', 'full'] as const).reduce((a, b) => (Math.abs(at[b] - y) < Math.abs(at[a] - y) ? b : a));
+              // The sheet takes its new height at once, held where the finger left it, then slides the rest of the way
               setSheet(best);
+              setDragY(y - at[best]);
+              requestAnimationFrame(() =>
+                requestAnimationFrame(() => {
+                  setDragging(false);
+                  setDragY(0);
+                }),
+              );
             }}
             onPointerCancel={() => {
               drag.current = null;
+              setDragging(false);
               setDragY(0);
             }}
           >
@@ -318,13 +342,19 @@ export function MobileExplorer({ ctx, title, lens, onLens, chips, yearControl, f
             </button>
             <span>{title}</span>
           </div>
-          <div className="sfm-sheet-body" inert={sheet === 'closed' || sheet === 'peek'} ref={sheetBody} {...sheetSwipe}>
+          <div className="sfm-sheet-body" style={{ paddingBottom: sheet === 'full' ? 0 : Math.round(sheetH * 0.48) }} inert={sheet === 'closed' || sheet === 'peek'} ref={sheetBody} {...sheetSwipe}>
             {/* The year stays in reach while the details are open */}
             <div className="sfm-yearbar is-sheet">{yearControl}</div>
             <KpiStrip ctx={ctx} />
             <PanelContent ctx={ctx} />
           </div>
-          <button type="button" className="sfm-sheet-close" aria-label="Lower the details" onClick={() => setSheet('closed')}>
+          <button type="button" className="sfm-sheet-close" aria-label="Lower the details" onClick={() => {
+              // From the condensed sheet, the controls come back condensed too
+              if (sheet === 'peek') setFolded(true);
+              setSheet('closed');
+            }}
+          >
+            <span>See Less</span>
             <Icon name="chevron" size={20} />
           </button>
         </aside>
