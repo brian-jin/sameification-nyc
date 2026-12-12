@@ -336,9 +336,9 @@
 }
 .sfm-stack {
   position: absolute;
-  left: var(--s-2);
-  right: var(--s-2);
-  bottom: var(--s-2);
+  left: 0;
+  right: 0;
+  bottom: 0;
   z-index: 6;
   display: flex;
   flex-direction: column;
@@ -356,9 +356,10 @@
 }
 /* The control card: a headline, three tabs, and one panel at a time in a box of fixed height */
 .sfm-card {
+  /* Joined to the bottom edge of the screen, with only its top corners curved */
   background: var(--paper);
-  border-radius: 16px;
-  box-shadow: 0 1px 3px var(--shadow-soft), 0 8px 24px var(--shadow);
+  border-radius: 16px 16px 0 0;
+  box-shadow: 0 -1px 3px var(--shadow-soft), 0 -8px 24px var(--shadow);
   overflow: hidden;
 }
 .sfm-headline {
@@ -413,6 +414,8 @@
   padding: 0;
   border: 0;
   background: none;
+  touch-action: none;
+  cursor: grab;
 }
 .sfm-fold i {
   position: absolute;
@@ -434,6 +437,7 @@
 }
 /* Folded, the card keeps only its grip, so the details row goes with the controls */
 .sfm-card.is-folded {
+  /* Just the grip, in a short bar the full width of the screen */
   min-height: 22px;
   padding-top: 0;
 }
@@ -662,12 +666,19 @@
   box-shadow: 0 -2px 8px var(--shadow-soft), 0 -10px 30px var(--shadow);
   transform: translateY(100%);
   z-index: 8;
-  transition: transform 340ms var(--ease);
+  opacity: 0;
+  transition: opacity 160ms ease-out;
+}
+.sfm-stage.sheet-peek .sfm-sheet {
+  opacity: 1;
+  transform: translateY(calc(100% - 56px));
 }
 .sfm-stage.sheet-half .sfm-sheet {
+  opacity: 1;
   transform: translateY(48%);
 }
 .sfm-stage.sheet-full .sfm-sheet {
+  opacity: 1;
   transform: translateY(0);
 }
 @keyframes sfm-sheet-in {
@@ -690,6 +701,18 @@
   padding: 12px 56px 0 var(--s-4);
   text-align: left;
   touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+.sfm-sheet-grip {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 96px;
+  height: 22px;
+  margin-left: -48px;
+  border: 0;
+  background: none;
 }
 .sfm-sheet-handle i {
   position: absolute;
@@ -700,6 +723,10 @@
   margin-left: -18px;
   border-radius: 2px;
   background: var(--line-strong);
+}
+.sfm-sheet-handle span {
+  user-select: none;
+  -webkit-user-select: none;
 }
 .sfm-sheet-handle span {
   overflow: hidden;
@@ -1322,4 +1349,15 @@
   opacity: 1;
   transform: none;
   fill: var(--ramp-2);
+}
+
+/* The "2026 Data" note under each figure: the page's paragraph size must not reach it */
+.sfm .sf-method .sf-mf-source {
+  font-size: 0.625rem;
+  line-height: 1.3;
+}
+
+/* "Under 20 restaurants" under the opening map: smaller still, and not the step's paragraph size */
+.sfm .sf-story .sf-vis-map .sf-landing-key p.sf-key-nodata {
+  font-size: 0.5625rem;
 }
