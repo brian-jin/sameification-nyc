@@ -12,6 +12,10 @@ Built for my class: CS573 Data Visualization with React, TypeScript and D3.
 
 Have you ever taken the subway from one neighborhood to another and noticed the same storefronts? This phenomenon is what people have started calling "same-ification," a term inspired by [The Infatuation](https://theinfatuation.substack.com/p/thoughts-on-the-same-ification-of): neighborhoods losing what sets them apart as the same exact businesses open everywhere.
 
+As a NYC native who grew up in Queens, I can't help but notice how different the restaurant landscape has become over the years. Much of my childhood was spent in Flushing. In fact, one of my first memories is 4-year-old me asking my mom for my very own adult-sized bowl of noodle soup at this mom & pop shop in the Golden Mall food court, back before its modernization renovations. When I started high school in Manhattan, I gained new-found freedom through my commute from Flushing on the 7 train and loved to explore different neighborhoods and find some good eats.
+
+So, when I left home for college in Massachusetts and returned home every now and then, I was surprised by how fast restaurants had changed and how many of my favorite spots had closed down. Although, I've memorized much of the geography of NYC by heart, as I walk down those same streets, it's hard to recognize many of the stores that have since turned into well-known chains.
+
 I wanted to find out whether this feeling holds true to real data. The project maps every restaurant in the city's health inspection records onto a neighborhood and asks three things:
 
 - How chain-heavy is each neighborhood, and how has that changed since 2022?
@@ -54,4 +58,10 @@ The data comes from the [DOHMH restaurant inspection file](https://data.cityofne
 
 Along the way, the biggest challenge was moving from my brain to a big pile of controls of what I wanted users to be able to accomplish to finally a guided story and an interactive way of exploration.
 
-More detail on each step, including how the numbers are produced, is on the site's Methodology page.
+## Methodology Overview
+A quick overview (read in detail in the methodology section on the website!): to break down the trends, this project maps every restaurant in the city's health inspection records to one of 386 neighborhoods. A restaurant with three or more locations in the five boroughs counts as a chain. The map shades each neighborhood by the share of its restaurants that are chains. Chains are further grouped by tier: mini chains have 3 to 9 locations, mid-size chains have 10 to 49, and big chains have 50 or more, allowing us to differentiate between well-established chains, think Dunkin or McDonald's, against smaller chains, such as Sweetgreen or Blank Street.
+
+Chain share refers to the amount of restaurants in a neighborhood that are chains. For example, if a neighborhood has 100 restaurants and 20 of them are chains, then the chain share is 20%. The same applies to boroughs and the city as a whole.
+
+The data comes from the city's restaurant inspection records. There are two snapshots, one from March 2022 and one from 2026. The years between are estimated from inspection dates. A restaurant that closed between the two files drops, and the year it closed is not known. Additionally, a chain is a count of locations city-wide, not internationally.
+
