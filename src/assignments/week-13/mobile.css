@@ -776,6 +776,9 @@
   white-space: nowrap;
 }
 .sfm-sheet-body {
+  /* The contents stay put in the sheet: only the handle row moves it */
+  user-select: none;
+  -webkit-user-select: none;
   flex: 1;
   min-height: 0;
   overflow-y: auto;

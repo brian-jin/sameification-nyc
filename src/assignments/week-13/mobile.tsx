@@ -85,7 +85,6 @@ const NOTHING = '||||';
 
 // ---------------------------------------------------------------------------------------------------------------------
 type Sheet = 'closed' | 'peek' | 'half' | 'full';
-const ORDER: Sheet[] = ['closed', 'peek', 'half', 'full'];
 const raise = (s: Sheet): Sheet => (s === 'peek' ? 'half' : s === 'half' ? 'full' : 'half');
 
 // A downward swipe, by finger or by mouse drag (a half-width desktop window uses the same layout). `onSwipe` runs once per gesture,
@@ -182,20 +181,39 @@ export function MobileExplorer({ ctx, title, lens, onLens, chips, yearControl, f
   };
   const [dragY, setDragY] = useState(0); // how far the sheet sits from where its height puts it
   const [dragging, setDragging] = useState(false); // true while held, and for the frame a release is set up
-  const step = (d: number) => setSheet((s) => ORDER[Math.max(0, Math.min(3, ORDER.indexOf(s) + d))]);
   const open = sheet !== 'closed';
   // Swiping down on the controls card folds it; swiping down on the details, from the top of them, lowers them a step
   // (From anywhere on the card, the year slider included: it only counts when the drag is far and mostly straight down)
   // How far the card drops to leave only its grip showing
   const hideBy = Math.max(0, stackH - 22);
   const cardSwipe = useSwipeDown(() => setFolded(true), () => true);
-  const sheetBody = useRef<HTMLDivElement>(null);
-  const sheetSwipe = useSwipeDown(
-    () => step(-1),
-    () => (sheetBody.current?.scrollTop ?? 0) <= 0,
-    44,
-    () => setSheet((s) => (s === 'half' ? 'full' : s)),
-  );
+  // The pull and the release of the sheet, from its handle row, the only thing that moves it (held in a ref)
+  const pullApi = useRef<{ pull: (dy: number) => void; settle: (dy: number) => void; sheet: Sheet }>({ pull: () => undefined, settle: () => undefined, sheet: 'closed' });
+  useEffect(() => {
+    pullApi.current = {
+      sheet,
+      pull: (dy) => {
+        setDragging(true);
+        setDragY(clampPull(dy));
+      },
+      settle: (raw) => {
+        const dy = clampPull(raw);
+        const h = sheetEl.current?.offsetHeight ?? 0;
+        const at: Record<string, number> = { peek: h - 56, half: h * 0.48, full: 0 };
+        const y = (at[sheet] ?? h) + dy;
+        const best = (['peek', 'half', 'full'] as const).reduce((a, b) => (Math.abs(at[b] - y) < Math.abs(at[a] - y) ? b : a));
+        // The sheet takes its new height at once, held where the finger left it, then slides the rest of the way
+        setSheet(best);
+        setDragY(y - at[best]);
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => {
+            setDragging(false);
+            setDragY(0);
+          }),
+        );
+      },
+    };
+  });
   // The map is fitted once, into what the chips and the open controls card leave clear. The card, the details and their dragging all lie over it and never move it
   const pad = { top: 44, left: 4, right: 4, bottom: stackH + 24 };
 
@@ -299,29 +317,12 @@ export function MobileExplorer({ ctx, title, lens, onLens, chips, yearControl, f
               if (drag.current === null) return;
               const dy = clampPull(e.clientY - drag.current);
               if (Math.abs(dy) > 6) moved.current = true;
-              if (moved.current) {
-                setDragging(true);
-                setDragY(dy);
-              }
+              if (moved.current) pullApi.current.pull(dy);
             }}
             onPointerUp={(e) => {
-              const dy = drag.current === null ? 0 : clampPull(e.clientY - drag.current);
+              const dy = drag.current === null ? 0 : e.clientY - drag.current;
               drag.current = null;
-              if (!moved.current) return;
-              // Settle on whichever of the three heights is nearest to where the handle was let go
-              const h = sheetEl.current?.offsetHeight ?? 0;
-              const at: Record<string, number> = { peek: h - 56, half: h * 0.48, full: 0 };
-              const y = (at[sheet] ?? h) + dy;
-              const best = (['peek', 'half', 'full'] as const).reduce((a, b) => (Math.abs(at[b] - y) < Math.abs(at[a] - y) ? b : a));
-              // The sheet takes its new height at once, held where the finger left it, then slides the rest of the way
-              setSheet(best);
-              setDragY(y - at[best]);
-              requestAnimationFrame(() =>
-                requestAnimationFrame(() => {
-                  setDragging(false);
-                  setDragY(0);
-                }),
-              );
+              if (moved.current) pullApi.current.settle(dy);
             }}
             onPointerCancel={() => {
               drag.current = null;
@@ -342,7 +343,7 @@ export function MobileExplorer({ ctx, title, lens, onLens, chips, yearControl, f
             </button>
             <span>{title}</span>
           </div>
-          <div className="sfm-sheet-body" style={{ paddingBottom: sheet === 'full' ? 0 : Math.round(sheetH * 0.48) }} inert={sheet === 'closed' || sheet === 'peek'} ref={sheetBody} {...sheetSwipe}>
+          <div className="sfm-sheet-body" style={{ paddingBottom: sheet === 'full' ? 0 : Math.round(sheetH * 0.48) }} inert={sheet === 'closed' || sheet === 'peek'} >
             {/* The year stays in reach while the details are open */}
             <div className="sfm-yearbar is-sheet">{yearControl}</div>
             <KpiStrip ctx={ctx} />
